@@ -4,219 +4,223 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
-dependencies:
-  '@ffmpeg/ffmpeg':
-    specifier: ^0.12.6
-    version: 0.12.7
-  '@ffmpeg/util':
-    specifier: ^0.12.1
-    version: 0.12.1
-  '@hookform/resolvers':
-    specifier: ^3.1.0
-    version: 3.3.2(react-hook-form@7.48.2)
-  '@prisma/client':
-    specifier: ^5.2.0
-    version: 5.5.2(prisma@5.5.2)
-  '@radix-ui/react-dialog':
-    specifier: 1.0.3
-    version: 1.0.3(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
-  '@radix-ui/react-dropdown-menu':
-    specifier: ^2.0.5
-    version: 2.0.6(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
-  '@radix-ui/react-label':
-    specifier: ^2.0.1
-    version: 2.0.2(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
-  '@radix-ui/react-slider':
-    specifier: ^1.1.2
-    version: 1.1.2(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
-  '@radix-ui/react-slot':
-    specifier: ^1.0.1
-    version: 1.0.2(@types/react@18.2.0)(react@18.2.0)
-  '@radix-ui/react-toast':
-    specifier: ^1.1.4
-    version: 1.1.5(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
-  '@radix-ui/react-tooltip':
-    specifier: ^1.0.6
-    version: 1.0.7(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
-  '@react-spring/three':
-    specifier: ^9.7.3
-    version: 9.7.3(@react-three/fiber@8.15.10)(react@18.2.0)(three@0.151.3)
-  '@react-spring/web':
-    specifier: ^9.7.3
-    version: 9.7.3(react-dom@18.2.0)(react@18.2.0)
-  '@react-three/drei':
-    specifier: ^9.66.0
-    version: 9.88.11(@react-three/fiber@8.15.10)(@types/three@0.150.2)(react-dom@18.2.0)(react@18.2.0)(three@0.151.3)
-  '@react-three/fiber':
-    specifier: ^8.12.2
-    version: 8.15.10(react-dom@18.2.0)(react@18.2.0)(three@0.151.3)
-  '@react-three/postprocessing':
-    specifier: ^2.11.3
-    version: 2.15.10(@react-three/fiber@8.15.10)(@types/three@0.150.2)(react@18.2.0)(three@0.151.3)
-  '@tanstack/react-query':
-    specifier: ^4.29.7
-    version: 4.36.1(react-dom@18.2.0)(react@18.2.0)
-  '@tanstack/react-query-devtools':
-    specifier: ^4.29.7
-    version: 4.36.1(@tanstack/react-query@4.36.1)(react-dom@18.2.0)(react@18.2.0)
-  '@upstash/redis':
-    specifier: ^1.22.0
-    version: 1.24.3
-  '@vercel/analytics':
-    specifier: ^1.0.2
-    version: 1.1.1
-  axios:
-    specifier: ^1.4.0
-    version: 1.6.0
-  can-autoplay:
-    specifier: ^3.0.2
-    version: 3.0.2
-  class-variance-authority:
-    specifier: ^0.7.0
-    version: 0.7.0
-  clsx:
-    specifier: ^2.0.0
-    version: 2.0.0
-  file-saver:
-    specifier: ^2.0.5
-    version: 2.0.5
-  framer-motion:
-    specifier: ^10.12.11
-    version: 10.16.4(react-dom@18.2.0)(react@18.2.0)
-  idb:
-    specifier: ^7.1.1
-    version: 7.1.1
-  immer:
-    specifier: ^10.0.2
-    version: 10.0.3
-  lucide-react:
-    specifier: 0.263.1
-    version: 0.263.1(react@18.2.0)
-  maath:
-    specifier: ^0.5.3
-    version: 0.5.3(@types/three@0.150.2)(three@0.151.3)
-  music-metadata-browser:
-    specifier: ^2.5.10
-    version: 2.5.10
-  next:
-    specifier: 13.5.2
-    version: 13.5.2(@babel/core@7.23.2)(react-dom@18.2.0)(react@18.2.0)
-  react:
-    specifier: 18.2.0
-    version: 18.2.0
-  react-dom:
-    specifier: 18.2.0
-    version: 18.2.0(react@18.2.0)
-  react-dropzone:
-    specifier: ^14.2.3
-    version: 14.2.3(react@18.2.0)
-  react-hook-form:
-    specifier: ^7.43.9
-    version: 7.48.2(react@18.2.0)
-  react-hotjar:
-    specifier: ^6.1.0
-    version: 6.1.0
-  tailwind-merge:
-    specifier: ^1.12.0
-    version: 1.14.0
-  tailwind-scrollbar-hide:
-    specifier: ^1.1.7
-    version: 1.1.7
-  three:
-    specifier: ^0.151.3
-    version: 0.151.3
-  wavesurfer-multitrack:
-    specifier: ^0.2.0
-    version: 0.2.3
-  zod:
-    specifier: ^3.21.4
-    version: 3.22.4
-  zustand:
-    specifier: ^4.3.7
-    version: 4.4.6(@types/react@18.2.0)(immer@10.0.3)(react@18.2.0)
+importers:
 
-devDependencies:
-  '@faker-js/faker':
-    specifier: ^8.4.1
-    version: 8.4.1
-  '@next/bundle-analyzer':
-    specifier: ^13.4.7
-    version: 13.5.6
-  '@testing-library/jest-dom':
-    specifier: ^6.1.2
-    version: 6.1.4(@types/jest@29.5.7)(jest@29.7.0)
-  '@testing-library/react':
-    specifier: ^14.0.0
-    version: 14.0.0(react-dom@18.2.0)(react@18.2.0)
-  '@testing-library/user-event':
-    specifier: ^14.4.3
-    version: 14.5.1(@testing-library/dom@9.3.3)
-  '@types/can-autoplay':
-    specifier: ^3.0.5
-    version: 3.0.5
-  '@types/file-saver':
-    specifier: ^2.0.5
-    version: 2.0.7
-  '@types/jest':
-    specifier: ^29.5.4
-    version: 29.5.7
-  '@types/node':
-    specifier: 20.17.24
-    version: 20.17.24
-  '@types/react':
-    specifier: 18.2.0
-    version: 18.2.0
-  '@types/react-dom':
-    specifier: 18.2.1
-    version: 18.2.1
-  '@types/three':
-    specifier: ^0.150.2
-    version: 0.150.2
-  autoprefixer:
-    specifier: 10.4.14
-    version: 10.4.14(postcss@8.4.23)
-  eslint:
-    specifier: 8.39.0
-    version: 8.39.0
-  eslint-config-next:
-    specifier: 13.5.2
-    version: 13.5.2(eslint@8.39.0)(typescript@4.9.5)
-  jest:
-    specifier: ^29.6.4
-    version: 29.7.0(@types/node@20.17.24)
-  jest-environment-jsdom:
-    specifier: ^29.6.4
-    version: 29.7.0
-  msw:
-    specifier: ^1.3.1
-    version: 1.3.2(typescript@4.9.5)
-  postcss:
-    specifier: 8.4.23
-    version: 8.4.23
-  postcss-nesting:
-    specifier: ^11.3.0
-    version: 11.3.0(postcss@8.4.23)
-  prettier:
-    specifier: ^2.8.8
-    version: 2.8.8
-  prettier-plugin-tailwindcss:
-    specifier: ^0.2.8
-    version: 0.2.8(prettier@2.8.8)
-  prisma:
-    specifier: ^5.2.0
-    version: 5.5.2
-  tailwind-scrollbar:
-    specifier: ^3.0.0
-    version: 3.0.5(tailwindcss@3.3.5)
-  tailwindcss:
-    specifier: ^3.3.3
-    version: 3.3.5
-  tailwindcss-animate:
-    specifier: ^1.0.7
-    version: 1.0.7(tailwindcss@3.3.5)
-  typescript:
-    specifier: 4.9.5
-    version: 4.9.5
+  .: {}
+
+  apps/web:
+    dependencies:
+      '@ffmpeg/ffmpeg':
+        specifier: ^0.12.6
+        version: 0.12.7
+      '@ffmpeg/util':
+        specifier: ^0.12.1
+        version: 0.12.1
+      '@hookform/resolvers':
+        specifier: ^3.1.0
+        version: 3.3.2(react-hook-form@7.48.2)
+      '@prisma/client':
+        specifier: ^5.2.0
+        version: 5.5.2(prisma@5.5.2)
+      '@radix-ui/react-dialog':
+        specifier: 1.0.3
+        version: 1.0.3(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
+      '@radix-ui/react-dropdown-menu':
+        specifier: ^2.0.5
+        version: 2.0.6(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
+      '@radix-ui/react-label':
+        specifier: ^2.0.1
+        version: 2.0.2(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
+      '@radix-ui/react-slider':
+        specifier: ^1.1.2
+        version: 1.1.2(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
+      '@radix-ui/react-slot':
+        specifier: ^1.0.1
+        version: 1.0.2(@types/react@18.2.0)(react@18.2.0)
+      '@radix-ui/react-toast':
+        specifier: ^1.1.4
+        version: 1.1.5(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
+      '@radix-ui/react-tooltip':
+        specifier: ^1.0.6
+        version: 1.0.7(@types/react-dom@18.2.1)(@types/react@18.2.0)(react-dom@18.2.0)(react@18.2.0)
+      '@react-spring/three':
+        specifier: ^9.7.3
+        version: 9.7.3(@react-three/fiber@8.15.10)(react@18.2.0)(three@0.151.3)
+      '@react-spring/web':
+        specifier: ^9.7.3
+        version: 9.7.3(react-dom@18.2.0)(react@18.2.0)
+      '@react-three/drei':
+        specifier: ^9.66.0
+        version: 9.88.11(@react-three/fiber@8.15.10)(@types/three@0.150.2)(react-dom@18.2.0)(react@18.2.0)(three@0.151.3)
+      '@react-three/fiber':
+        specifier: ^8.12.2
+        version: 8.15.10(react-dom@18.2.0)(react@18.2.0)(three@0.151.3)
+      '@react-three/postprocessing':
+        specifier: ^2.11.3
+        version: 2.15.10(@react-three/fiber@8.15.10)(@types/three@0.150.2)(react@18.2.0)(three@0.151.3)
+      '@tanstack/react-query':
+        specifier: ^4.29.7
+        version: 4.36.1(react-dom@18.2.0)(react@18.2.0)
+      '@tanstack/react-query-devtools':
+        specifier: ^4.29.7
+        version: 4.36.1(@tanstack/react-query@4.36.1)(react-dom@18.2.0)(react@18.2.0)
+      '@upstash/redis':
+        specifier: ^1.22.0
+        version: 1.24.3
+      '@vercel/analytics':
+        specifier: ^1.0.2
+        version: 1.1.1
+      axios:
+        specifier: ^1.4.0
+        version: 1.6.0
+      can-autoplay:
+        specifier: ^3.0.2
+        version: 3.0.2
+      class-variance-authority:
+        specifier: ^0.7.0
+        version: 0.7.0
+      clsx:
+        specifier: ^2.0.0
+        version: 2.0.0
+      file-saver:
+        specifier: ^2.0.5
+        version: 2.0.5
+      framer-motion:
+        specifier: ^10.12.11
+        version: 10.16.4(react-dom@18.2.0)(react@18.2.0)
+      idb:
+        specifier: ^7.1.1
+        version: 7.1.1
+      immer:
+        specifier: ^10.0.2
+        version: 10.0.3
+      lucide-react:
+        specifier: 0.263.1
+        version: 0.263.1(react@18.2.0)
+      maath:
+        specifier: ^0.5.3
+        version: 0.5.3(@types/three@0.150.2)(three@0.151.3)
+      music-metadata-browser:
+        specifier: ^2.5.10
+        version: 2.5.10
+      next:
+        specifier: 13.5.2
+        version: 13.5.2(@babel/core@7.23.2)(react-dom@18.2.0)(react@18.2.0)
+      react:
+        specifier: 18.2.0
+        version: 18.2.0
+      react-dom:
+        specifier: 18.2.0
+        version: 18.2.0(react@18.2.0)
+      react-dropzone:
+        specifier: ^14.2.3
+        version: 14.2.3(react@18.2.0)
+      react-hook-form:
+        specifier: ^7.43.9
+        version: 7.48.2(react@18.2.0)
+      react-hotjar:
+        specifier: ^6.1.0
+        version: 6.1.0
+      tailwind-merge:
+        specifier: ^1.12.0
+        version: 1.14.0
+      tailwind-scrollbar-hide:
+        specifier: ^1.1.7
+        version: 1.1.7
+      three:
+        specifier: ^0.151.3
+        version: 0.151.3
+      wavesurfer-multitrack:
+        specifier: ^0.2.0
+        version: 0.2.3
+      zod:
+        specifier: ^3.21.4
+        version: 3.22.4
+      zustand:
+        specifier: ^4.3.7
+        version: 4.4.6(@types/react@18.2.0)(immer@10.0.3)(react@18.2.0)
+    devDependencies:
+      '@faker-js/faker':
+        specifier: ^8.4.1
+        version: 8.4.1
+      '@next/bundle-analyzer':
+        specifier: ^13.4.7
+        version: 13.5.6
+      '@testing-library/jest-dom':
+        specifier: ^6.1.2
+        version: 6.1.4(@types/jest@29.5.7)(jest@29.7.0)
+      '@testing-library/react':
+        specifier: ^14.0.0
+        version: 14.0.0(react-dom@18.2.0)(react@18.2.0)
+      '@testing-library/user-event':
+        specifier: ^14.4.3
+        version: 14.5.1(@testing-library/dom@9.3.3)
+      '@types/can-autoplay':
+        specifier: ^3.0.5
+        version: 3.0.5
+      '@types/file-saver':
+        specifier: ^2.0.5
+        version: 2.0.7
+      '@types/jest':
+        specifier: ^29.5.4
+        version: 29.5.7
+      '@types/node':
+        specifier: 20.17.24
+        version: 20.17.24
+      '@types/react':
+        specifier: 18.2.0
+        version: 18.2.0
+      '@types/react-dom':
+        specifier: 18.2.1
+        version: 18.2.1
+      '@types/three':
+        specifier: ^0.150.2
+        version: 0.150.2
+      autoprefixer:
+        specifier: 10.4.14
+        version: 10.4.14(postcss@8.4.23)
+      eslint:
+        specifier: 8.39.0
+        version: 8.39.0
+      eslint-config-next:
+        specifier: 13.5.2
+        version: 13.5.2(eslint@8.39.0)(typescript@4.9.5)
+      jest:
+        specifier: ^29.6.4
+        version: 29.7.0(@types/node@20.17.24)
+      jest-environment-jsdom:
+        specifier: ^29.6.4
+        version: 29.7.0
+      msw:
+        specifier: ^1.3.1
+        version: 1.3.2(typescript@4.9.5)
+      postcss:
+        specifier: 8.4.23
+        version: 8.4.23
+      postcss-nesting:
+        specifier: ^11.3.0
+        version: 11.3.0(postcss@8.4.23)
+      prettier:
+        specifier: ^2.8.8
+        version: 2.8.8
+      prettier-plugin-tailwindcss:
+        specifier: ^0.2.8
+        version: 0.2.8(prettier@2.8.8)
+      prisma:
+        specifier: ^5.2.0
+        version: 5.5.2
+      tailwind-scrollbar:
+        specifier: ^3.0.0
+        version: 3.0.5(tailwindcss@3.3.5)
+      tailwindcss:
+        specifier: ^3.3.3
+        version: 3.3.5
+      tailwindcss-animate:
+        specifier: ^1.0.7
+        version: 1.0.7(tailwindcss@3.3.5)
+      typescript:
+        specifier: 4.9.5
+        version: 4.9.5
 
 packages:
 
@@ -676,6 +680,7 @@ packages:
   /@humanwhocodes/config-array@0.11.13:
     resolution: {integrity: sha512-JSBDMiDKSzQVngfRjOdFXgFfklaXI4K9nLF49Auh21lmBWRLIK3+xTErTWD4KU54pb6coM6ESE7Awz/FNU3zgQ==}
     engines: {node: '>=10.10.0'}
+    deprecated: Use @eslint/config-array instead
     dependencies:
       '@humanwhocodes/object-schema': 2.0.1
       debug: 4.3.4
@@ -691,6 +696,7 @@ packages:
 
   /@humanwhocodes/object-schema@2.0.1:
     resolution: {integrity: sha512-dvuCeX5fC9dXgJn9t+X5atfmgQAzUOWqS1254Gh0m6i8wKd10ebXkfNKiRK+1GWi/yTvvLDHpoxLr0xxxeslWw==}
+    deprecated: Use @eslint/object-schema instead
     dev: true
 
   /@istanbuljs/load-nyc-config@1.1.0:
@@ -2578,6 +2584,7 @@ packages:
   /@xmldom/xmldom@0.8.10:
     resolution: {integrity: sha512-2WALfTl4xo2SkGCYRt6rDTFfk9R1czmBvUQy12gK2KuRKIpWEhcbbzy8EZXtz/jkRqHX8bFEc6FC1HjX4TUWYw==}
     engines: {node: '>=10.0.0'}
+    deprecated: this version has critical issues, please update to the latest version
     dev: true
 
   /@zxing/text-encoding@0.9.0:
@@ -2588,6 +2595,7 @@ packages:
 
   /abab@2.0.6:
     resolution: {integrity: sha512-j2afSsaIENvHZN2B8GOpF566vZ5WVk5opAiMTvWgaQT8DkbOqsTfvNAvHoRGU2zzP8cPoqys+xHTRDWW8L+/BA==}
+    deprecated: Use your platform's native atob() and btoa() methods instead
     dev: true
 
   /abort-controller@3.0.0:
@@ -3257,6 +3265,7 @@ packages:
 
   /crypto-js@4.2.0:
     resolution: {integrity: sha512-KALDyEYgpY+Rlob/iriUtjV6d5Eq+Y191A5g4UqLAi8CyGP9N1+FdVbkc1SxKc2r4YAYqG8JzO2KGL+AizD70Q==}
+    deprecated: Active development of CryptoJS has been discontinued. This library is no longer maintained.
     dev: false
 
   /css.escape@1.5.1:
@@ -3460,6 +3469,7 @@ packages:
   /domexception@4.0.0:
     resolution: {integrity: sha512-A2is4PLG+eeSfoTMA95/s4pvAoSo2mKtiM5jlHkAVewmiO8ISFTFKZjH7UAM1Atli/OT/7JHOrJRJiMKUZKYBw==}
     engines: {node: '>=12'}
+    deprecated: Use your platform's native DOMException instead
     dependencies:
       webidl-conversions: 7.0.0
     dev: true
@@ -3837,6 +3847,7 @@ packages:
   /eslint@8.39.0:
     resolution: {integrity: sha512-mwiok6cy7KTW7rBpo05k6+p4YVZByLNjAZ/ACB9DRCu4YDRwjXI01tWHp6KAUWelsBetTxKK/2sHB0vdS8Z2Og==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
+    deprecated: This version is no longer supported. Please see https://eslint.org/version-support for other options.
     hasBin: true
     dependencies:
       '@eslint-community/eslint-utils': 4.4.0(eslint@8.39.0)
@@ -4222,6 +4233,7 @@ packages:
 
   /glob@7.1.6:
     resolution: {integrity: sha512-LwaxwyZ72Lk7vZINtNNrywX0ZuLyStrdDtabefZKAY5ZGJhVtgdznluResxNmPitE0SAO+O26sWTHeKSI2wMBA==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     dependencies:
       fs.realpath: 1.0.0
       inflight: 1.0.6
@@ -4233,6 +4245,7 @@ packages:
 
   /glob@7.1.7:
     resolution: {integrity: sha512-OvD9ENzPLbegENnYP5UUfJIirTg4+XwMWGaQfQTY0JenxNvvIKP3U3/tAQSPIu/lHxXYSZmpXlUHeqAIdKzBLQ==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     dependencies:
       fs.realpath: 1.0.0
       inflight: 1.0.6
@@ -4244,6 +4257,7 @@ packages:
 
   /glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     dependencies:
       fs.realpath: 1.0.0
       inflight: 1.0.6
@@ -4455,6 +4469,7 @@ packages:
 
   /inflight@1.0.6:
     resolution: {integrity: sha512-k92I/b08q4wvFscXCLvqfsHCrjrF7yiXsQuIVvVE7N82W3+aqpzuUdBbfhWcy/FZR3/4IgflMgKLOsvPDrGCJA==}
+    deprecated: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
     dependencies:
       once: 1.4.0
       wrappy: 1.0.2
@@ -5415,10 +5430,12 @@ packages:
 
   /lodash.omit@4.5.0:
     resolution: {integrity: sha512-XeqSp49hNGmlkj2EJlfrQFIzQ6lXdNro9sddtQzcJY8QaoC2GO0DT7xaIokHeyM+mIT0mPMlPvkYzg2xCuHdZg==}
+    deprecated: This package is deprecated. Use destructuring assignment syntax instead.
     dev: false
 
   /lodash.pick@4.4.0:
     resolution: {integrity: sha512-hXt6Ul/5yWjfklSGvLQl8vM//l3FtyHZeuelpzK6mm99pNvN9yTDruNZPEJZD1oWrqo+izBmB7oUfWgcCX7s4Q==}
+    deprecated: This package is deprecated. Use destructuring assignment syntax instead.
     dev: false
 
   /lodash@4.17.21:
@@ -5617,6 +5634,7 @@ packages:
 
   /music-metadata-browser@2.5.10:
     resolution: {integrity: sha512-03UnAmsSJoZZ5kK2BnEnd2zpH8LXRWQ6xlc7akKudhc2d9FT+yAiqapnmOzjW3g4cxxvIsSK5MVBO2Gi+Ymjfw==}
+    deprecated: No longer support, superseded by music-metadata
     dependencies:
       buffer: 6.0.3
       debug: 4.3.4
@@ -5676,6 +5694,7 @@ packages:
   /next@13.5.2(@babel/core@7.23.2)(react-dom@18.2.0)(react@18.2.0):
     resolution: {integrity: sha512-vog4UhUaMYAzeqfiAAmgB/QWLW7p01/sg+2vn6bqc/CxHFYizMzLv6gjxKzl31EVFkfl/F+GbxlKizlkTE9RdA==}
     engines: {node: '>=16.14.0'}
+    deprecated: This version has a security vulnerability. Please upgrade to a patched version. See https://nextjs.org/blog/security-update-2025-12-11 for more details.
     hasBin: true
     peerDependencies:
       '@opentelemetry/api': ^1.1.0
@@ -6522,6 +6541,7 @@ packages:
 
   /rimraf@3.0.2:
     resolution: {integrity: sha512-JZkJMZkAGFFPP2YqXZXPbMlMBgsxzE8ILs4lMIX/2o0L9UBw9O/Y3o6wFw/i9YLapcUJWwqbi3kdxIPdC62TIA==}
+    deprecated: Rimraf versions prior to v4 are no longer supported
     hasBin: true
     dependencies:
       glob: 7.2.3
@@ -7295,6 +7315,7 @@ packages:
 
   /uuid@9.0.1:
     resolution: {integrity: sha512-b+1eJOlsR9K8HJpow9Ok3fiWOWSIcIzXodvv0rQjVoOVNpWMpxf1wZNpt4y9h10odCNrqnYp1OBzRktckBe3sA==}
+    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
     hasBin: true
     dev: false
 
@@ -7391,6 +7412,7 @@ packages:
   /whatwg-encoding@2.0.0:
     resolution: {integrity: sha512-p41ogyeMUrw3jWclHWTQg1k05DSVXPLcVxRTYsXUk+ZooOCZLcoYgPZ/HL/D/N+uQPOtcp1me1WhBEaX02mhWg==}
     engines: {node: '>=12'}
+    deprecated: Use @exodus/bytes instead for a more spec-conformant and faster implementation
     dependencies:
       iconv-lite: 0.6.3
     dev: true

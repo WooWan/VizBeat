@@ -1,0 +1,14 @@
+{
+  "name": "vizbeat",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter web build",
+    "lint": "pnpm --filter web lint",
+    "test": "pnpm --filter web test"
+  },
+  "engines": {
+    "node": "20.19.0"
+  },
+  "packageManager": "pnpm@8.15.4"
+}
