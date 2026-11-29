@@ -1,10 +1,9 @@
-// src/mocks/handlers.js
 import { generateMockMusic } from '@/__test__/mock';
 import { generateUserId } from '@/utils/password';
-import { rest } from 'msw';
+import { http, HttpResponse } from 'msw';
 
 export const handlers = [
-  rest.get('http://localhost:3000/api/musics', (req, res, ctx) => {
+  http.get('http://localhost:3000/api/musics', () => {
     const musics = [
       generateMockMusic({
         userId: generateUserId(),
@@ -13,13 +12,9 @@ export const handlers = [
       generateMockMusic()
     ];
 
-    return res(
-      // Respond with a 200 status code
-      ctx.status(200),
-      ctx.json(musics)
-    );
+    return HttpResponse.json(musics);
   }),
-  rest.delete('http://localhost:3000/api/music/:slug', (req, res, ctx) => {
-    return res(ctx.json({ success: true }));
+  http.delete('http://localhost:3000/api/music/:slug', () => {
+    return HttpResponse.json({ success: true });
   })
 ];

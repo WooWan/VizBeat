@@ -6,8 +6,8 @@ import prepareReactQueryWrapper from '@/__test__/prepareReactQueryWrapper';
 import React from 'react';
 import { generateMockTrack } from '@/__test__/mock';
 
-jest.mock('music-metadata-browser', () => ({
-  parseBlob: jest.fn().mockResolvedValue({
+vi.mock('music-metadata-browser', () => ({
+  parseBlob: vi.fn().mockResolvedValue({
     common: {
       title: 'Mock Title',
       artist: 'Mock Artist',
@@ -23,13 +23,13 @@ jest.mock('music-metadata-browser', () => ({
 
 describe('Dropzone', () => {
   //react query setup
-  const setSelectedTrack = jest.fn();
-  const setImagePreview = jest.fn();
-  global.URL.createObjectURL = jest.fn().mockReturnValue('mocked-url');
+  const setSelectedTrack = vi.fn();
+  const setImagePreview = vi.fn();
+  global.URL.createObjectURL = vi.fn().mockReturnValue('mocked-url');
 
   const setUp = () => {
     const Wrapper = prepareReactQueryWrapper();
-    const closeModal = jest.fn();
+    const closeModal = vi.fn();
     const mockTrack = generateMockTrack();
     render(<Dropzone setSelectedTrack={setSelectedTrack} setImagePreview={setImagePreview} />);
     render(

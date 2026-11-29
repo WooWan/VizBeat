@@ -3,9 +3,9 @@ import MusicsNavbar from '@/components/layout/MusicsNavbar';
 import { server } from '@/mocks/server';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { rest } from 'msw';
+import { http, HttpResponse } from 'msw';
 
-jest.mock('next/image', () => ({
+vi.mock('next/image', () => ({
   __esModule: true,
   default: ({ fill, ...props }: any) => {
     return <img {...props} />;
@@ -55,8 +55,8 @@ describe('MusicNavbar', () => {
   });
 
   test('delete button을 클릭한 경우, 삭제되어야 한다', async () => {
-    const resolver = jest.fn();
-    server.use(rest.delete('http://localhost:3000/api/music/:id', resolver));
+    const resolver = vi.fn(() => HttpResponse.json({ success: true }));
+    server.use(http.delete('http://localhost:3000/api/music/:id', resolver));
 
     const items = await screen.findAllByRole('listitem');
     const firstMusic = items[1];
