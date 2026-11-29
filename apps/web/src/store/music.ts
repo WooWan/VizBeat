@@ -35,13 +35,11 @@ export const useMusicStore = create(
             volume: 0.5
           }
         },
-        isLoaded: false,
         isAudioPlaying: false,
         api: {
           async initAudio(music: Music, url: string) {
             const audio = new Audio(url);
             set({
-              isLoaded: true,
               audio: audio,
               musicInfo: music
             });
@@ -87,7 +85,6 @@ export const useMusicStore = create(
             set({
               musicInfo: undefined,
               audio: undefined,
-              isLoaded: false,
               isAudioPlaying: false
             });
           }

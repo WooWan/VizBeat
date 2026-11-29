@@ -12,7 +12,6 @@ export type MusicState = {
   musicInfo?: Music;
   audio?: HTMLAudioElement;
   audioTracks: AudioTracks;
-  isLoaded: boolean;
   isAudioPlaying: boolean;
 };
 
