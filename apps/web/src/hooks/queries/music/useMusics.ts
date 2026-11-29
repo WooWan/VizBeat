@@ -57,9 +57,10 @@ export const useSeparateMusic = () => {
 };
 
 export const useMusicSearch = (keyword: string) => {
+  const trimmed = keyword.trim();
   return useSuspenseQuery({
-    queryKey: ['spotify-music', keyword],
-    queryFn: () => (keyword ? fetchMusicFromYoutube({ keyword }) : []),
+    queryKey: ['spotify-music', trimmed],
+    queryFn: () => (trimmed ? fetchMusicFromYoutube({ keyword: trimmed }) : []),
     retry: 0
   });
 };

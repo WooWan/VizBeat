@@ -2,7 +2,7 @@ import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
 import { musicQuery, useAudioTracks } from '@/hooks/queries/music/useMusics';
 import { useMusicStore } from '@/store/music';
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 export const Route = createFileRoute('/stage/$slug')({
@@ -16,14 +16,34 @@ export const Route = createFileRoute('/stage/$slug')({
         ]
       : []
   }),
+  errorComponent: StageError,
   component: StagePage
 });
 
+function StageError() {
+  return (
+    <div className="flex h-screen flex-col items-center justify-center gap-4 bg-black text-white">
+      <p>Failed to load track.</p>
+      <Link to="/musics" className="underline">
+        Back to musics
+      </Link>
+    </div>
+  );
+}
+
 function StagePage() {
   const { slug } = Route.useParams();
+  const music = Route.useLoaderData();
   const { data: blobs } = useAudioTracks(slug);
   const audios = blobs?.map((blob) => new Audio(URL.createObjectURL(blob)));
   const api = useMusicStore((state) => state.api);
+
+  useEffect(() => {
+    document.title = music.title;
+    return () => {
+      document.title = 'Vizbeat';
+    };
+  }, [music.title]);
 
   useEffect(() => {
     api.clear();
