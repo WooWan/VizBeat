@@ -2,23 +2,18 @@ import { apiClient } from '@/service/apiClient';
 import { MusicUpload, YoutubeMusic } from '@/types/music';
 import { isUploadWithFile, isUploadWithYoutube } from '@/utils/typeGuards';
 import type { Music, MusicListItem } from 'api/contract';
-import axios from 'axios';
+import ky from 'ky';
 
 export const fetchMusics = async (): Promise<MusicListItem[]> => {
-  const response = await apiClient.get('/musics');
-  return response.data;
+  return apiClient.get('/musics').json<MusicListItem[]>();
 };
 
 export const fetchMusic = async (id: string): Promise<Music> => {
-  const response = await apiClient.get(`/musics/${id}`);
-  return response.data;
+  return apiClient.get(`/musics/${id}`).json<Music>();
 };
 
 export async function fetchMusicAudioFile(url: string): Promise<ArrayBuffer> {
-  const response = await axios.get(url, {
-    responseType: 'arraybuffer'
-  });
-  return response.data;
+  return ky.get(url, { timeout: false, retry: 0 }).arrayBuffer();
 }
 
 export const fetchMusicFromYoutube = async ({
@@ -28,18 +23,14 @@ export const fetchMusicFromYoutube = async ({
   keyword: string;
   limit?: number;
 }): Promise<YoutubeMusic[]> => {
-  const response = await apiClient.get('/youtube/search', {
-    params: { query: keyword, limit }
-  });
-  return response.data;
+  return apiClient
+    .get('/youtube/search', {
+      searchParams: { query: keyword, limit }
+    })
+    .json<YoutubeMusic[]>();
 };
 
 export const separateMusic = (music: MusicUpload) => {
-  const config = {
-    headers: {
-      'Content-Type': 'multipart/form-data'
-    }
-  };
   const formData = new FormData();
   formData.append('title', music.title);
   formData.append('artist', music.artist);
@@ -51,7 +42,11 @@ export const separateMusic = (music: MusicUpload) => {
     formData.append('videoId', music.id);
   }
 
-  return axios.post(`${import.meta.env.VITE_API_SERVER_URL}/music-separation`, formData, config);
+  return ky.post(`${import.meta.env.VITE_API_SERVER_URL}/music-separation`, {
+    body: formData,
+    timeout: false,
+    retry: 0
+  });
 };
 
 export const deleteMusic = (music: Music) => {

@@ -1,9 +1,10 @@
-import axios from 'axios';
+import ky from 'ky';
 
-export const apiClient = axios.create({
-  baseURL: '/api',
+export const apiClient = ky.create({
+  baseUrl: globalThis.location?.origin,
+  prefix: '/api',
+  retry: 0,
   headers: {
-    'Content-Type': `application/json;charset=UTF-8`,
     Accept: 'application/json'
   }
 });
