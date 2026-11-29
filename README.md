@@ -72,7 +72,7 @@ export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://user:
 pnpm dev   # web on :5173 (proxies /api to the Worker on :8787)
 ```
 
-To deploy, create the Hyperdrive config with caching disabled (otherwise the music list can lag behind deletes for up to 60 seconds), put its id and the `vars` (`API_SERVER_URL`, `IP_ADDRESS_DEFAULT`) in `apps/api/wrangler.jsonc`, and set the secret. `VITE_API_SERVER_URL` must be set when building the web app.
+To deploy, create the Hyperdrive config with caching disabled (otherwise the music list can lag behind deletes for up to 60 seconds), put its id in `apps/api/wrangler.jsonc`, set `API_SERVER_URL` as a Worker variable in the dashboard (`keep_vars` keeps it across deploys), and set the `IP_ADDRESS_SALT` secret to the same value as before so existing users keep their songs. `VITE_API_SERVER_URL` must be set when building the web app.
 
 ```sh
 pnpm --filter api exec wrangler hyperdrive create vizbeat-db --connection-string="postgres://..." --caching-disabled

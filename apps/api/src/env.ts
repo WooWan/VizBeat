@@ -3,6 +3,7 @@ import type { Database } from './db/client';
 export type AppEnv = {
   Bindings: {
     DB: D1Database;
+    ASSETS: Fetcher;
     API_SERVER_URL: string;
     IP_ADDRESS_SALT?: string;
   };
