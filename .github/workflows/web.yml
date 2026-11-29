@@ -7,6 +7,7 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - mise.toml
       - .github/workflows/web.yml
   push:
     branches: [main]
@@ -15,24 +16,90 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - mise.toml
       - .github/workflows/web.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm exec prisma generate
-      - run: pnpm exec tsc --noEmit
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm knip
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !apps/server/
+            !apps/web/public/
+          sparse-checkout-cone-mode: false
+
+      - uses: jdx/mise-action@v5
+
+      - name: Install dependencies
+        working-directory: apps/web
+        env:
+          PRISMA_SKIP_POSTINSTALL_GENERATE: "1"
+        run: pnpm install --frozen-lockfile --filter web
+
+      - name: Run checks
+        working-directory: apps/web
+        run: |
+          set +e
+          tmp=$(mktemp -d)
+
+          ./node_modules/.bin/oxlint > "$tmp/lint.log" 2>&1 &
+          pid_lint=$!
+
+          ./node_modules/.bin/oxfmt --check src > "$tmp/format.log" 2>&1 &
+          pid_format=$!
+
+          (
+            CHECKPOINT_DISABLE=1 PRISMA_HIDE_UPDATE_MESSAGE=1 ./node_modules/.bin/prisma generate > "$tmp/prisma.log" 2>&1
+            prisma_rc=$?
+            echo "$prisma_rc" > "$tmp/prisma.rc"
+            if [ "$prisma_rc" -eq 0 ]; then
+              ./node_modules/.bin/tsc --noEmit --incremental false > "$tmp/tsc.log" 2>&1 &
+              p1=$!
+              ./node_modules/.bin/knip > "$tmp/knip.log" 2>&1 &
+              p2=$!
+              wait "$p1"; echo "$?" > "$tmp/tsc.rc"
+              wait "$p2"; echo "$?" > "$tmp/knip.rc"
+            fi
+          ) &
+          pid_prisma_chain=$!
+
+          wait "$pid_lint"; rc_lint=$?
+          wait "$pid_format"; rc_format=$?
+          wait "$pid_prisma_chain"
+
+          rc_prisma=$(cat "$tmp/prisma.rc" 2>/dev/null || echo 1)
+          rc_tsc=$(cat "$tmp/tsc.rc" 2>/dev/null || echo 1)
+          rc_knip=$(cat "$tmp/knip.rc" 2>/dev/null || echo 1)
+
+          print_result() {
+            local name=$1 rc=$2 log=$3
+            if [ "$rc" -eq 0 ]; then
+              echo "::group::✓ $name"
+              cat "$log"
+              echo "::endgroup::"
+            else
+              echo "::error::$name failed (exit code $rc)"
+              cat "$log"
+            fi
+          }
+
+          print_result "prisma generate" "$rc_prisma" "$tmp/prisma.log"
+          if [ "$rc_prisma" -eq 0 ]; then
+            print_result "typecheck (tsc)" "$rc_tsc" "$tmp/tsc.log"
+            print_result "knip" "$rc_knip" "$tmp/knip.log"
+          fi
+          print_result "lint (oxlint)" "$rc_lint" "$tmp/lint.log"
+          print_result "format (oxfmt)" "$rc_format" "$tmp/format.log"
+
+          rm -rf "$tmp"
+          if (( rc_prisma || rc_tsc || rc_knip || rc_lint || rc_format )); then
+            exit 1
+          fi
