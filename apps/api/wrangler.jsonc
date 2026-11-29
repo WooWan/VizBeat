@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vizbeat",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../web/dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/stage/*"]
+  },
+  // Hyperdrive 쿼리 캐시가 켜져 있으면 삭제 직후 목록 조회가 최대 60초간 이전 결과를 돌려준다.
+  // `wrangler hyperdrive create vizbeat-db --connection-string=... --caching-disabled`로 만든다.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "00000000000000000000000000000000"
+    }
+  ],
+  "vars": {
+    "API_SERVER_URL": "",
+    "IP_ADDRESS_DEFAULT": ""
+  }
+}
