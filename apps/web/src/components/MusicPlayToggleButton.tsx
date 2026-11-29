@@ -5,7 +5,6 @@ import { useMusicStore } from '@/store/music';
 
 const MusicPlayToggleButton = ({ className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => {
   const isMusicPlay = useMusicStore((state) => state.isAudioPlaying);
-  const playMusic = useMusicStore((state) => state.api.playAudio);
 
   const transitions = useTransition(isMusicPlay, {
     initial: {
@@ -31,7 +30,6 @@ const MusicPlayToggleButton = ({ className, ...props }: React.ButtonHTMLAttribut
   return (
     <button
       className={cn('group z-50 h-9 w-9 cursor-pointer rounded-full text-white hover:bg-white/50', className)}
-      onClick={playMusic}
       {...props}
     >
       {transitions((style, isPlay) => (
