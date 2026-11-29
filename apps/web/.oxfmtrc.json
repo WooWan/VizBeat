@@ -9,5 +9,8 @@
   "sortPackageJson": false,
   "sortTailwindcss": {
     "stylesheet": "./src/styles/globals.css"
-  }
+  },
+  "ignorePatterns": [
+    "src/routeTree.gen.ts"
+  ]
 }

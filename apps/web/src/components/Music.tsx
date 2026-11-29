@@ -7,7 +7,7 @@ import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
 import { shallow } from 'zustand/shallow';
 import { useScroll } from '@react-three/drei';
-import { useRouter } from 'next/router';
+import { useRouter } from '@tanstack/react-router';
 
 const radian = Math.PI / 180;
 
@@ -91,7 +91,7 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
     api.clear();
     if (selectedIdx !== index) {
       api.selectAudio(music);
-      router.prefetch(`/stage/${music.id}`);
+      router.preloadRoute({ to: '/stage/$slug', params: { slug: music.id } });
     }
     e.stopPropagation();
   };

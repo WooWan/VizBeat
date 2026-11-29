@@ -1,15 +1,23 @@
-import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { musicKey } from '@/hooks/queries/music/queryKeys';
 import { fetchMusicFromYoutube, fetchMusics, separateMusic, fetchMusic, deleteMusic } from '@/service/musics';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { useToast } from '@/components/ui/use-toast';
 
-export const useMusics = () => {
-  return useQuery({
-    queryKey: musicKey.all,
-    queryFn: fetchMusics,
-    refetchOnWindowFocus: true
+export const musicsQuery = queryOptions({
+  queryKey: musicKey.all,
+  queryFn: fetchMusics,
+  refetchOnWindowFocus: true
+});
+
+export const musicQuery = (id: string) =>
+  queryOptions({
+    queryKey: musicKey.detail(id),
+    queryFn: () => fetchMusic(id)
   });
+
+export const useMusics = () => {
+  return useQuery(musicsQuery);
 };
 
 export const useDeleteMusic = () => {
@@ -23,11 +31,7 @@ export const useDeleteMusic = () => {
 };
 
 export const useMusic = (id: string) => {
-  return useQuery({
-    queryKey: musicKey.detail(id),
-    queryFn: () => fetchMusic(id),
-    enabled: !!id
-  });
+  return useQuery({ ...musicQuery(id), enabled: !!id });
 };
 
 export const useSeparateMusic = () => {
@@ -53,9 +57,10 @@ export const useSeparateMusic = () => {
 };
 
 export const useMusicSearch = (keyword: string) => {
+  const trimmed = keyword.trim();
   return useSuspenseQuery({
-    queryKey: ['spotify-music', keyword],
-    queryFn: () => (keyword ? fetchMusicFromYoutube({ keyword }) : []),
+    queryKey: ['spotify-music', trimmed],
+    queryFn: () => (trimmed ? fetchMusicFromYoutube({ keyword: trimmed }) : []),
     retry: 0
   });
 };

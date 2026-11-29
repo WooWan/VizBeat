@@ -51,7 +51,7 @@ export const separateMusic = (music: MusicUpload) => {
     formData.append('videoId', music.id);
   }
 
-  return axios.post(`${process.env.NEXT_PUBLIC_API_SERVER_URL}/music-separation`, formData, config);
+  return axios.post(`${import.meta.env.VITE_API_SERVER_URL}/music-separation`, formData, config);
 };
 
 export const deleteMusic = (music: Music) => {

@@ -1,25 +1,14 @@
 import prepareReactQueryWrapper from '@/__test__/prepareReactQueryWrapper';
+import { renderWithRouter } from '@/__test__/renderWithRouter';
 import MusicsNavbar from '@/components/layout/MusicsNavbar';
 import { server } from '@/mocks/server';
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 
-vi.mock('next/image', () => ({
-  __esModule: true,
-  default: ({ fill, ...props }: any) => {
-    return <img {...props} />;
-  }
-}));
-
 describe('MusicNavbar', () => {
   beforeEach(() => {
-    const QueryWrapper = prepareReactQueryWrapper();
-    render(
-      <QueryWrapper>
-        <MusicsNavbar />
-      </QueryWrapper>
-    );
+    renderWithRouter(<MusicsNavbar />, prepareReactQueryWrapper());
   });
 
   test('음원 리스트를 보여준다', async () => {

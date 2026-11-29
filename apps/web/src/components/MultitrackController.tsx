@@ -10,7 +10,7 @@ import { calculateIsSolo } from '@/utils/music';
 import { cn } from '@/lib/utils';
 import useWavesurfer from '@/hooks/useWavesurfer';
 import { useMusic } from '@/hooks/queries/music/useMusics';
-import { useRouter } from 'next/router';
+import { useParams } from '@tanstack/react-router';
 import AudioDropdown from '@/components/AudioDropdown';
 import { Slider } from '@/components/ui/slider';
 
@@ -19,9 +19,8 @@ type Props = {
 };
 
 export default function MultitrackController({ audios }: Props) {
-  const router = useRouter();
-  const musicId = router.query.slug;
-  const { data: music } = useMusic(musicId ? String(musicId) : '');
+  const { slug } = useParams({ from: '/stage/$slug' });
+  const { data: music } = useMusic(slug);
   const playerRef = useRef<HTMLDivElement>(null!);
   const { audioStates, api } = useMusicStore((state) => ({ audioStates: state.audioTracks, api: state.api }), shallow);
   const wavesurfer = useWavesurfer({

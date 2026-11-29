@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
-import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { formatTime } from '@/utils/time';
 import type { Music } from 'api/contract';
@@ -130,11 +129,10 @@ const AudioPlayer = ({ musics }: Props) => {
           className={'relative z-10 flex h-full items-center justify-end rounded-xl border border-gray-200 bg-white'}
         >
           <div className={'absolute -top-8 left-1 ml-10 h-28 w-28 overflow-hidden rounded-full'}>
-            <Image
+            <img
               src={selectedMusic?.albumCover || '/images/vinyl_record.png'}
               alt={'album_cover'}
-              fill
-              className={cn('-z-10 animate-spin-slow object-cover', {
+              className={cn('absolute inset-0 -z-10 h-full w-full animate-spin-slow object-cover', {
                 'z-10': !isAudioPlaying
               })}
             />

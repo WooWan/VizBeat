@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { useMusicSearch } from '@/hooks/queries/music/useMusics';
 import { cn } from '@/lib/utils';
 import { MusicUpload, YoutubeMusic } from '@/types/music';
@@ -66,7 +65,14 @@ function MusicList({ updateSelectedTrack, selectedTrack, keyword }: MusicSearchP
             'bg-gray-200': selectedTrack?.id === track.id
           })}
         >
-          <Image className="rounded-md object-contain" width={50} height={50} src={track.thumbnail} alt="album-cover" />
+          <img
+            className="rounded-md object-contain"
+            width={50}
+            height={50}
+            src={track.thumbnail}
+            alt="album-cover"
+            loading="lazy"
+          />
           <div className="break-keep">
             <h5 className="text-sm font-semibold">{track.parsed_artist}</h5>
             <span className="line-clamp-1 text-sm">{track.parsed_title}</span>

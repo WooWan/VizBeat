@@ -43,4 +43,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
-      - run: pnpm exec wrangler deploy --dry-run --outdir dist
+      # 웹 빌드는 web 워크플로가 검증하므로, 여기서는 Worker 번들링만 보도록 빈 assets 디렉터리를 둔다.
+      - run: mkdir -p ../web/dist && pnpm exec wrangler deploy --dry-run --outdir dist

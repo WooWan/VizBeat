@@ -7,7 +7,7 @@ import { mediaQuery } from '@/utils/mediaQuery';
 import { cn } from '@/lib/utils';
 import { useMusicStore } from '@/store/music';
 import { useMusics } from '@/hooks/queries/music/useMusics';
-import { useRouter } from 'next/router';
+import { useNavigate } from '@tanstack/react-router';
 
 export default function MusicsCanvas() {
   const matches = useMediaQuery(mediaQuery.LG);
@@ -39,7 +39,7 @@ function StageRedirectButton() {
   const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);
   const [delayedMusicId, setDelayedMusicId] = useState('');
   const api = useMusicStore((state) => state.api);
-  const router = useRouter();
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!musicInfo) return;
@@ -60,7 +60,7 @@ function StageRedirectButton() {
           }
         )}
         onClick={(e) => {
-          router.push(`/stage/${musicInfo?.id}`);
+          navigate({ to: '/stage/$slug', params: { slug: musicInfo!.id } });
           api.stopAudio();
           e.stopPropagation();
         }}

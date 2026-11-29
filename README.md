@@ -55,3 +55,27 @@ The multitrack player lets you:
 
 - Play and pause, and adjust the master volume or each track's volume on its own
 - Download the original song, any individual stem, or your own mix
+
+## Development
+
+| Path | What it is |
+| --- | --- |
+| `apps/web` | React SPA (Vite, TanStack Router) |
+| `apps/api` | Cloudflare Worker (Hono, Drizzle). Serves the SPA, `/api/*`, and Open Graph tags for `/stage/:id` |
+| `apps/server` | FastAPI server that runs stem separation |
+
+```sh
+pnpm install
+cp apps/api/.dev.vars.example apps/api/.dev.vars   # fill in the values
+echo "VITE_API_SERVER_URL=https://your-fastapi-server" > apps/web/.env.local
+export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://user:password@host:5432/db
+pnpm dev   # web on :5173 (proxies /api to the Worker on :8787)
+```
+
+To deploy, create the Hyperdrive config with caching disabled (otherwise the music list can lag behind deletes for up to 60 seconds), put its id in `apps/api/wrangler.jsonc`, set `API_SERVER_URL` as a Worker variable in the dashboard (`keep_vars` keeps it across deploys), and set the `IP_ADDRESS_SALT` secret to the same value as before so existing users keep their songs. `VITE_API_SERVER_URL` must be set when building the web app.
+
+```sh
+pnpm --filter api exec wrangler hyperdrive create vizbeat-db --connection-string="postgres://..." --caching-disabled
+pnpm --filter api exec wrangler secret put IP_ADDRESS_SALT
+pnpm deploy
+```

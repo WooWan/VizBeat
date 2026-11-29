@@ -4,7 +4,6 @@ import { XIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import Dropzone from '@/components/dropzone/Dropzone';
 import { MusicUpload, YoutubeMusic } from '@/types/music';
-import Image from 'next/image';
 import MusicUploadForm from '@/components/form/MusicUploadForm';
 import { Button } from '@/components/ui/button';
 import MusicSearch from '@/components/MusicSearch';
@@ -56,7 +55,7 @@ function MusicUploadModal() {
                 className="absolute -top-2 right-0 z-10 h-5 w-5 cursor-pointer text-gray-400"
                 onClick={() => setSelectedTrack(undefined)}
               />
-              <Image
+              <img
                 width={150}
                 height={100}
                 className={'justify-self-center rounded-md object-contain'}
