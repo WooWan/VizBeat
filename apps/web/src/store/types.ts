@@ -1,12 +1,6 @@
 import { AudioType } from '@/types/instrument';
 import { Music } from '@prisma/client';
 
-export type AudioData = {
-  source: AudioBufferSourceNode;
-  data: Uint8Array;
-  gain: number;
-};
-
 export type AudioTracks = {
   [key in AudioType]: {
     isMuted: boolean;
@@ -33,9 +27,4 @@ export type MusicAction = {
     unMuteAudio: (instrument: AudioType) => void;
     updateVolume: (instrument: AudioType, volume: number) => void;
   };
-};
-
-export type TrackMutedState = {
-  isMuted: boolean;
-  setIsMuted: (isMusicPlay: boolean) => void;
 };

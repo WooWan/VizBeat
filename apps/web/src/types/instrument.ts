@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 
-export type InstrumentType = 'vocal' | 'guitar' | 'drum' | 'piano' | 'bass';
+type InstrumentType = 'vocal' | 'guitar' | 'drum' | 'piano' | 'bass';
 
 export type InstrumentData = {
   id: string;

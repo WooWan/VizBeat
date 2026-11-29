@@ -10,7 +10,7 @@ export type YoutubeMusic = {
   duration: string;
 };
 
-export type MusicEssential = Pick<Music, 'id' | 'title' | 'artist'>;
+type MusicEssential = Pick<Music, 'id' | 'title' | 'artist'>;
 
 export type UploadMusicUrl = MusicEssential & {
   albumCover: string;
