@@ -1,0 +1,28 @@
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      root: apps/web/
+      glob:
+        - "apps/web/src/*.{js,jsx,ts,tsx,css,json,md}"
+        - "apps/web/src/**/*.{js,jsx,ts,tsx,css,json,md}"
+      run: pnpm exec oxfmt --no-error-on-unmatched-pattern {staged_files}
+      stage_fixed: true
+    - name: lint
+      root: apps/web/
+      glob: "*.{js,jsx,ts,tsx,mjs,cjs}"
+      run: pnpm exec oxlint {staged_files}
+
+pre-push:
+  parallel: true
+  jobs:
+    - name: typecheck
+      root: apps/web/
+      glob: "*.{ts,tsx,js,jsx,json}"
+      run: pnpm typecheck
+    - name: knip
+      root: apps/web/
+      run: pnpm knip
+    - name: test
+      root: apps/web/
+      run: pnpm test

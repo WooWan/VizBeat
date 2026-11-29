@@ -4,4 +4,5 @@ packages:
 allowBuilds:
   '@prisma/client': true
   '@prisma/engines': true
+  lefthook: true
   prisma: true
