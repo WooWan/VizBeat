@@ -19,7 +19,7 @@ describe('AudioPlayer', () => {
   });
 
   it('플레이 버튼을 누를 시 정지 버튼으로 바뀐다.', async () => {
-    render(<AudioPlayer />);
+    render(<AudioPlayer musics={musics} />);
     const playButton = screen.getByLabelText('Play');
 
     fireEvent.click(playButton);

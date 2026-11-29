@@ -3,14 +3,14 @@ import { fadeIn, staggerContainer } from '@/utils/motion';
 import { TypingText } from '@/components/ui/CustomTexts';
 
 const About = () => (
-  <section className={`paddings relative z-10`}>
+  <section className={`relative z-10 paddings`}>
     <div className="gradient-02 z-0" />
     <motion.div
       variants={staggerContainer(1, 1)}
       initial="hidden"
       whileInView="show"
       viewport={{ once: false, amount: 0.25 }}
-      className={`flex-center mx-auto max-w-[1280px] flex-col`}
+      className={`mx-auto flex-center max-w-[1280px] flex-col`}
     >
       <TypingText title="| About VizBeats" textStyles="text-center" />
       <motion.p

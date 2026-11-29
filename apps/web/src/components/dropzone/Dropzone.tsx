@@ -20,12 +20,12 @@ const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
             id: '',
             title: audio.common.title ?? '',
             artist: audio.common.artist ?? '',
-            albumCover: new Blob([audio.common.picture?.[0].data ?? '']),
+            albumCover: new Blob([(audio.common.picture?.[0].data ?? '') as BlobPart]),
             audioFile: file
           });
           setImagePreview(
             URL.createObjectURL(
-              new Blob([audio.common.picture?.[0].data ?? ''], {
+              new Blob([(audio.common.picture?.[0].data ?? '') as BlobPart], {
                 type: audio.common.picture?.[0].format
               })
             )

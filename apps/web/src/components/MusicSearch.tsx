@@ -33,7 +33,7 @@ function MusicSearch({ updateSelectedTrack, selectedTrack }: Props) {
           className="mb-3 rounded-lg bg-gray-100 p-1.5 placeholder:text-gray-400"
         />
         {musicKeyword && (
-          <button className="absolute right-4 top-3" onClick={() => setMusicKeyword('')}>
+          <button className="absolute top-3 right-4" onClick={() => setMusicKeyword('')}>
             <XIcon className="h-4 w-4 text-zinc-500" />
           </button>
         )}
@@ -55,14 +55,14 @@ function MusicList({ updateSelectedTrack, selectedTrack, keyword }: MusicSearchP
   return (
     <ul
       className={cn('flex max-h-[175px] flex-col overflow-y-scroll  border-zinc-300', {
-        'border-b-[1px]': data?.length
+        'border-b': data?.length
       })}
     >
       {data?.map((track) => (
         <li
           key={track.id}
           onClick={() => updateSelectedTrack(track)}
-          className={cn('flex h-[70px] gap-x-3.5 rounded-sm border-b-[1px] py-3 pl-3 hover:bg-gray-200', {
+          className={cn('flex h-[70px] gap-x-3.5 rounded-sm border-b py-3 pl-3 hover:bg-gray-200', {
             'bg-gray-200': selectedTrack?.id === track.id
           })}
         >

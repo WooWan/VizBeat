@@ -1,6 +1,6 @@
 import { AudioTrack, AudioType, InstrumentData } from '@/types/instrument';
 import { Vector3 } from 'three';
-export const RADIAN = Math.PI / 180;
+const RADIAN = Math.PI / 180;
 
 export const instruments: InstrumentData[] = [
   {

@@ -5,10 +5,13 @@
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
     "lint": "pnpm --filter web lint",
+    "format": "pnpm --filter web format",
+    "typecheck": "pnpm --filter web typecheck",
+    "knip": "pnpm --filter web knip",
     "test": "pnpm --filter web test"
   },
   "engines": {
     "node": "24.x"
   },
-  "packageManager": "pnpm@8.15.4"
+  "packageManager": "pnpm@12.23.0"
 }

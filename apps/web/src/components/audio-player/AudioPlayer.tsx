@@ -91,7 +91,7 @@ const AudioPlayer = ({ musics }: Props) => {
   };
 
   return (
-    <div className={'relative mb-6 mt-36 min-h-[100px] min-w-[430px]'}>
+    <div className={'relative mt-36 mb-6 min-h-[100px] min-w-[430px]'}>
       <div className={'relative z-10 h-full'}>
         <section
           className={cn(
@@ -115,20 +115,18 @@ const AudioPlayer = ({ musics }: Props) => {
             onMouseLeave={seekMouseLeave}
             className={'group relative h-1 cursor-pointer rounded-md bg-[#ffe8ee]'}
           >
-            <div className={'b2 absolute -top-7 hidden whitespace-pre rounded-md bg-[#3b3d50] p-1 text-white'} />
+            <div className={'b2 absolute -top-7 hidden rounded-md bg-[#3b3d50] p-1 whitespace-pre text-white'} />
             <div
-              className={'absolute bottom-0 left-0 top-0 z-10 bg-[#3b3d50] opacity-20'}
+              className={'absolute top-0 bottom-0 left-0 z-10 bg-[#3b3d50] opacity-20'}
               style={{ width: `${seekProgress}%` }}
             />
             <div className={'absolute inset-0 bg-[#fd6d94] group-hover:opacity-40'} style={{ width: `${progress}%` }} />
           </div>
         </section>
         <div
-          className={
-            'relative z-10 flex h-full items-center justify-end rounded-xl border-[1px] border-gray-200 bg-white'
-          }
+          className={'relative z-10 flex h-full items-center justify-end rounded-xl border border-gray-200 bg-white'}
         >
-          <div className={'absolute -top-8 left-1 ml-10 h-28 w-28 overflow-hidden rounded-full '}>
+          <div className={'absolute -top-8 left-1 ml-10 h-28 w-28 overflow-hidden rounded-full'}>
             <Image
               src={selectedMusic?.albumCover || '/images/vinyl_record.png'}
               alt={'album_cover'}

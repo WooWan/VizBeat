@@ -35,7 +35,7 @@ function MusicUploadModal() {
         <Button variant="secondary">음악 추가하기</Button>
       </DialogTrigger>
       <DialogContent
-        className={cn('duration-[2500ms] flex max-h-[820px] flex-col overflow-auto transition-all sm:max-w-[425px]')}
+        className={cn('duration-2500 flex max-h-[820px] flex-col overflow-auto transition-all sm:max-w-[425px]')}
       >
         <DialogHeader className="pb-3">
           <DialogTitle>Upload your music 🎸</DialogTitle>
@@ -43,7 +43,7 @@ function MusicUploadModal() {
         {!selectedTrack && (
           <>
             <Dropzone setImagePreview={setImagePreview} setSelectedTrack={setSelectedTrack} />
-            <div className="mt-6 border-t-[1px] border-gray-200 text-center">
+            <div className="mt-6 border-t border-gray-200 text-center">
               <span className="inline-block -translate-y-3 bg-white px-2 text-gray-400">OR</span>
             </div>
           </>

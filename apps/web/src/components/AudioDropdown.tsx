@@ -70,7 +70,7 @@ function AudioDropdown({ music }: Props) {
     });
 
     const buffer = await mergeAudios(results, onProgress);
-    saveAs(new Blob([buffer], { type: 'audio/mp3' }), `${music?.title}.mp3`);
+    saveAs(new Blob([buffer as BlobPart], { type: 'audio/mp3' }), `${music?.title}.mp3`);
 
     setIsMusicDownloading(false);
   };

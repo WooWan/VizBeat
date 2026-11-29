@@ -4,9 +4,9 @@ import MusicIcon from '@/icons/MusicIcon';
 import Link from 'next/link';
 
 const Footer = () => (
-  <motion.footer variants={footerVariants} initial="hidden" whileInView="show" className={`x-paddings relative py-8`}>
+  <motion.footer variants={footerVariants} initial="hidden" whileInView="show" className={`relative x-paddings py-8`}>
     <div className="footer-gradient" />
-    <div className={`inner-width mx-auto flex flex-col gap-8`}>
+    <div className={`mx-auto flex inner-width flex-col gap-8`}>
       <div className="flex flex-wrap items-center justify-between gap-5">
         <h4 className="text-[44px] font-bold text-white md:text-[64px]">Enter the VizBeats</h4>
         <Link href={'/musics'}>

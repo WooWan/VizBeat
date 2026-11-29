@@ -4,7 +4,7 @@ import MusicAlbum from '@/components/Music';
 import { useFrame } from '@react-three/fiber';
 import { Group } from 'three';
 import { useMusicStore } from '@/store/music';
-import { lerp } from 'three/src/math/MathUtils';
+import { lerp } from 'three/src/math/MathUtils.js';
 import { useMusics } from '@/hooks/queries/music/useMusics';
 
 const MusicList = () => {
