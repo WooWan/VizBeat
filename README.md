@@ -1,6 +1,6 @@
 > 🍒 이 프로젝트는 많은 interaction과 애니메이션, 3d 기술이 포함되어 있습니다.
-🐣  [VizBeat](https://vizbeat.com)를 방문해서 저의 역량과 가능성을 확인해주세요 
-[데모 보러 가기](https://vizbeat.com/)
+🐣  [VizBeat](https://viz-beats.vercel.app/)를 방문해서 저의 역량과 가능성을 확인해주세요 
+[데모 보러 가기](https://viz-beats.vercel.app/)
 
 많은 노력과 시간, 그리고 애정을 담아 졸업 프로젝트를 완성했습니다.
 프론트엔드 개발 뿐 아니라, 디자인, UI/UX, 서버, 인프라 모두 직접 구성했습니다. 
@@ -131,7 +131,7 @@ WASM 성능측정 (트랙 6개 기준)
     
 CSS도 프론트엔드 개발자의 범위라고 생각하고, 프로젝트에서 필요하다면 적절한 애니메이션과 유저 인터렉션을 UI에 녹여낼 수 있어야 한다고 생각합니다.
   
-[랜딩 페이지](https://vizbeat.com/)에 framer motion과 scoll 기반 애니메이션들을 만들어서 시각적인 즐거움을 구현하였습니다.
+[랜딩 페이지](https://viz-beats.vercel.app/)에 framer motion과 scoll 기반 애니메이션들을 만들어서 시각적인 즐거움을 구현하였습니다.
  
  - Headless library를 사용했어요.
           
