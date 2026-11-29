@@ -7,6 +7,7 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - mise.toml
       - .github/workflows/web.yml
   push:
     branches: [main]
@@ -15,7 +16,12 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - mise.toml
       - .github/workflows/web.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -24,15 +30,20 @@ jobs:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !apps/server/
+            !apps/web/public/
+          sparse-checkout-cone-mode: false
+
+      - uses: jdx/mise-action@v5
+
+      - run: pnpm install --frozen-lockfile --filter web
       - run: pnpm exec prisma generate
-      - run: pnpm exec tsc --noEmit
+      - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm knip
