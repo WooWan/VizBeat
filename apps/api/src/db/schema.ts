@@ -1,25 +1,26 @@
-import { pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
+import { index, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
-// 테이블은 Python 서버(SQLAlchemy)와 공유하므로 기존 Prisma 스키마의 이름을 그대로 쓴다.
-export const users = pgTable('User', {
-  id: text('id').primaryKey(),
-  name: text('name')
-});
+export const DEFAULT_USER_ID = 'default';
 
-export const musics = pgTable('Music', {
-  id: text('id').primaryKey(),
-  title: text('title').notNull(),
-  artist: text('artist').notNull(),
-  albumCover: text('albumCover').notNull(),
-  musicUrl: text('musicUrl').notNull(),
-  bassUrl: text('bassUrl'),
-  guitarUrl: text('guitarUrl'),
-  drumUrl: text('drumUrl'),
-  pianoUrl: text('pianoUrl'),
-  vocalUrl: text('vocalUrl'),
-  otherUrl: text('otherUrl'),
-  createdAt: timestamp('createdAt', { precision: 3 }).notNull().defaultNow(),
-  userId: text('user_id')
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' })
-});
+export const musics = sqliteTable(
+  'musics',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    artist: text('artist').notNull(),
+    albumCover: text('album_cover').notNull(),
+    musicUrl: text('music_url').notNull(),
+    bassUrl: text('bass_url'),
+    guitarUrl: text('guitar_url'),
+    drumUrl: text('drum_url'),
+    pianoUrl: text('piano_url'),
+    vocalUrl: text('vocal_url'),
+    otherUrl: text('other_url'),
+    createdAt: text('created_at')
+      .notNull()
+      .default(sql`(strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))`),
+    userId: text('user_id').notNull()
+  },
+  (table) => [index('idx_musics_user_id_created_at').on(table.userId, table.createdAt)]
+);
