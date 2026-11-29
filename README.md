@@ -1,6 +1,4 @@
-> 🍒 이 프로젝트는 많은 interaction과 애니메이션, 3d 기술이 포함되어 있습니다.
-🐣  [VizBeat](https://viz-beats.vercel.app/)를 방문해서 저의 역량과 가능성을 확인해주세요 
-[데모 보러 가기](https://viz-beats.vercel.app/)
+### [데모 보러 가기](https://viz-beats.vercel.app/)
 
 많은 노력과 시간, 그리고 애정을 담아 졸업 프로젝트를 완성했습니다.
 프론트엔드 개발 뿐 아니라, 디자인, UI/UX, 서버, 인프라 모두 직접 구성했습니다. 

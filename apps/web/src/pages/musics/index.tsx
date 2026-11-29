@@ -14,7 +14,7 @@ const MusicsPage = () => {
 
 export const getStaticProps = async () => {
   const queryClient = new QueryClient();
-  await queryClient.prefetchQuery(['posts'], fetchMusics);
+  await queryClient.prefetchQuery({ queryKey: ['posts'], queryFn: fetchMusics });
 
   return {
     props: {

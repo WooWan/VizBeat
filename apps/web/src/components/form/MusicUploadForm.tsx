@@ -82,9 +82,9 @@ export default function MusicUploadForm({ selectedTrack, closeModal }: Props) {
           )}
         />
         <footer className="flex justify-end pt-4">
-          <Button className="relative" disabled={separateMusicWithFile.isLoading} type="submit">
+          <Button className="relative" disabled={separateMusicWithFile.isPending} type="submit">
             <p>Split Music</p>
-            {separateMusicWithFile.isLoading && <Loader2Icon className="ml-1.5 h-4 w-4 animate-spin" />}
+            {separateMusicWithFile.isPending && <Loader2Icon className="ml-1.5 h-4 w-4 animate-spin" />}
           </Button>
         </footer>
       </form>
