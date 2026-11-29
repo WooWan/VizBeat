@@ -6,6 +6,7 @@
     "build": "pnpm --filter web build",
     "lint": "pnpm --filter web lint",
     "typecheck": "pnpm --filter web typecheck",
+    "knip": "pnpm --filter web knip",
     "test": "pnpm --filter web test"
   },
   "engines": {
