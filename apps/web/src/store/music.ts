@@ -37,13 +37,6 @@ export const useMusicStore = create(
         },
         isAudioPlaying: false,
         api: {
-          async initAudio(music: Music, url: string) {
-            const audio = new Audio(url);
-            set({
-              audio: audio,
-              musicInfo: music
-            });
-          },
           muteAudio(key: AudioType) {
             set((state) => {
               state.audioTracks[key].isMuted = true;
@@ -70,7 +63,11 @@ export const useMusicStore = create(
               api.stopAudio();
             } else {
               api.clear();
-              api.initAudio(updatedMusic, updatedMusic.musicUrl);
+              const audio = new Audio(updatedMusic.musicUrl);
+              set({
+                audio,
+                musicInfo: updatedMusic
+              });
               api.playAudio();
             }
           },

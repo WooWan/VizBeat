@@ -17,7 +17,6 @@ export type MusicState = {
 
 export type MusicAction = {
   api: {
-    initAudio: (music: Music, url: string) => void;
     selectAudio: (music: Music) => void;
     clear: () => void;
     playAudio: () => void;
