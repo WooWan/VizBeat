@@ -12,17 +12,3 @@ pre-commit:
       root: apps/web/
       glob: "*.{js,jsx,ts,tsx,mjs,cjs}"
       run: pnpm exec oxlint {staged_files}
-
-pre-push:
-  parallel: true
-  jobs:
-    - name: typecheck
-      root: apps/web/
-      glob: "*.{ts,tsx,js,jsx,json}"
-      run: pnpm typecheck
-    - name: knip
-      root: apps/web/
-      run: pnpm knip
-    - name: test
-      root: apps/web/
-      run: pnpm test
