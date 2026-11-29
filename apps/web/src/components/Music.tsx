@@ -1,7 +1,7 @@
 import { Mesh, TextureLoader } from 'three';
 import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
 import React, { useRef, useState } from 'react';
-import { lerp } from 'three/src/math/MathUtils';
+import { lerp } from 'three/src/math/MathUtils.js';
 import { MeshAxis, YAxis } from '@/types/Axis';
 import { Music } from '@prisma/client';
 import { useMusicStore } from '@/store/music';

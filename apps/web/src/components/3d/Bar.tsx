@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { lerp } from 'three/src/math/MathUtils';
+import { lerp } from 'three/src/math/MathUtils.js';
 import { Mesh, Vector3 } from 'three';
 
 type Props = {
