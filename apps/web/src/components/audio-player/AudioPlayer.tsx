@@ -14,7 +14,7 @@ type Props = {
 const AudioPlayer = ({ musics }: Props) => {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [progress, setProgress] = useState(0);
+  const progress = duration > 0 ? (currentTime * 100) / duration : 0;
   const [seekProgress, setSeekProgress] = useState(0);
   const {
     api,
@@ -22,7 +22,12 @@ const AudioPlayer = ({ musics }: Props) => {
     music: selectedMusic,
     audio
   } = useMusicStore(
-    (state) => ({ api: state.api, isAudioPlaying: state.isAudioPlaying, music: state.musicInfo, audio: state.audio }),
+    (state) => ({
+      api: state.api,
+      isAudioPlaying: state.isAudioPlaying,
+      music: state.musicInfo,
+      audio: state.audio
+    }),
     shallow
   );
 
@@ -36,7 +41,6 @@ const AudioPlayer = ({ musics }: Props) => {
 
     const setAudioTime = () => {
       setCurrentTime(audio.currentTime);
-      setProgress((audio.currentTime * 100) / audio.duration);
     };
 
     audio.addEventListener('loadeddata', setAudioData);
@@ -79,7 +83,6 @@ const AudioPlayer = ({ musics }: Props) => {
   const playFromClickedPosition = () => {
     if (!audio) return;
     audio.currentTime = (seekProgress * audio.duration) / 100;
-    setProgress(seekProgress);
   };
 
   const seekHover = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
