@@ -1,9 +1,9 @@
-import { Hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { DehydratedState, HydrationBoundary, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { useState } from 'react';
 
 type Props = {
-  dehydratedState: unknown;
+  dehydratedState: DehydratedState;
   children: React.ReactNode;
 };
 
@@ -22,10 +22,10 @@ export default function TanstackQueryProvider({ dehydratedState, children }: Pro
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Hydrate state={dehydratedState}>
+      <HydrationBoundary state={dehydratedState}>
         {children}
         <ReactQueryDevtools />
-      </Hydrate>
+      </HydrationBoundary>
     </QueryClientProvider>
   );
 }

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { musicKey } from '@/hooks/queries/music/queryKeys';
 import { fetchMusicFromYoutube, fetchMusics, separateMusic, fetchMusic, deleteMusic } from '@/service/musics';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
@@ -17,7 +17,7 @@ export const useDeleteMusic = () => {
   return useMutation({
     mutationFn: deleteMusic,
     onSuccess: () => {
-      queryClient.invalidateQueries(musicKey.all);
+      queryClient.invalidateQueries({ queryKey: musicKey.all });
     }
   });
 };
@@ -41,7 +41,7 @@ export const useSeparateMusic = () => {
         variant: 'success',
         description: 'Your music is now live 🎸'
       });
-      queryClient.invalidateQueries(musicKey.all);
+      queryClient.invalidateQueries({ queryKey: musicKey.all });
     },
     onError: () => {
       toast({
@@ -53,12 +53,9 @@ export const useSeparateMusic = () => {
 };
 
 export const useMusicSearch = (keyword: string) => {
-  return useQuery({
+  return useSuspenseQuery({
     queryKey: ['spotify-music', keyword],
-    queryFn: () => fetchMusicFromYoutube({ keyword }),
-    enabled: !!keyword,
-    suspense: true,
-    useErrorBoundary: true,
+    queryFn: () => (keyword ? fetchMusicFromYoutube({ keyword }) : []),
     retry: 0
   });
 };
