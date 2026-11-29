@@ -1,6 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm';
 import { type Context, Hono } from 'hono';
-import type { MusicListItem } from '../contract';
 import { musics } from '../db/schema';
 import type { AppEnv } from '../env';
 import { generateUserId } from '../identity';
@@ -19,11 +18,12 @@ export const musicsRoute = new Hono<AppEnv>()
       .where(inArray(musics.userId, [userId, defaultUserId]))
       .orderBy(asc(musics.createdAt));
 
-    const items: MusicListItem[] = rows.map((music) => ({
-      ...music,
-      isOwner: music.userId === userId && music.userId !== defaultUserId
-    }));
-    return c.json(items);
+    return c.json(
+      rows.map((music) => ({
+        ...music,
+        isOwner: music.userId === userId && music.userId !== defaultUserId
+      }))
+    );
   })
   .get('/:id', async (c) => {
     const [music] = await c.var.db.select().from(musics).where(eq(musics.id, c.req.param('id')));

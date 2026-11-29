@@ -18,7 +18,7 @@ export const musics = pgTable('Music', {
   pianoUrl: text('pianoUrl'),
   vocalUrl: text('vocalUrl'),
   otherUrl: text('otherUrl'),
-  createdAt: timestamp('createdAt', { precision: 3, mode: 'string' }).notNull().defaultNow(),
+  createdAt: timestamp('createdAt', { precision: 3 }).notNull().defaultNow(),
   userId: text('user_id')
     .notNull()
     .references(() => users.id, { onDelete: 'cascade' })

@@ -1,6 +1,10 @@
 import type { musics } from './db/schema';
 
-export type Music = typeof musics.$inferSelect;
+type MusicRow = typeof musics.$inferSelect;
+
+export type Music = Omit<MusicRow, 'createdAt'> & {
+  createdAt: string;
+};
 
 export type MusicListItem = Music & {
   isOwner: boolean;
