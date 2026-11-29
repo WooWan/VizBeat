@@ -1,6 +1,6 @@
 # VizBeat
 
-**[Live demo →](https://viz-beats.vercel.app/)**
+**[Live demo →](https://vizbeat.woohobi.workers.dev/)**
 
 <div>
 <img src="https://github.com/WooWan/VizBeats/assets/47740690/c75e6556-3e8f-4052-902e-2d5fd8bf4a68" />
@@ -61,21 +61,21 @@ The multitrack player lets you:
 | Path | What it is |
 | --- | --- |
 | `apps/web` | React SPA (Vite, TanStack Router) |
-| `apps/api` | Cloudflare Worker (Hono, Drizzle). Serves the SPA, `/api/*`, and Open Graph tags for `/stage/:id` |
+| `apps/api` | Cloudflare Worker (Hono, Drizzle + D1). Serves the SPA, `/api/*`, and Open Graph tags for `/stage/:id` |
 | `apps/server` | FastAPI server that runs stem separation |
 
 ```sh
 pnpm install
-cp apps/api/.dev.vars.example apps/api/.dev.vars   # fill in the values
-echo "VITE_API_SERVER_URL=https://your-fastapi-server" > apps/web/.env.local
-export CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgres://user:password@host:5432/db
+pnpm --filter api db:migrate:local
+pnpm --filter api db:seed:local
+cp apps/api/.dev.vars.example apps/api/.dev.vars   # optional: API_SERVER_URL, IP_ADDRESS_SALT
 pnpm dev   # web on :5173 (proxies /api to the Worker on :8787)
 ```
 
-To deploy, create the Hyperdrive config with caching disabled (otherwise the music list can lag behind deletes for up to 60 seconds), put its id in `apps/api/wrangler.jsonc`, set `API_SERVER_URL` as a Worker variable in the dashboard (`keep_vars` keeps it across deploys), and set the `IP_ADDRESS_SALT` secret to the same value as before so existing users keep their songs. `VITE_API_SERVER_URL` must be set when building the web app.
+To deploy, apply D1 migrations (and default seed on initial setup) and run `pnpm deploy`. Set `API_SERVER_URL` / `IP_ADDRESS_SALT` in the Cloudflare dashboard or via `wrangler secret put` (`keep_vars: true` preserves dashboard variables across deploys).
 
 ```sh
-pnpm --filter api exec wrangler hyperdrive create vizbeat-db --connection-string="postgres://..." --caching-disabled
-pnpm --filter api exec wrangler secret put IP_ADDRESS_SALT
+pnpm --filter api db:migrate:remote
+pnpm --filter api db:seed:remote
 pnpm deploy
 ```
