@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery }
 import { musicKey } from '@/hooks/queries/music/queryKeys';
 import { fetchMusicFromYoutube, fetchMusics, separateMusic, fetchMusic, deleteMusic } from '@/service/musics';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
-import { useToast } from '@/components/ui/use-toast';
+import { toast } from 'sonner';
 
 export const musicsQuery = queryOptions({
   queryKey: musicKey.all,
@@ -36,22 +36,15 @@ export const useMusic = (id: string) => {
 
 export const useSeparateMusic = () => {
   const queryClient = useQueryClient();
-  const { toast } = useToast();
 
   return useMutation({
     mutationFn: separateMusic,
     onSuccess: () => {
-      toast({
-        variant: 'success',
-        description: 'Your music is now live 🎸'
-      });
+      toast.success('Your music is now live 🎸');
       queryClient.invalidateQueries({ queryKey: musicKey.all });
     },
     onError: () => {
-      toast({
-        variant: 'destructive',
-        description: 'Failed to upload music'
-      });
+      toast.error('Failed to upload music');
     }
   });
 };

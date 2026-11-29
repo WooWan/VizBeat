@@ -35,8 +35,8 @@ export default function MultitrackController({ audios }: Props) {
     for (const instrument of audioTracks) muteToggle(instrument);
   }, [audioStates]);
 
-  const updateMasterVolume = (volumes: number[]) => {
-    const volume = volumes[0] / 100;
+  const updateMasterVolume = (volumePercent: number) => {
+    const volume = volumePercent / 100;
     audioTracks.forEach((audio, index) => {
       api.updateVolume(audio.type, volume);
       wavesurfer.setTrackVolume(index, volume);
@@ -120,7 +120,7 @@ export default function MultitrackController({ audios }: Props) {
         <div className="flex gap-x-1.5">
           <div className="flex flex-col gap-y-1 pb-2">
             <h4 className="text-base text-zinc-100">Master</h4>
-            <Slider className="w-32" onValueChange={updateMasterVolume} defaultValue={[50]} />
+            <Slider className="w-32" onValueChange={updateMasterVolume} defaultValue={50} />
           </div>
           <section className="flex items-end gap-x-3 pb-2 pl-2">
             <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
@@ -159,8 +159,8 @@ export default function MultitrackController({ audios }: Props) {
                   </div>
                   <Slider
                     className="w-32"
-                    onValueChange={(v) => updateTrackVolume(audio.type, v[0] / 100)}
-                    value={[volume * 100]}
+                    onValueChange={(v) => updateTrackVolume(audio.type, v / 100)}
+                    value={volume * 100}
                   />
                 </li>
               );

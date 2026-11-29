@@ -1,15 +1,16 @@
-import React, { useEffect } from 'react';
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useEffect } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import * as v from 'valibot';
 import { valibotResolver } from '@hookform/resolvers/valibot';
-import { useForm } from 'react-hook-form';
-import { cn } from '@/lib/utils';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { MusicUpload } from '@/types/music';
-import { useSeparateMusic } from '@/hooks/queries/music/useMusics';
-import { musicUploadSchema } from '@/schema';
 import { Loader2Icon } from 'lucide-react';
+
+import { Button } from '@/components/ui/button';
+import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { useSeparateMusic } from '@/hooks/queries/music/useMusics';
+import { cn } from '@/lib/utils';
+import { musicUploadSchema } from '@/schema';
+import { MusicUpload } from '@/types/music';
 
 type Props = {
   selectedTrack?: MusicUpload;
@@ -48,46 +49,42 @@ export default function MusicUploadForm({ selectedTrack, closeModal }: Props) {
   };
 
   return (
-    <Form {...form}>
-      <form
-        onSubmit={form.handleSubmit(onSubmit)}
-        className={cn('hidden pt-3', {
-          block: selectedTrack
-        })}
-      >
-        <FormField
+    <form
+      onSubmit={form.handleSubmit(onSubmit)}
+      className={cn('hidden pt-3', {
+        block: selectedTrack
+      })}
+    >
+      <FieldGroup className="gap-3">
+        <Controller
           control={form.control}
           name="title"
-          render={({ field }) => (
-            <FormItem className="mb-2">
-              <FormLabel>Music</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="music-upload-title">Music</FieldLabel>
+              <Input {...field} id="music-upload-title" aria-invalid={fieldState.invalid} />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
-        <FormField
+        <Controller
           control={form.control}
           name="artist"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Artist</FormLabel>
-              <FormControl>
-                <Input {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor="music-upload-artist">Artist</FieldLabel>
+              <Input {...field} id="music-upload-artist" aria-invalid={fieldState.invalid} />
+              {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+            </Field>
           )}
         />
-        <footer className="flex justify-end pt-4">
-          <Button className="relative" disabled={separateMusicWithFile.isPending} type="submit">
-            <p>Split Music</p>
-            {separateMusicWithFile.isPending && <Loader2Icon className="ml-1.5 h-4 w-4 animate-spin" />}
-          </Button>
-        </footer>
-      </form>
-    </Form>
+      </FieldGroup>
+      <footer className="flex justify-end pt-4">
+        <Button className="relative" disabled={separateMusicWithFile.isPending} type="submit">
+          <p>Split Music</p>
+          {separateMusicWithFile.isPending && <Loader2Icon className="ml-1.5 h-4 w-4 animate-spin" />}
+        </Button>
+      </footer>
+    </form>
   );
 }

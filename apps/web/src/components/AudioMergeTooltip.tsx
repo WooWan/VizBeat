@@ -3,9 +3,9 @@ import { InfoIcon } from 'lucide-react';
 
 function AudioMergeTooltip() {
   return (
-    <TooltipProvider delayDuration={300}>
+    <TooltipProvider delay={300}>
       <Tooltip>
-        <TooltipTrigger>
+        <TooltipTrigger onClick={(e) => e.stopPropagation()}>
           <InfoIcon className="h-3.5 w-3.5 text-zinc-500" />
         </TooltipTrigger>
         <TooltipContent>

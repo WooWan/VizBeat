@@ -16,8 +16,6 @@
 
 @theme {
   --animate-spin-slow: spin 4.5s linear infinite;
-  --animate-accordion-down: accordion-down 0.2s ease-out;
-  --animate-accordion-up: accordion-up 0.2s ease-out;
 
   --color-primary-black: #1a232e;
   --color-secondary-white: #c7c7c7;
@@ -53,23 +51,6 @@
   --radius-sm: calc(var(--radius) - 4px);
 
   --ease-out-flex: cubic-bezier(0.05, 0.6, 0.4, 0.9);
-
-  @keyframes accordion-down {
-    from {
-      height: 0;
-    }
-    to {
-      height: var(--radix-accordion-content-height);
-    }
-  }
-  @keyframes accordion-up {
-    from {
-      height: var(--radix-accordion-content-height);
-    }
-    to {
-      height: 0;
-    }
-  }
 }
 
 @utility paddings {
