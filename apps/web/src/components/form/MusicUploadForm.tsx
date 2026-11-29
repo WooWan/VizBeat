@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
+import * as v from 'valibot';
+import { valibotResolver } from '@hookform/resolvers/valibot';
 import { useForm } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
@@ -18,8 +18,8 @@ type Props = {
 
 export default function MusicUploadForm({ selectedTrack, closeModal }: Props) {
   const separateMusicWithFile = useSeparateMusic();
-  const form = useForm<z.infer<typeof musicUploadSchema>>({
-    resolver: zodResolver(musicUploadSchema),
+  const form = useForm<v.InferInput<typeof musicUploadSchema>>({
+    resolver: valibotResolver(musicUploadSchema),
     defaultValues: {
       title: '',
       artist: ''
@@ -34,7 +34,7 @@ export default function MusicUploadForm({ selectedTrack, closeModal }: Props) {
     form.setValue('artist', selectedTrack.artist);
   }, [selectedTrack, form]);
 
-  const onSubmit = async (data: z.infer<typeof musicUploadSchema>) => {
+  const onSubmit = async (data: v.InferOutput<typeof musicUploadSchema>) => {
     if (!selectedTrack) return;
 
     const uploadedMusic = {
