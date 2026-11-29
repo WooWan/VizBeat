@@ -18,7 +18,7 @@ const ExploreCard = ({ id, imgUrl, title, index, active, selectCard }: Props) =>
       variants={fadeIn('right', 'spring', index * 0.5, 0.75)}
       className={`relative ${
         active === id ? 'flex-10 lg:flex-[3.5]' : 'flex-2 lg:flex-[0.5]'
-      } duration-700 flex h-[700px] min-w-[170px] cursor-pointer items-center justify-center transition-[flex] ease-out-flex`}
+      } flex h-[700px] min-w-[170px] cursor-pointer items-center justify-center transition-[flex] duration-700 ease-out-flex`}
       onClick={() => selectCard(id)}
     >
       <Image src={imgUrl} alt={title} className="absolute h-full w-full rounded-[24px] object-cover" fill />
@@ -28,7 +28,7 @@ const ExploreCard = ({ id, imgUrl, title, index, active, selectCard }: Props) =>
         </h3>
       ) : (
         <div className="absolute bottom-0 flex w-full flex-col justify-start rounded-b-[24px] bg-[rgba(0,0,0,0.5)] p-8">
-          <p className="text-[16px] font-bold uppercase leading-[20.16px] text-white">Visualize Instrument</p>
+          <p className="text-[16px] leading-[20.16px] font-bold text-white uppercase">Visualize Instrument</p>
           <h2 className="mt-[24px] text-[24px] font-semibold text-white sm:text-[32px]">{title}</h2>
         </div>
       )}

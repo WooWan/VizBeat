@@ -96,7 +96,7 @@ export default function MultitrackController({ audios }: Props) {
 
   return (
     <main>
-      <div className="absolute right-5 top-4 z-10 flex items-center gap-x-1.5">
+      <div className="absolute top-4 right-5 z-10 flex items-center gap-x-1.5">
         <Button
           onClick={() => setIsPlayerOpen(!isPlayerOpen)}
           className="border border-slate-300/30 bg-zinc-950 text-base text-zinc-100"

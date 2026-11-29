@@ -6,22 +6,16 @@ import StartSteps from '@/components/StartSteps';
 import Image from 'next/image';
 
 const GetStarted = () => (
-  <section className={`paddings relative z-10`}>
+  <section className={`relative z-10 paddings`}>
     <motion.div
       variants={staggerContainer(0.1, 0.1)}
       initial="hidden"
       whileInView="show"
       viewport={{ once: false, amount: 0.25 }}
-      className={`inner-width mx-auto flex flex-col gap-8 lg:flex-row`}
+      className={`mx-auto flex inner-width flex-col gap-8 lg:flex-row`}
     >
       <motion.div variants={planetVariants('left')} className={`flex-center flex-1`}>
-        <Image
-          src={'/images/guitar_home.png'}
-          alt={'bass_guitar'}
-          width={550}
-          height={550}
-          className={'rotate-24'}
-        />
+        <Image src={'/images/guitar_home.png'} alt={'bass_guitar'} width={550} height={550} className={'rotate-24'} />
       </motion.div>
       <motion.div variants={fadeIn('left', 'tween', 0.2, 1)} className="flex flex-[0.75] flex-col justify-center">
         <TypingText title="| How VizBeats Works" />

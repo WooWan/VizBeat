@@ -12,8 +12,8 @@ const NewFeatures = ({ Icon, title, subtitle }: Props) => {
       <div className={`flex-center h-[70px] w-[70px] rounded-[24px] bg-[#323F5D]`}>
         <Icon className={'text-white'} />
       </div>
-      <h1 className="mt-[26px] text-[24px] font-bold leading-[30.24px] text-white">{title}</h1>
-      <p className="mt-[16px] flex-1 text-[18px] font-normal leading-[32.4px] text-[#B0B0B0]">{subtitle}</p>
+      <h1 className="mt-[26px] text-[24px] leading-[30.24px] font-bold text-white">{title}</h1>
+      <p className="mt-[16px] flex-1 text-[18px] leading-[32.4px] font-normal text-[#B0B0B0]">{subtitle}</p>
     </div>
   );
 };

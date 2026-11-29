@@ -12,13 +12,13 @@ const Hero = () => (
       initial="hidden"
       whileInView="show"
       viewport={{ once: false, amount: 0.25 }}
-      className={`inner-width mx-auto flex flex-col`}
+      className={`mx-auto flex inner-width flex-col`}
     >
       <div className="relative z-10 flex flex-col items-center justify-center pb-12">
         <motion.h1
           variants={textVariant(1.1)}
           className={
-            'text-[44px] font-bold uppercase leading-[64.4px] text-white sm:text-[60px] sm:leading-[74.4px] md:text-[100px] md:leading-[114.4px] lg:text-[144px] lg:leading-[158.4px]'
+            'text-[44px] leading-[64.4px] font-bold text-white uppercase sm:text-[60px] sm:leading-[74.4px] md:text-[100px] md:leading-[114.4px] lg:text-[144px] lg:leading-[158.4px]'
           }
         >
           VizBeats
@@ -26,7 +26,7 @@ const Hero = () => (
         <motion.div variants={textVariant(1.2)} className="flex flex-row items-center justify-center pb-6">
           <span
             className={
-              'text-[28px] font-medium uppercase leading-[41px] text-white sm:text-[20px] sm:leading-[48px] md:text-[66px] md:leading-[70px] lg:text-[96px] lg:leading-[105px]'
+              'text-[28px] leading-[41px] font-medium text-white uppercase sm:text-[20px] sm:leading-[48px] md:text-[66px] md:leading-[70px] lg:text-[96px] lg:leading-[105px]'
             }
           >
             Visualizers

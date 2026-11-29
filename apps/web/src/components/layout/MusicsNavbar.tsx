@@ -51,7 +51,7 @@ const MusicsNavbar = () => {
       <AudioPlayer musics={musics} />
       <ul
         className={
-          'flex max-h-[160px] snap-y snap-mandatory flex-col items-center overflow-y-scroll bg-white/90 py-4 scrollbar-thin scrollbar-thumb-gray-900'
+          'scrollbar-thin flex max-h-[160px] snap-y snap-mandatory scrollbar-thumb-gray-900 flex-col items-center overflow-y-scroll bg-white/90 py-4'
         }
       >
         {musics?.map((music, index) => (

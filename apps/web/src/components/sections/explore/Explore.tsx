@@ -20,7 +20,7 @@ const Explore = () => {
         initial="hidden"
         whileInView="show"
         viewport={{ once: false, amount: 0.25 }}
-        className={`inner-width mx-auto flex flex-col`}
+        className={`mx-auto flex inner-width flex-col`}
       >
         <TypingText title="| The Visualizer" textStyles="text-center" />
         <TitleText
