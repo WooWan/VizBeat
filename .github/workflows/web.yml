@@ -41,51 +41,9 @@ jobs:
 
       - uses: jdx/mise-action@v5
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter web
-
+      - run: pnpm install --frozen-lockfile --filter web
       - run: pnpm exec prisma generate
-
-      - name: Run checks
-        run: |
-          set +e
-          tmp=$(mktemp -d)
-
-          ./node_modules/.bin/tsc --noEmit --incremental false > "$tmp/tsc.log" 2>&1 &
-          pid_tsc=$!
-
-          ./node_modules/.bin/oxlint > "$tmp/lint.log" 2>&1 &
-          pid_lint=$!
-
-          ./node_modules/.bin/oxfmt --check src > "$tmp/format.log" 2>&1 &
-          pid_format=$!
-
-          ./node_modules/.bin/knip > "$tmp/knip.log" 2>&1 &
-          pid_knip=$!
-
-          wait "$pid_tsc"; rc_tsc=$?
-          wait "$pid_lint"; rc_lint=$?
-          wait "$pid_format"; rc_format=$?
-          wait "$pid_knip"; rc_knip=$?
-
-          print_result() {
-            local name=$1 rc=$2 log=$3
-            if [ "$rc" -eq 0 ]; then
-              echo "::group::✓ $name"
-              cat "$log"
-              echo "::endgroup::"
-            else
-              echo "::error::$name failed (exit code $rc)"
-              cat "$log"
-            fi
-          }
-
-          print_result "typecheck (tsc)" "$rc_tsc" "$tmp/tsc.log"
-          print_result "lint (oxlint)" "$rc_lint" "$tmp/lint.log"
-          print_result "format (oxfmt)" "$rc_format" "$tmp/format.log"
-          print_result "knip" "$rc_knip" "$tmp/knip.log"
-
-          rm -rf "$tmp"
-          if (( rc_tsc || rc_lint || rc_format || rc_knip )); then
-            exit 1
-          fi
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm knip
