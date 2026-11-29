@@ -8,7 +8,7 @@
     "test": "pnpm --filter web test"
   },
   "engines": {
-    "node": "20.19.0"
+    "node": "24.x"
   },
   "packageManager": "pnpm@8.15.4"
 }
