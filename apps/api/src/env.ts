@@ -12,8 +12,8 @@ export type AppEnv = {
   };
 };
 
-const REQUIRED_VARS = ['API_SERVER_URL', 'IP_ADDRESS_DEFAULT', 'IP_ADDRESS_SALT'] as const;
+type VarName = 'API_SERVER_URL' | 'IP_ADDRESS_DEFAULT' | 'IP_ADDRESS_SALT';
 
-export function missingVars(env: AppEnv['Bindings']) {
-  return REQUIRED_VARS.filter((key) => !env[key]);
+export function missingVars(env: AppEnv['Bindings'], names: readonly VarName[]) {
+  return names.filter((name) => !env[name]);
 }
