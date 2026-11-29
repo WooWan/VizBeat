@@ -10,7 +10,10 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "typegen": "wrangler types",
-    "typecheck": "wrangler types && tsc --noEmit"
+    "typecheck": "wrangler types && tsc --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check ."
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
@@ -20,6 +23,8 @@
   "devDependencies": {
     "@types/node": "24.19.4",
     "@types/pg": "8.23.1",
+    "oxfmt": "0.80.0",
+    "oxlint": "1.95.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript7": "npm:typescript@7.0.2",
     "wrangler": "4.169.0"

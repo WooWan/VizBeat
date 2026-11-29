@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, ne } from 'drizzle-orm';
 import { type Context, Hono } from 'hono';
 import { musics } from '../db/schema';
 import type { AppEnv } from '../env';
@@ -26,14 +26,18 @@ export const musicsRoute = new Hono<AppEnv>()
     );
   })
   .get('/:id', async (c) => {
-    const [music] = await c.var.db.select().from(musics).where(eq(musics.id, c.req.param('id')));
+    const [music] = await c.var.db
+      .select()
+      .from(musics)
+      .where(eq(musics.id, c.req.param('id')));
     if (!music) return c.json({ message: 'Not found' }, 404);
     return c.json(music);
   })
   .delete('/:id', async (c) => {
+    const defaultUserId = generateUserId(c.env.IP_ADDRESS_DEFAULT, c.env.IP_ADDRESS_SALT);
     const deleted = await c.var.db
       .delete(musics)
-      .where(and(eq(musics.id, c.req.param('id')), eq(musics.userId, requesterId(c))))
+      .where(and(eq(musics.id, c.req.param('id')), eq(musics.userId, requesterId(c)), ne(musics.userId, defaultUserId)))
       .returning({ id: musics.id });
 
     if (deleted.length === 0) return c.json({ message: 'Not found' }, 404);

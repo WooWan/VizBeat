@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "tabWidth": 2,
+  "singleQuote": true,
+  "bracketSpacing": true,
+  "printWidth": 120,
+  "semi": true,
+  "trailingComma": "none",
+  "sortPackageJson": false,
+  "ignorePatterns": ["worker-configuration.d.ts"]
+}
