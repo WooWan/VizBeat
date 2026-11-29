@@ -99,21 +99,21 @@ export default function MultitrackController({ audios }: Props) {
       <div className="absolute right-5 top-4 z-10 flex items-center gap-x-1.5">
         <Button
           onClick={() => setIsPlayerOpen(!isPlayerOpen)}
-          className="border-[1px] border-slate-300/[0.3] bg-zinc-950 text-base text-zinc-100"
+          className="border border-slate-300/30 bg-zinc-950 text-base text-zinc-100"
         >
           <span>{isPlayerOpen ? 'Hide Controller' : 'Show Controller'}</span>
         </Button>
         <MusicPlayToggleButton onClick={pauseAndResumeAll} className="relative right-0" />
       </div>
       <div
-        className={cn('fixed inset-0 bg-background/50 opacity-30 backdrop-blur-sm', {
+        className={cn('fixed inset-0 bg-background/50 opacity-30 backdrop-blur-xs', {
           hidden: !isPlayerOpen
         })}
         onClick={() => setIsPlayerOpen(false)}
       />
       <section
         className={cn(
-          'fixed inset-x-0 bottom-0 z-50 flex w-full flex-col overflow-y-scroll bg-zinc-900/[0.75] pl-5 pt-5 transition-transform duration-200 ease-in',
+          'fixed inset-x-0 bottom-0 z-50 flex w-full flex-col overflow-y-scroll bg-zinc-900/75 pl-5 pt-5 transition-transform duration-200 ease-in',
           {
             'translate-y-[620px]': !isPlayerOpen
           }
@@ -142,7 +142,7 @@ export default function MultitrackController({ audios }: Props) {
                   <div className="flex items-center justify-between gap-x-1.5 pb-1">
                     <p className="text-sm text-zinc-100">{audio.type.charAt(0).toUpperCase() + audio.type.slice(1)}</p>
                     <div className="flex items-center gap-x-2">
-                      <button className="rounded bg-gray-500 px-1" onClick={() => soloTrack(audio.type)}>
+                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(audio.type)}>
                         <span
                           className={cn('text-sm text-zinc-100', {
                             'text-yellow-400': isSolo

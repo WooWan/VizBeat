@@ -30,13 +30,13 @@ const MusicPlayToggleButton = ({ className, ...props }: React.ButtonHTMLAttribut
 
   return (
     <button
-      className={cn('group z-50 h-9 w-9 cursor-pointer rounded-full text-white hover:bg-white/[0.5]', className)}
+      className={cn('group z-50 h-9 w-9 cursor-pointer rounded-full text-white hover:bg-white/50', className)}
       onClick={playMusic}
       {...props}
     >
       {transitions((style, isPlay) => (
         <div className={'absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2'}>
-          <animated.div style={style} className={'block text-white/[0.9] group-hover:text-black'}>
+          <animated.div style={style} className={'block text-white/90 group-hover:text-black'}>
             {isPlay ? <PauseIcon className={'h-5 w-5'} /> : <PlayIcon className={'h-5 w-5'} />}
           </animated.div>
         </div>

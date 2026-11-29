@@ -125,7 +125,7 @@ const AudioPlayer = ({ musics }: Props) => {
         </section>
         <div
           className={
-            'relative z-10 flex h-full items-center justify-end rounded-xl border-[1px] border-gray-200 bg-white'
+            'relative z-10 flex h-full items-center justify-end rounded-xl border border-gray-200 bg-white'
           }
         >
           <div className={'absolute -top-8 left-1 ml-10 h-28 w-28 overflow-hidden rounded-full '}>

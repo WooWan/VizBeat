@@ -5,7 +5,7 @@ import { QueryClient, dehydrate } from '@tanstack/react-query';
 
 const MusicsPage = () => {
   return (
-    <div className={'grid h-screen lg:grid-cols-[480px_minmax(900px,_1fr)]'}>
+    <div className={'grid h-screen lg:grid-cols-[480px_minmax(900px,1fr)]'}>
       <MusicsNavbar />
       <MusicsCanvas />
     </div>

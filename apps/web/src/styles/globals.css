@@ -1,23 +1,92 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@plugin 'tailwind-scrollbar';
 
-@layer components {
-  .paddings {
-    @apply px-6 py-12 sm:p-16;
-  }
+@custom-variant dark (&:is(.dark *));
 
-  .flex-center {
-    @apply flex items-center justify-center;
+@utility container {
+  margin-inline: auto;
+  padding-inline: 2rem;
+  @media (width >= --theme(--breakpoint-sm)) {
+    max-width: none;
   }
+  @media (width >= 1400px) {
+    max-width: 1400px;
+  }
+}
 
-  .inner-width {
-    @apply w-full 2xl:max-w-[1280px];
-  }
+@theme {
+  --animate-spin-slow: spin 4.5s linear infinite;
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
 
-  .x-paddings {
-    @apply px-6 sm:px-16;
+  --color-primary-black: #1a232e;
+  --color-secondary-white: #c7c7c7;
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --ease-out-flex: cubic-bezier(0.05, 0.6, 0.4, 0.9);
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
   }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+@utility paddings {
+  @apply px-6 py-12 sm:p-16;
+}
+
+@utility flex-center {
+  @apply flex items-center justify-center;
+}
+
+@utility inner-width {
+  @apply w-full 2xl:max-w-[1280px];
+}
+
+@utility x-paddings {
+  @apply px-6 sm:px-16;
 }
 
 @layer base {
@@ -85,6 +154,10 @@
 }
 
 @layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
   * {
     @apply border-border;
   }
@@ -93,12 +166,14 @@
   }
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Eudoxus Sans', sans-serif;
-  scroll-behavior: smooth;
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Eudoxus Sans', sans-serif;
+    scroll-behavior: smooth;
+  }
 }
 
 .gradient-01 {

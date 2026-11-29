@@ -20,7 +20,7 @@ const GetStarted = () => (
           alt={'bass_guitar'}
           width={550}
           height={550}
-          className={'rotate-[24deg]'}
+          className={'rotate-24'}
         />
       </motion.div>
       <motion.div variants={fadeIn('left', 'tween', 0.2, 1)} className="flex flex-[0.75] flex-col justify-center">

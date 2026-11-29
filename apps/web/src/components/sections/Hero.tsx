@@ -44,7 +44,7 @@ const Hero = () => (
 
       <motion.div
         variants={slideIn('right', 'tween', 0.2, 1)}
-        className="relative -mt-[12px] min-h-[500px] w-full md:-mt-[20px]"
+        className="relative mt-[-12px] min-h-[500px] w-full md:mt-[-20px]"
       >
         <Image
           className={'relative rounded-tl-[140px] object-cover'}
