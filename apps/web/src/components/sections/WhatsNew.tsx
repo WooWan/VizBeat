@@ -3,7 +3,6 @@ import { fadeIn, planetVariants, staggerContainer } from '@/utils/motion';
 import { TitleText, TypingText } from '@/components/ui/CustomTexts';
 import NewFeatures from '@/components/NewFeatures';
 import { newFeatures } from '@/constants';
-import Image from 'next/image';
 
 const WhatsNew = () => (
   <section className={`relative z-10 paddings`}>
@@ -24,7 +23,7 @@ const WhatsNew = () => (
         </div>
       </motion.div>
       <motion.div variants={planetVariants('right')} className={`flex-center flex-1`}>
-        <Image src={'/images/musical_note.png'} alt={'musical_note'} width={500} height={500} />
+        <img src={'/images/musical_note.png'} alt={'musical_note'} width={500} height={500} loading="lazy" />
       </motion.div>
     </motion.div>
   </section>

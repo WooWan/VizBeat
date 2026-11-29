@@ -1,8 +1,12 @@
-import React from 'react';
-import { About, Explore, GetStarted, Hero, WhatsNew, Footer, Navbar } from '@/components/sections';
 import StarsCanvas from '@/components/canvas/StarsCanvas';
+import { About, Explore, Footer, GetStarted, Hero, Navbar, WhatsNew } from '@/components/sections';
+import { createFileRoute } from '@tanstack/react-router';
 
-export default function Home() {
+export const Route = createFileRoute('/')({
+  component: Home
+});
+
+function Home() {
   return (
     <div className="overflow-hidden bg-primary-black">
       <Navbar />

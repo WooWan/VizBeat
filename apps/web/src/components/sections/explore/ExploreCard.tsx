@@ -1,6 +1,5 @@
 import { motion } from 'framer-motion';
 import { fadeIn } from '@/utils/motion';
-import Image from 'next/image';
 import { ExploreCardId } from '@/constants';
 
 type Props = {
@@ -21,7 +20,12 @@ const ExploreCard = ({ id, imgUrl, title, index, active, selectCard }: Props) =>
       } flex h-[700px] min-w-[170px] cursor-pointer items-center justify-center transition-[flex] duration-700 ease-out-flex`}
       onClick={() => selectCard(id)}
     >
-      <Image src={imgUrl} alt={title} className="absolute h-full w-full rounded-[24px] object-cover" fill />
+      <img
+        src={imgUrl}
+        alt={title}
+        className="absolute inset-0 h-full w-full rounded-[24px] object-cover"
+        loading="lazy"
+      />
       {active !== id ? (
         <h3 className="absolute z-0 text-[18px] font-semibold text-white sm:text-[26px] lg:bottom-20 lg:origin-[0,0] lg:-rotate-90">
           {title}

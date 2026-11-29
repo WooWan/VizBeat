@@ -1,7 +1,7 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import ErrorBoundary from '@/components/error-boundary/ErrorBoundary';
 import { ComponentProps, Suspense } from 'react';
-import { useRouter } from 'next/router';
+import { useLocation } from '@tanstack/react-router';
 
 type ErrorBoundaryProps = ComponentProps<typeof ErrorBoundary>;
 
@@ -12,7 +12,7 @@ type Props = ErrorBoundaryProps & {
 
 function ApiErrorBoundary({ children, pendingFallback, resetKeys, ...props }: Props) {
   const { reset } = useQueryErrorResetBoundary();
-  const pathname = useRouter().pathname;
+  const { pathname } = useLocation();
 
   return (
     <ErrorBoundary onReset={reset} resetKeys={[resetKeys ? resetKeys : pathname]} {...props}>

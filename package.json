@@ -4,6 +4,7 @@
   "scripts": {
     "dev": "pnpm --parallel --filter web --filter api dev",
     "build": "pnpm --filter web build",
+    "deploy": "pnpm build && pnpm --filter api deploy",
     "lint": "pnpm --filter web --filter api lint",
     "format": "pnpm --filter web --filter api format",
     "typecheck": "pnpm --filter web --filter api typecheck",

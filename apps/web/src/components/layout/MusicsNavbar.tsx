@@ -6,14 +6,14 @@ import { shallow } from 'zustand/shallow';
 import { useDeleteMusic, useMusics } from '@/hooks/queries/music/useMusics';
 import MusicUploadModal from '@/components/modal/MusicUploadModal';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/router';
+import { Link, useNavigate, useRouter } from '@tanstack/react-router';
 import { Loader2Icon } from 'lucide-react';
-import Link from 'next/link';
 import type { Music } from 'api/contract';
 
 const MusicsNavbar = () => {
   const { data: musics } = useMusics();
   const router = useRouter();
+  const navigate = useNavigate();
   const deleteSelectedMusic = useDeleteMusic();
   const { api, musicInfo } = useMusicStore(
     (state) => ({
@@ -26,12 +26,12 @@ const MusicsNavbar = () => {
 
   const redirectToStage = () => {
     api.stopAudio();
-    router.push(`/stage/${musicInfo?.id}`);
+    navigate({ to: '/stage/$slug', params: { slug: musicInfo!.id } });
   };
 
   const selectAlbum = (music: Music) => {
     api.selectAudio(music);
-    router.prefetch(`/stage/${music.id}`);
+    router.preloadRoute({ to: '/stage/$slug', params: { slug: music.id } });
   };
 
   const deleteMusic = (selectedMusic: Music) => {
@@ -41,7 +41,7 @@ const MusicsNavbar = () => {
 
   return (
     <nav className={'hidden flex-col bg-white/90 px-6 lg:flex'}>
-      <Link href="/">
+      <Link to="/">
         <h2 className={'pt-3 text-xl font-semibold'}>Vizbeat</h2>
       </Link>
       <AudioPlayer musics={musics} />

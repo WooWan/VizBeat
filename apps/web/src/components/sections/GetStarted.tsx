@@ -3,7 +3,6 @@ import { startingFeatures } from '@/constants';
 import { fadeIn, planetVariants, staggerContainer } from '@/utils/motion';
 import { TitleText, TypingText } from '@/components/ui/CustomTexts';
 import StartSteps from '@/components/StartSteps';
-import Image from 'next/image';
 
 const GetStarted = () => (
   <section className={`relative z-10 paddings`}>
@@ -15,7 +14,14 @@ const GetStarted = () => (
       className={`mx-auto flex inner-width flex-col gap-8 lg:flex-row`}
     >
       <motion.div variants={planetVariants('left')} className={`flex-center flex-1`}>
-        <Image src={'/images/guitar_home.png'} alt={'bass_guitar'} width={550} height={550} className={'rotate-24'} />
+        <img
+          src={'/images/guitar_home.png'}
+          alt={'bass_guitar'}
+          width={550}
+          height={550}
+          className={'rotate-24'}
+          loading="lazy"
+        />
       </motion.div>
       <motion.div variants={fadeIn('left', 'tween', 0.2, 1)} className="flex flex-[0.75] flex-col justify-center">
         <TypingText title="| How VizBeats Works" />
