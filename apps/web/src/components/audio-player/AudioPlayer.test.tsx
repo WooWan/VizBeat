@@ -1,6 +1,6 @@
 import AudioPlayer from '@/components/audio-player/AudioPlayer';
 import { useMusicStore } from '@/store/music';
-import { Music } from '@prisma/client';
+import type { Music } from 'api/contract';
 import { render, fireEvent, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { generateMockMusic } from '@/__test__/mock';

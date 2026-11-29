@@ -1,4 +1,4 @@
-import { Music } from '@prisma/client';
+import type { Music } from 'api/contract';
 import { MusicAction, MusicState } from '@/store/types';
 import { AudioType } from '@/types/instrument';
 import { create } from 'zustand';

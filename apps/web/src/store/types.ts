@@ -1,5 +1,5 @@
 import { AudioType } from '@/types/instrument';
-import { Music } from '@prisma/client';
+import type { Music } from 'api/contract';
 
 export type AudioTracks = {
   [key in AudioType]: {

@@ -8,6 +8,10 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: true
   },
+  // 데이터 API는 Cloudflare Worker(apps/api)가 담당한다.
+  async rewrites() {
+    return [{ source: '/api/:path*', destination: `${process.env.API_URL ?? 'http://localhost:8787'}/api/:path*` }];
+  },
   images: {
     remotePatterns: [
       {
