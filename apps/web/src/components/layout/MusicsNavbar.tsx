@@ -9,8 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/router';
 import { Loader2Icon } from 'lucide-react';
 import Link from 'next/link';
-import { Music } from '@prisma/client';
-import { generateUserId } from '@/utils/password';
+import type { Music } from 'api/contract';
 
 const MusicsNavbar = () => {
   const { data: musics } = useMusics();
@@ -24,8 +23,6 @@ const MusicsNavbar = () => {
     shallow
   );
   const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);
-  const defaultId = generateUserId();
-  const isDefaultMusic = selectedMusic?.userId === defaultId;
 
   const redirectToStage = () => {
     api.stopAudio();
@@ -75,7 +72,7 @@ const MusicsNavbar = () => {
       <MusicUploadModal />
       {selectedMusic?.vocalUrl && (
         <section className="flex justify-center gap-x-2 pt-2">
-          {!isDefaultMusic && (
+          {selectedMusic.isOwner && (
             <Button className="w-full" onClick={() => deleteMusic(selectedMusic)}>
               Delete
             </Button>

@@ -1,4 +1,4 @@
-import { Music } from '@prisma/client';
+import type { Music } from 'api/contract';
 
 export type YoutubeMusic = {
   id: string;

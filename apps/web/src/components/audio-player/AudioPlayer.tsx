@@ -3,7 +3,7 @@ import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { formatTime } from '@/utils/time';
-import { Music } from '@prisma/client';
+import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
 import { shallow } from 'zustand/shallow';
 

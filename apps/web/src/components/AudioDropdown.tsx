@@ -14,7 +14,7 @@ import { AudioTracks } from '@/store/types';
 import { DownloadType } from '@/types/instrument';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { mergeAudios } from '@/utils/ffmpeg';
-import { Music } from '@prisma/client';
+import type { Music } from 'api/contract';
 import saveAs from 'file-saver';
 import { DownloadIcon } from 'lucide-react';
 import { useRef, useState } from 'react';

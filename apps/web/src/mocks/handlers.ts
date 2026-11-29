@@ -1,20 +1,19 @@
 import { generateMockMusic } from '@/__test__/mock';
-import { generateUserId } from '@/utils/password';
 import { http, HttpResponse } from 'msw';
 
 export const handlers = [
   http.get('http://localhost:3000/api/musics', () => {
     const musics = [
       generateMockMusic({
-        userId: generateUserId(),
-        albumCover: 'http://mock-album-cover.com'
+        albumCover: 'http://mock-album-cover.com',
+        isOwner: false
       }),
-      generateMockMusic()
+      generateMockMusic({ isOwner: true })
     ];
 
     return HttpResponse.json(musics);
   }),
-  http.delete('http://localhost:3000/api/music/:slug', () => {
+  http.delete('http://localhost:3000/api/musics/:id', () => {
     return HttpResponse.json({ success: true });
   })
 ];

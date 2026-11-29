@@ -1,8 +1,8 @@
-import { Music } from '@prisma/client';
+import type { MusicListItem } from 'api/contract';
 import { faker } from '@faker-js/faker';
 import { MusicUpload } from '@/types/music';
 
-export function generateMockMusic(props: Partial<Music> = {}) {
+export function generateMockMusic(props: Partial<MusicListItem> = {}): MusicListItem {
   return {
     id: faker.string.uuid(),
     title: faker.music.songName(),
@@ -16,7 +16,8 @@ export function generateMockMusic(props: Partial<Music> = {}) {
     vocalUrl: faker.internet.url(),
     otherUrl: faker.internet.url(),
     userId: faker.string.uuid(),
-    createdAt: faker.date.past(),
+    createdAt: faker.date.past().toISOString(),
+    isOwner: false,
     ...props
   };
 }

@@ -3,7 +3,7 @@ import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
 import React, { useRef } from 'react';
 import { lerp } from 'three/src/math/MathUtils.js';
 import { MeshAxis, YAxis } from '@/types/Axis';
-import { Music } from '@prisma/client';
+import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
 import { shallow } from 'zustand/shallow';
 import { useScroll } from '@react-three/drei';

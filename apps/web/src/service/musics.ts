@@ -1,16 +1,16 @@
-import { nextClient, redisClient, serverClient } from '@/service/apiClient';
+import { apiClient } from '@/service/apiClient';
 import { MusicUpload, YoutubeMusic } from '@/types/music';
 import { isUploadWithFile, isUploadWithYoutube } from '@/utils/typeGuards';
-import { Music } from '@prisma/client';
+import type { Music, MusicListItem } from 'api/contract';
 import axios from 'axios';
 
-export const fetchMusics = async (): Promise<Music[]> => {
-  const response = await nextClient.get('/musics');
+export const fetchMusics = async (): Promise<MusicListItem[]> => {
+  const response = await apiClient.get('/musics');
   return response.data;
 };
 
 export const fetchMusic = async (id: string): Promise<Music> => {
-  const response = await nextClient.get(`/stage/${id}`);
+  const response = await apiClient.get(`/musics/${id}`);
   return response.data;
 };
 
@@ -28,22 +28,10 @@ export const fetchMusicFromYoutube = async ({
   keyword: string;
   limit?: number;
 }): Promise<YoutubeMusic[]> => {
-  const redis = redisClient;
-  const params = {
-    query: keyword,
-    limit: limit
-  };
-  const cachedData = await redis.get(JSON.stringify(params));
-  if (cachedData) {
-    return cachedData as YoutubeMusic[];
-  } else {
-    const response = await serverClient.get('/youtube-search', {
-      params: params
-    });
-    const cache = await redis.set(JSON.stringify(params), response.data, { ex: 60 * 60 * 24 });
-    if (cache !== 200) console.log('caching failed!!');
-    return response.data;
-  }
+  const response = await apiClient.get('/youtube/search', {
+    params: { query: keyword, limit }
+  });
+  return response.data;
 };
 
 export const separateMusic = (music: MusicUpload) => {
@@ -67,5 +55,5 @@ export const separateMusic = (music: MusicUpload) => {
 };
 
 export const deleteMusic = (music: Music) => {
-  return nextClient.delete(`/music/${music.id}`);
+  return apiClient.delete(`/musics/${music.id}`);
 };
