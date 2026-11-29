@@ -1,6 +1,6 @@
 import { Mesh, TextureLoader } from 'three';
 import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { lerp } from 'three/src/math/MathUtils.js';
 import { MeshAxis, YAxis } from '@/types/Axis';
 import { Music } from '@prisma/client';
@@ -21,7 +21,7 @@ const LERP_FACTOR = 0.05;
 
 const MusicAlbum = ({ music, index, musics }: Props) => {
   const router = useRouter();
-  const [originalPosition] = useState(-index * 1.5);
+  const originalPosition = -index * 1.5;
   const rotationRef = useRef(radian * 5 * index);
   const meshRef = useRef<Mesh>(null!);
   const { api, musicInfo } = useMusicStore((state) => ({ api: state.api, musicInfo: state.musicInfo }), shallow);

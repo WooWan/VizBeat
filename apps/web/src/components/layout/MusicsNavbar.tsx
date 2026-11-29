@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import AudioPlayer from '@/components/audio-player/AudioPlayer';
 import { cn } from '@/lib/utils';
 import { useMusicStore } from '@/store/music';
@@ -13,7 +13,6 @@ import { Music } from '@prisma/client';
 import { generateUserId } from '@/utils/password';
 
 const MusicsNavbar = () => {
-  const listRefs = useRef<(HTMLLIElement | null)[]>([]);
   const { data: musics } = useMusics();
   const router = useRouter();
   const deleteSelectedMusic = useDeleteMusic();
@@ -38,7 +37,7 @@ const MusicsNavbar = () => {
     router.prefetch(`/stage/${music.id}`);
   };
 
-  const deleteMusic = async (selectedMusic: Music) => {
+  const deleteMusic = (selectedMusic: Music) => {
     deleteSelectedMusic.mutate(selectedMusic);
     api.clear();
   };
@@ -63,7 +62,6 @@ const MusicsNavbar = () => {
                 'bg-slate-100': musicInfo === music
               }
             )}
-            ref={(el) => (listRefs.current[index] = el)}
             onClick={() => selectAlbum(music)}
           >
             <span className="flex items-center">

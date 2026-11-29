@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { animated, useSpring } from '@react-spring/three';
 import { useGLTF } from '@react-three/drei';
 import StageSpotLight from './StageSpotLight';
@@ -17,7 +16,6 @@ export default function Instrument({
   type
 }: InstrumentData) {
   const result = useGLTF(url);
-  const modelRef = useRef(null);
   const [isHovered, setIsHovered] = useHoverCursor();
   const spring = useSpring({ scale: isHovered ? 1.1 : 1 });
   const isMuted = useMusicStore((stage) => stage.audioTracks[type].isMuted);
@@ -27,7 +25,6 @@ export default function Instrument({
     <>
       <animated.mesh
         scale={spring.scale}
-        ref={modelRef}
         onPointerOver={() => setIsHovered(true)}
         onPointerOut={() => setIsHovered(false)}
         onClick={() => {

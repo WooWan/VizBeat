@@ -22,7 +22,6 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   const meanRef = useRef(0);
   const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
   const isMusicPlay = useMusicStore((state) => state.isAudioPlaying);
-  const [isFirst, setIsFirst] = useState(true);
 
   const bars = useMemo(() => {
     const bars = [];
@@ -42,7 +41,7 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
     if (audioMap?.sourceNode != null) {
       return;
     }
-    if (isMusicPlay === false || isFirst === false) {
+    if (isMusicPlay === false) {
       return;
     }
 
@@ -58,8 +57,6 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
       sourceNode: soureNode,
       analyzerNode: analyzerNode
     });
-
-    setIsFirst(true);
   }, [isMusicPlay]);
 
   useFrame(() => {
