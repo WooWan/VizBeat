@@ -4,7 +4,7 @@ import MultitrackController from '@/components/MultitrackController';
 import { useEffect } from 'react';
 import { useMusicStore } from '@/store/music';
 import type { GetStaticProps, InferGetServerSidePropsType } from 'next';
-import { z } from 'zod';
+import * as v from 'valibot';
 import Head from 'next/head';
 import { prisma } from '@/lib/prisma';
 import { findMusicById } from '@/utils/prisma';
@@ -41,7 +41,7 @@ export async function getStaticPaths() {
 }
 
 export const getStaticProps = (async ({ params }) => {
-  const id = z.string().parse(params?.slug);
+  const id = v.parse(v.string(), params?.slug);
   const music = await findMusicById(id);
 
   return {

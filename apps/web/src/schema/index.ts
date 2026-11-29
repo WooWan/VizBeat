@@ -1,6 +1,6 @@
-import { z } from 'zod';
+import * as v from 'valibot';
 
-export const musicUploadSchema = z.object({
-  title: z.string().min(1).max(50),
-  artist: z.string().min(1).max(50)
+export const musicUploadSchema = v.object({
+  title: v.pipe(v.string(), v.minLength(1), v.maxLength(50)),
+  artist: v.pipe(v.string(), v.minLength(1), v.maxLength(50))
 });
