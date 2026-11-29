@@ -2,11 +2,11 @@
   "name": "vizbeat",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter web dev",
+    "dev": "pnpm --parallel --filter web --filter api dev",
     "build": "pnpm --filter web build",
-    "lint": "pnpm --filter web lint",
-    "format": "pnpm --filter web format",
-    "typecheck": "pnpm --filter web typecheck",
+    "lint": "pnpm --filter web --filter api lint",
+    "format": "pnpm --filter web --filter api format",
+    "typecheck": "pnpm --filter web --filter api typecheck",
     "knip": "pnpm --filter web knip",
     "test": "pnpm --filter web test"
   },

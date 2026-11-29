@@ -1,0 +1,46 @@
+name: api
+
+on:
+  pull_request:
+    paths:
+      - apps/api/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - mise.toml
+      - .github/workflows/api.yml
+  push:
+    branches: [main]
+    paths:
+      - apps/api/**
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - mise.toml
+      - .github/workflows/api.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !apps/server/
+            !apps/web/public/
+          sparse-checkout-cone-mode: false
+
+      - uses: jdx/mise-action@v5
+
+      - run: pnpm install --frozen-lockfile --filter api
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm exec wrangler deploy --dry-run --outdir dist
