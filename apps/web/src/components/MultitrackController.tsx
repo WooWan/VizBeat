@@ -1,10 +1,10 @@
 import { useMusicStore } from '@/store/music';
-import React, { ChangeEvent, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { shallow } from 'zustand/shallow';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
 import { audioTracks } from '@/constants/music';
-import { AudioTrack } from '@/types/instrument';
+import { AudioTrack, AudioType } from '@/types/instrument';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { calculateIsSolo } from '@/utils/music';
 import { cn } from '@/lib/utils';
@@ -38,7 +38,7 @@ export default function MultitrackController({ audios }: Props) {
 
   const updateMasterVolume = (volumes: number[]) => {
     const volume = volumes[0] / 100;
-    Object.values(audioTracks).forEach((audio, index) => {
+    audioTracks.forEach((audio, index) => {
       api.updateVolume(audio.type, volume);
       wavesurfer.setTrackVolume(index, volume);
     });
@@ -55,35 +55,34 @@ export default function MultitrackController({ audios }: Props) {
   };
 
   const muteAll = () => {
-    Object.values(audioTracks).forEach((audio, index) => {
+    audioTracks.forEach((audio, index) => {
       api.muteAudio(audio.type);
       wavesurfer.setTrackVolume(index, 0);
     });
   };
 
   const unmuteAll = () => {
-    Object.values(audioTracks).forEach((audio, index) => {
+    audioTracks.forEach((audio, index) => {
       api.unMuteAudio(audio.type);
       wavesurfer.setTrackVolume(index, audioStates[audio.type].volume);
     });
   };
 
-  const updateTrackVolume = (id: string, volume: number) => {
-    const audioIndex = audioTracks.findIndex((audio) => audio.id === id);
-    const instrument = audioTracks[audioIndex];
-    api.updateVolume(instrument.type, volume);
+  const updateTrackVolume = (type: AudioType, volume: number) => {
+    const audioIndex = audioTracks.findIndex((audio) => audio.type === type);
+    api.updateVolume(type, volume);
     wavesurfer.setTrackVolume(audioIndex, volume);
   };
 
   const muteToggle = (track: AudioTrack) => {
     const isMuted = audioStates[track.type].isMuted;
-    const instrumentIndex = audioTracks.findIndex((audio) => audio.id === track.id);
+    const instrumentIndex = audioTracks.findIndex((audio) => audio.type === track.type);
     const instrument = audioStates[track.type];
     wavesurfer.setTrackVolume(instrumentIndex, isMuted ? 0 : instrument.volume);
   };
 
   const soloTrack = (type: string) => {
-    Object.values(audioTracks).forEach((audio, index) => {
+    audioTracks.forEach((audio, index) => {
       if (audio.type === type) {
         api.unMuteAudio(audio.type);
         wavesurfer.setTrackVolume(index, audioStates[audio.type].volume);
@@ -161,7 +160,7 @@ export default function MultitrackController({ audios }: Props) {
                   </div>
                   <Slider
                     className="w-32"
-                    onValueChange={(v) => updateTrackVolume(audio.id, v[0] / 100)}
+                    onValueChange={(v) => updateTrackVolume(audio.type, v[0] / 100)}
                     value={[volume * 100]}
                   />
                 </li>

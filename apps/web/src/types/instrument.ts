@@ -3,7 +3,6 @@ import { Vector3 } from 'three';
 type InstrumentType = 'vocal' | 'guitar' | 'drum' | 'piano' | 'bass';
 
 export type InstrumentData = {
-  id: string;
   type: InstrumentType;
   position: [number, number, number];
   rotation: [number, number, number];
@@ -19,6 +18,5 @@ export type AudioType = InstrumentType | 'other';
 export type DownloadType = AudioType | 'original';
 
 export type AudioTrack = {
-  id: string;
   type: AudioType;
 };
