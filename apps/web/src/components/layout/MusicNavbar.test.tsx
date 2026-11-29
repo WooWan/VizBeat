@@ -40,7 +40,7 @@ describe('MusicNavbar', () => {
 
   test('delete button을 클릭한 경우, 삭제되어야 한다', async () => {
     const resolver = vi.fn(() => HttpResponse.json({ success: true }));
-    server.use(http.delete('http://localhost:3000/api/musics/:id', resolver));
+    server.use(http.delete('/api/musics/:id', resolver));
 
     const items = await screen.findAllByRole('listitem');
     await userEvent.click(items[1]);

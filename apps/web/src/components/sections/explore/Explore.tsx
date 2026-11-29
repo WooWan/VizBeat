@@ -1,4 +1,3 @@
-'use client';
 import { motion } from 'framer-motion';
 import { ExploreCardId, exploreWorlds } from '@/constants';
 import { staggerContainer } from '@/utils/motion';
