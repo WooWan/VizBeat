@@ -4,7 +4,9 @@ import { musicsQuery } from '@/hooks/queries/music/useMusics';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/musics')({
-  loader: ({ context }) => context.queryClient.prefetchQuery(musicsQuery),
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(musicsQuery);
+  },
   component: MusicsPage
 });
 
