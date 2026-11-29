@@ -1,2 +1,3 @@
 # `pnpm typegen`(wrangler types)으로 생성한다.
 worker-configuration.d.ts
+dist

@@ -1,14 +1,7 @@
-import { drizzle } from 'drizzle-orm/node-postgres';
-import { Client } from 'pg';
-import * as schema from './schema';
+import { drizzle } from 'drizzle-orm/d1';
 
-export async function connect(connectionString: string) {
-  const client = new Client({ connectionString });
-  await client.connect();
-  return {
-    db: drizzle({ client, schema }),
-    close: () => client.end()
-  };
+export function createDb(d1: D1Database) {
+  return drizzle(d1);
 }
 
-export type Database = Awaited<ReturnType<typeof connect>>['db'];
+export type Database = ReturnType<typeof createDb>;

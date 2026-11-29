@@ -7,5 +7,5 @@
   "semi": true,
   "trailingComma": "none",
   "sortPackageJson": false,
-  "ignorePatterns": ["worker-configuration.d.ts"]
+  "ignorePatterns": ["worker-configuration.d.ts", "dist/**"]
 }

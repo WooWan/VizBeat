@@ -9,6 +9,10 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply vizbeats --local",
+    "db:migrate:remote": "wrangler d1 migrations apply vizbeats --remote",
+    "db:seed:local": "wrangler d1 execute vizbeats --local --file=./seeds/default-musics.sql",
+    "db:seed:remote": "wrangler d1 execute vizbeats --remote --file=./seeds/default-musics.sql",
     "typegen": "wrangler types",
     "typecheck": "wrangler types && tsc --noEmit",
     "lint": "oxlint",
@@ -17,12 +21,10 @@
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.23",
-    "pg": "8.23.1"
+    "hono": "4.13.23"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
-    "@types/pg": "8.23.1",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
