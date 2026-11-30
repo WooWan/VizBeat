@@ -70,7 +70,7 @@ function AudioDropdown({ music }: Props) {
     });
 
     const buffer = await mergeAudios(results, onProgress);
-    saveAs(new Blob([buffer as BlobPart], { type: 'audio/mp3' }), `${music?.title}.mp3`);
+    saveAs(new Blob([buffer as BlobPart], { type: 'audio/mp4' }), `${music?.title}.m4a`);
 
     setIsMusicDownloading(false);
   };
@@ -80,8 +80,7 @@ function AudioDropdown({ music }: Props) {
     if (!url) return;
 
     const blob = await fetchAndStoreMusic(url);
-    const ext = url.toLowerCase().endsWith('.m4a') ? 'm4a' : 'mp3';
-    saveAs(blob, `${music?.title}-${type}.${ext}`);
+    saveAs(blob, `${music?.title}-${type}.m4a`);
   };
 
   const onProgress = (progress: number) => {
