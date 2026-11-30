@@ -47,9 +47,10 @@ async function mergeToSingleMp3(ffmpeg: any, inputFiles: string[]) {
 }
 
 async function encodeToMp3(blobs: Blob[], ffmpeg: any) {
-  const promises = blobs.map((blob, index) =>
-    fetchFile(URL.createObjectURL(blob)).then((file) => ffmpeg.writeFile(`test${index}.mp3`, file))
-  );
+  const promises = blobs.map((blob, index) => {
+    const ext = blob.type === 'audio/mp4' ? 'm4a' : 'mp3';
+    return fetchFile(blob).then((file) => ffmpeg.writeFile(`test${index}.${ext}`, file));
+  });
 
   await Promise.all(promises);
 }

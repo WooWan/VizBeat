@@ -80,7 +80,8 @@ function AudioDropdown({ music }: Props) {
     if (!url) return;
 
     const blob = await fetchAndStoreMusic(url);
-    saveAs(blob, `${music?.title}-${type}.mp3`);
+    const ext = url.toLowerCase().endsWith('.m4a') ? 'm4a' : 'mp3';
+    saveAs(blob, `${music?.title}-${type}.${ext}`);
   };
 
   const onProgress = (progress: number) => {

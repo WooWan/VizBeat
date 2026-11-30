@@ -18,7 +18,8 @@ export async function fetchAndStoreMusic(url?: string | null): Promise<Blob> {
 
     if (!keys.includes(url)) {
       const arrayBuffer = await fetchMusicAudioFile(url);
-      const blob = new Blob([arrayBuffer]);
+      const mimeType = url.toLowerCase().endsWith('.m4a') ? 'audio/mp4' : 'audio/mpeg';
+      const blob = new Blob([arrayBuffer], { type: mimeType });
       await idb.putValue(tableName, blob, url);
     }
 
