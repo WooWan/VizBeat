@@ -4,7 +4,6 @@ import { cn } from '@/lib/utils';
 import { formatTime } from '@/utils/time';
 import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
-import { shallow } from 'zustand/shallow';
 
 type Props = {
   musics?: Music[];
@@ -15,20 +14,10 @@ const AudioPlayer = ({ musics }: Props) => {
   const [duration, setDuration] = useState(0);
   const progress = duration > 0 ? (currentTime * 100) / duration : 0;
   const [seekProgress, setSeekProgress] = useState(0);
-  const {
-    api,
-    isAudioPlaying,
-    music: selectedMusic,
-    audio
-  } = useMusicStore(
-    (state) => ({
-      api: state.api,
-      isAudioPlaying: state.isAudioPlaying,
-      music: state.musicInfo,
-      audio: state.audio
-    }),
-    shallow
-  );
+  const api = useMusicStore((state) => state.api);
+  const isAudioPlaying = useMusicStore((state) => state.isAudioPlaying);
+  const selectedMusic = useMusicStore((state) => state.musicInfo);
+  const audio = useMusicStore((state) => state.audio);
 
   useEffect(() => {
     if (!audio) return;

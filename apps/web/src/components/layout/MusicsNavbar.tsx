@@ -2,7 +2,6 @@ import React from 'react';
 import AudioPlayer from '@/components/audio-player/AudioPlayer';
 import { cn } from '@/lib/utils';
 import { useMusicStore } from '@/store/music';
-import { shallow } from 'zustand/shallow';
 import { useDeleteMusic, useMusics } from '@/hooks/queries/music/useMusics';
 import MusicUploadModal from '@/components/modal/MusicUploadModal';
 import { Button } from '@/components/ui/button';
@@ -15,13 +14,8 @@ const MusicsNavbar = () => {
   const router = useRouter();
   const navigate = useNavigate();
   const deleteSelectedMusic = useDeleteMusic();
-  const { api, musicInfo } = useMusicStore(
-    (state) => ({
-      musicInfo: state.musicInfo,
-      api: state.api
-    }),
-    shallow
-  );
+  const api = useMusicStore((state) => state.api);
+  const musicInfo = useMusicStore((state) => state.musicInfo);
   const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);
 
   const redirectToStage = () => {

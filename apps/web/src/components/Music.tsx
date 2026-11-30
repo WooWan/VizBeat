@@ -5,7 +5,6 @@ import { lerp } from 'three/src/math/MathUtils.js';
 import { MeshAxis, YAxis } from '@/types/Axis';
 import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
-import { shallow } from 'zustand/shallow';
 import { useScroll } from '@react-three/drei';
 import { useRouter } from '@tanstack/react-router';
 
@@ -24,7 +23,8 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
   const originalPosition = -index * 1.5;
   const rotationRef = useRef(radian * 5 * index);
   const meshRef = useRef<Mesh>(null!);
-  const { api, musicInfo } = useMusicStore((state) => ({ api: state.api, musicInfo: state.musicInfo }), shallow);
+  const api = useMusicStore((state) => state.api);
+  const musicInfo = useMusicStore((state) => state.musicInfo);
   const cover = useLoader(TextureLoader, music.albumCover);
   const texture = useLoader(TextureLoader, '/images/cdtexture.jpg');
   const scroll = useScroll();
