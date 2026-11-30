@@ -18,7 +18,7 @@ export async function fetchAndStoreMusic(url?: string | null): Promise<Blob> {
 
     if (!keys.includes(url)) {
       const arrayBuffer = await fetchMusicAudioFile(url);
-      const blob = new Blob([arrayBuffer]);
+      const blob = new Blob([arrayBuffer], { type: 'audio/mp4' });
       await idb.putValue(tableName, blob, url);
     }
 

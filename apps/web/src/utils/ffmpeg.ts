@@ -1,3 +1,4 @@
+import type { FFmpeg } from '@ffmpeg/ffmpeg';
 import { fetchFile, toBlobURL } from '@ffmpeg/util';
 
 export async function mergeAudios(blobs: Blob[], onProgress: (progress: number) => void) {
@@ -14,42 +15,38 @@ export async function mergeAudios(blobs: Blob[], onProgress: (progress: number) 
     wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm')
   });
 
-  await encodeToMp3(blobs, ffmpeg);
-  const inputFiles = [];
-  const dir = await ffmpeg.listDir('/');
-  for (const file of dir) {
-    if (!file.isDir) {
-      inputFiles.push(file.name);
-    }
-  }
-
-  await mergeToSingleMp3(ffmpeg, inputFiles);
-  return await ffmpeg.readFile('output.mp3');
+  const inputFiles = await writeAudioFiles(blobs, ffmpeg);
+  await mergeToSingleM4a(ffmpeg, inputFiles);
+  return await ffmpeg.readFile('output.m4a');
 }
 
-async function mergeToSingleMp3(ffmpeg: any, inputFiles: string[]) {
+async function mergeToSingleM4a(ffmpeg: FFmpeg, inputFiles: string[]) {
   const inputArgs = inputFiles.map((file) => ['-i', file]);
   const filterComplex = inputArgs.map((_, index) => `[${index}:a]`).join('') + `amix=inputs=${inputFiles.length}[aout]`;
   await ffmpeg.exec([
     ...inputArgs.flat(),
     '-filter_complex',
     filterComplex,
+    '-c:a',
+    'aac',
     '-ac',
     '2',
     '-ar',
     '44100',
-    '-ab',
-    '192k',
+    '-b:a',
+    '128k',
+    '-movflags',
+    '+faststart',
     '-map',
     '[aout]',
-    'output.mp3'
+    'output.m4a'
   ]);
 }
 
-async function encodeToMp3(blobs: Blob[], ffmpeg: any) {
-  const promises = blobs.map((blob, index) =>
-    fetchFile(URL.createObjectURL(blob)).then((file) => ffmpeg.writeFile(`test${index}.mp3`, file))
+async function writeAudioFiles(blobs: Blob[], ffmpeg: FFmpeg) {
+  const inputFiles = blobs.map((_, index) => `input${index}.m4a`);
+  await Promise.all(
+    blobs.map((blob, index) => fetchFile(blob).then((file) => ffmpeg.writeFile(inputFiles[index], file)))
   );
-
-  await Promise.all(promises);
+  return inputFiles;
 }
