@@ -1,19 +1,15 @@
 import { downloadBlob } from './downloadBlob';
 
 describe('downloadBlob', () => {
-  beforeEach(() => {
+  it('Blob URL로 다운로드를 실행하고 지연 후 해제한다.', ({ onTestFinished }) => {
     vi.useFakeTimers();
-  });
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
 
-  afterEach(() => {
-    vi.useRealTimers();
-    vi.restoreAllMocks();
-  });
-
-  it('Blob URL로 다운로드를 실행하고 지연 후 해제한다.', () => {
-    const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-audio');
-    const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    using createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-audio');
+    using revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
+    using clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement
     ) {
       expect(this.isConnected).toBe(true);
