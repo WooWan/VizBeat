@@ -8,7 +8,7 @@ import { useMusicStore } from '@/store/music';
 import { useHoverCursor } from '@/hooks/useHoverCursor';
 
 const HOVER_SCALE = 1.1;
-const LERP_SPEED = 12;
+const DAMP_SPEED = 12;
 
 export default function Instrument({
   position,
@@ -27,10 +27,9 @@ export default function Instrument({
   const { muteAudio, unMuteAudio } = useMusicStore((state) => state.api);
 
   useFrame((_, delta) => {
-    if (!meshRef.current) return;
-    const target = isHovered ? HOVER_SCALE : 1;
-    const next = MathUtils.lerp(meshRef.current.scale.x, target, 1 - Math.exp(-LERP_SPEED * delta));
-    meshRef.current.scale.setScalar(next);
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    mesh.scale.setScalar(MathUtils.damp(mesh.scale.x, isHovered ? HOVER_SCALE : 1, DAMP_SPEED, delta));
   });
 
   return (
