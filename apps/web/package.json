@@ -59,7 +59,7 @@
   },
   "devDependencies": {
     "@faker-js/faker": "^8.4.1",
-    "@tailwindcss/postcss": "^4.3.5",
+    "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "1.169.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
