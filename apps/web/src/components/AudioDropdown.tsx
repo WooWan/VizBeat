@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { audioTracks } from '@/constants/music';
 import { useClickAway } from '@/hooks/useOutsideClick';
 import { useMusicStore } from '@/store/music';
+import { AudioTracks } from '@/store/types';
 import { DownloadType } from '@/types/instrument';
 import { downloadBlob } from '@/utils/downloadBlob';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
@@ -25,7 +26,7 @@ function AudioDropdown({ music }: Props) {
   const [isMusicDownloading, setIsMusicDownloading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const ref = useClickAway<HTMLDivElement>(() => setMenuOpen(false));
-  const messageRef = useRef<HTMLParagraphElement>(null);
+  const messageRef = useRef<HTMLParagraphElement>(null!);
   const audioStates = useMusicStore((state) => state.audioTracks);
   const { toast } = useToast();
 
@@ -40,58 +41,50 @@ function AudioDropdown({ music }: Props) {
   };
 
   const downloadMixedTrack = async () => {
-    const unmutedUrls = audioTracks
-      .filter(({ type }) => !audioStates[type].isMuted)
-      .map(({ type }) => musicMap[type])
-      .filter((url): url is string => Boolean(url));
+    if (!music) return;
 
-    if (!unmutedUrls.length) {
+    const unmutedMusicMap = Object.entries(musicMap)
+      .slice(1)
+      .filter(([track, _]) => !audioStates[track as keyof AudioTracks].isMuted)
+      .map(([, url]) => url);
+
+    if (!unmutedMusicMap.length) {
       toast({
         description: 'Please unmute at least one track',
         variant: 'destructive'
       });
       return;
     }
-
     setIsMusicDownloading(true);
-    try {
-      const blobs = await Promise.all(unmutedUrls.map(fetchAndStoreMusic));
-      const output =
-        blobs.length === 1
-          ? blobs[0]
-          : new Blob([(await mergeAudios(blobs, onProgress)) as BlobPart], { type: 'audio/mp4' });
-      downloadBlob(output, `${music.title || 'audio'}.m4a`);
-    } catch (error) {
-      console.error(error);
-      toast({
-        description: 'Failed to merge audio tracks',
-        variant: 'destructive'
-      });
-    } finally {
-      setIsMusicDownloading(false);
-    }
+
+    const audioPromises = unmutedMusicMap.map((url) => fetchAndStoreMusic(url));
+    const setteledReesult = await Promise.allSettled(audioPromises);
+    const results: Array<Blob> = [];
+
+    setteledReesult.forEach((result) => {
+      if (result.status === 'rejected') {
+        console.error(result.reason);
+        return;
+      }
+      results.push(result.value);
+    });
+
+    const buffer = await mergeAudios(results, onProgress);
+    downloadBlob(new Blob([buffer as BlobPart], { type: 'audio/mp4' }), `${music?.title}.m4a`);
+
+    setIsMusicDownloading(false);
   };
 
   const downloadSingleTrack = async (type: DownloadType) => {
     const url = musicMap[type];
     if (!url) return;
 
-    try {
-      const blob = await fetchAndStoreMusic(url);
-      downloadBlob(blob, `${music.title || 'audio'}-${type}.m4a`);
-    } catch (error) {
-      console.error(error);
-      toast({
-        description: 'Failed to download audio track',
-        variant: 'destructive'
-      });
-    }
+    const blob = await fetchAndStoreMusic(url);
+    downloadBlob(blob, `${music?.title}-${type}.m4a`);
   };
 
   const onProgress = (progress: number) => {
-    if (messageRef.current) {
-      messageRef.current.innerText = `${progress.toFixed(0)}%`;
-    }
+    messageRef.current.innerText = `${progress.toFixed(0)}%`;
   };
 
   return (
