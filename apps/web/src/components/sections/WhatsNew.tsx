@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { fadeIn, planetVariants, staggerContainer } from '@/utils/motion';
 import { TitleText, TypingText } from '@/components/ui/CustomTexts';
 import NewFeatures from '@/components/NewFeatures';

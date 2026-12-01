@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { slideIn, staggerContainer, textVariant } from '@/utils/motion';
 import { Button } from '@/components/ui/button';
 import MusicIcon from '@/icons/MusicIcon';

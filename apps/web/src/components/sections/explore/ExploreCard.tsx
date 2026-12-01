@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { fadeIn } from '@/utils/motion';
 import { ExploreCardId } from '@/constants';
 
