@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { MathUtils, Mesh } from 'three';
+import { Group, MathUtils } from 'three';
 import StageSpotLight from './StageSpotLight';
 import { InstrumentData } from '@/types/instrument';
 import { useMusicStore } from '@/store/music';
@@ -21,21 +21,21 @@ export default function Instrument({
   type
 }: InstrumentData) {
   const result = useGLTF(url);
-  const meshRef = useRef<Mesh>(null);
+  const groupRef = useRef<Group>(null);
   const [isHovered, setIsHovered] = useHoverCursor();
   const isMuted = useMusicStore((stage) => stage.audioTracks[type].isMuted);
   const { muteAudio, unMuteAudio } = useMusicStore((state) => state.api);
 
   useFrame((_, delta) => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    mesh.scale.setScalar(MathUtils.damp(mesh.scale.x, isHovered ? HOVER_SCALE : 1, DAMP_SPEED, delta));
+    const group = groupRef.current;
+    if (!group) return;
+    group.scale.setScalar(MathUtils.damp(group.scale.x, isHovered ? HOVER_SCALE : 1, DAMP_SPEED, delta));
   });
 
   return (
     <>
-      <mesh
-        ref={meshRef}
+      <group
+        ref={groupRef}
         onPointerOver={() => setIsHovered(true)}
         onPointerOut={() => setIsHovered(false)}
         onClick={() => {
@@ -43,7 +43,7 @@ export default function Instrument({
         }}
       >
         <primitive scale={scale} rotation={rotation} position={position} object={result.scene} />
-      </mesh>
+      </group>
       {!isMuted && (
         <StageSpotLight color={0xffee93} angle={spotLightAngle} target={spotLightTarget} position={spotLightPosition} />
       )}
