@@ -12,10 +12,10 @@ import { useClickAway } from '@/hooks/useOutsideClick';
 import { useMusicStore } from '@/store/music';
 import { AudioTracks } from '@/store/types';
 import { DownloadType } from '@/types/instrument';
+import { downloadBlob } from '@/utils/downloadBlob';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { mergeAudios } from '@/utils/ffmpeg';
 import type { Music } from 'api/contract';
-import saveAs from 'file-saver';
 import { DownloadIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -70,7 +70,7 @@ function AudioDropdown({ music }: Props) {
     });
 
     const buffer = await mergeAudios(results, onProgress);
-    saveAs(new Blob([buffer as BlobPart], { type: 'audio/mp4' }), `${music?.title}.m4a`);
+    downloadBlob(new Blob([buffer as BlobPart], { type: 'audio/mp4' }), `${music?.title}.m4a`);
 
     setIsMusicDownloading(false);
   };
@@ -80,7 +80,7 @@ function AudioDropdown({ music }: Props) {
     if (!url) return;
 
     const blob = await fetchAndStoreMusic(url);
-    saveAs(blob, `${music?.title}-${type}.m4a`);
+    downloadBlob(blob, `${music?.title}-${type}.m4a`);
   };
 
   const onProgress = (progress: number) => {
