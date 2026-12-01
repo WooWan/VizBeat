@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { textContainer, textVariant2 } from '@/utils/motion';
 import React from 'react';
 

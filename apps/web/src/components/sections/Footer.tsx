@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { footerVariants } from '@/utils/motion';
 import MusicIcon from '@/icons/MusicIcon';
 import { Link } from '@tanstack/react-router';

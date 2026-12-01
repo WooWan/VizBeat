@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { MusicUpload } from '@/types/music';
 import { useSeparateMusic } from '@/hooks/queries/music/useMusics';
 import { musicUploadSchema } from '@/schema';
-import { Loader2Icon } from 'lucide-react';
+import { LoaderCircleIcon } from 'lucide-react';
 
 type Props = {
   selectedTrack?: MusicUpload;
@@ -84,7 +84,7 @@ export default function MusicUploadForm({ selectedTrack, closeModal }: Props) {
         <footer className="flex justify-end pt-4">
           <Button className="relative" disabled={separateMusicWithFile.isPending} type="submit">
             <p>Split Music</p>
-            {separateMusicWithFile.isPending && <Loader2Icon className="ml-1.5 h-4 w-4 animate-spin" />}
+            {separateMusicWithFile.isPending && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
           </Button>
         </footer>
       </form>

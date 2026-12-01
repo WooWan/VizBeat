@@ -1,4 +1,4 @@
-import { Variants } from 'framer-motion';
+import type { AnimationGeneratorType, Variants } from 'motion/react';
 import { Direction } from '@/types/Axis';
 
 export const navVariants: Variants = {
@@ -22,7 +22,12 @@ export const navVariants: Variants = {
   }
 };
 
-export const slideIn = (direction: Direction, type: string, delay: number, duration: number): Variants => ({
+export const slideIn = (
+  direction: Direction,
+  type: AnimationGeneratorType,
+  delay: number,
+  duration: number
+): Variants => ({
   hidden: {
     x: direction === 'left' ? '-100%' : direction === 'right' ? '100%' : 0,
     y: direction === 'up' ? '100%' : direction === 'down' ? '100%' : 0
@@ -90,7 +95,12 @@ export const textVariant2: Variants = {
   }
 };
 
-export const fadeIn = (direction: Direction, type: string, delay: number, duration: number): Variants => ({
+export const fadeIn = (
+  direction: Direction,
+  type: AnimationGeneratorType,
+  delay: number,
+  duration: number
+): Variants => ({
   hidden: {
     x: direction === 'left' ? 100 : direction === 'right' ? -100 : 0,
     y: direction === 'up' ? 100 : direction === 'down' ? -100 : 0,

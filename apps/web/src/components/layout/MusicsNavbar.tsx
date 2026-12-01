@@ -6,7 +6,7 @@ import { useDeleteMusic, useMusics } from '@/hooks/queries/music/useMusics';
 import MusicUploadModal from '@/components/modal/MusicUploadModal';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
-import { Loader2Icon } from 'lucide-react';
+import { LoaderCircleIcon } from 'lucide-react';
 import type { Music } from 'api/contract';
 
 const MusicsNavbar = () => {
@@ -57,7 +57,7 @@ const MusicsNavbar = () => {
           >
             <span className="flex items-center">
               {music.title}
-              {!music.vocalUrl && <Loader2Icon className="ml-1.5 h-4 w-4 animate-spin" />}
+              {!music.vocalUrl && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
             </span>
             <span className="text-sm">{music.artist}</span>
           </li>

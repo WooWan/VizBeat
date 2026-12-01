@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import { navVariants } from '@/utils/motion';
 import { Link } from '@tanstack/react-router';
 import { Button } from '@/components/ui/button';
