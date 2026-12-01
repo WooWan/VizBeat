@@ -10,7 +10,7 @@ describe('downloadBlob', () => {
     vi.restoreAllMocks();
   });
 
-  it('triggers anchor download from a blob URL and revokes it asynchronously', () => {
+  it('Blob URL로 다운로드를 실행하고 지연 후 해제한다.', () => {
     const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:mock-audio');
     const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
