@@ -284,9 +284,6 @@ importers:
       idb:
         specifier: ^7.1.1
         version: 7.1.1
-      immer:
-        specifier: ^10.0.2
-        version: 10.0.3
       ky:
         specifier: ^2.2.0
         version: 2.2.0
@@ -324,8 +321,8 @@ importers:
         specifier: ^0.2.0
         version: 0.2.3
       zustand:
-        specifier: ^4.3.7
-        version: 4.4.6(@types/react@18.2.0)(immer@10.0.3)(react@18.2.0)
+        specifier: ^5.1.0
+        version: 5.1.0(@types/react@18.2.0)(react@18.2.0)(use-sync-external-store@1.7.0(react@18.2.0))
     devDependencies:
       '@faker-js/faker':
         specifier: ^8.4.1
@@ -3252,9 +3249,6 @@ packages:
   ieee754@1.2.1:
     resolution: {integrity: sha512-dcyqhDvX1C46lXZcVqCpK+FtMRQVdIMN6/Df5js2zouUsqG7I6sFxitIC+7KYK29KdXOLHdu9zL4sFnoVQnqaA==}
 
-  immer@10.0.3:
-    resolution: {integrity: sha512-pwupu3eWfouuaowscykeckFmVTpqbzW+rXFCX8rQLkZzM9ftBmU/++Ra+o+L27mz03zJTlyV4UUr+fdKNffo4A==}
-
   indent-string@4.0.0:
     resolution: {integrity: sha512-EdDDZu4A2OyIK7Lr/2zG+w5jmbuk1DVBnEwREQvBzspBJkCEbRa8GxU1lghYcaGJCnRWibjDXlq779X1/y5xwg==}
     engines: {node: '>=8'}
@@ -4156,11 +4150,6 @@ packages:
       '@types/react':
         optional: true
 
-  use-sync-external-store@1.2.0:
-    resolution: {integrity: sha512-eEgnFxGQ1Ife9bzYs6VLi8/4X6CObHMw9Qr9tPY43iKwsPw8xE8+EFsf/2cFZ5S3esXgpWgtSCtLNS41F+sKPA==}
-    peerDependencies:
-      react: ^16.8.0 || ^17.0.0 || ^18.0.0
-
   use-sync-external-store@1.7.0:
     resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
     peerDependencies:
@@ -4405,19 +4394,22 @@ packages:
       react:
         optional: true
 
-  zustand@4.4.6:
-    resolution: {integrity: sha512-Rb16eW55gqL4W2XZpJh0fnrATxYEG3Apl2gfHTyDSE965x/zxslTikpNch0JgNjJA9zK6gEFW8Fl6d1rTZaqgg==}
-    engines: {node: '>=12.7.0'}
+  zustand@5.1.0:
+    resolution: {integrity: sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA==}
+    engines: {node: '>=12.20.0'}
     peerDependencies:
-      '@types/react': '>=16.8'
-      immer: '>=9.0'
-      react: '>=16.8'
+      '@types/react': '>=18.0.0'
+      immer: '>=9.0.6'
+      react: '>=18.0.0'
+      use-sync-external-store: '>=1.2.0'
     peerDependenciesMeta:
       '@types/react':
         optional: true
       immer:
         optional: true
       react:
+        optional: true
+      use-sync-external-store:
         optional: true
 
 snapshots:
@@ -6717,8 +6709,6 @@ snapshots:
 
   ieee754@1.2.1: {}
 
-  immer@10.0.3: {}
-
   indent-string@4.0.0: {}
 
   inherits@2.0.4: {}
@@ -7610,10 +7600,6 @@ snapshots:
     optionalDependencies:
       '@types/react': 18.2.0
 
-  use-sync-external-store@1.2.0(react@18.2.0):
-    dependencies:
-      react: 18.2.0
-
   use-sync-external-store@1.7.0(react@18.2.0):
     dependencies:
       react: 18.2.0
@@ -7794,10 +7780,8 @@ snapshots:
     optionalDependencies:
       react: 18.2.0
 
-  zustand@4.4.6(@types/react@18.2.0)(immer@10.0.3)(react@18.2.0):
-    dependencies:
-      use-sync-external-store: 1.2.0(react@18.2.0)
+  zustand@5.1.0(@types/react@18.2.0)(react@18.2.0)(use-sync-external-store@1.7.0(react@18.2.0)):
     optionalDependencies:
       '@types/react': 18.2.0
-      immer: 10.0.3
       react: 18.2.0
+      use-sync-external-store: 1.7.0(react@18.2.0)
