@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createPointsInSphere } from './createPointsInSphere';
 
 describe('createPointsInSphere', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('count * 3 길이로 반경 내부의 유한한 좌표를 생성한다', () => {
     const count = 1667;
     const radius = 1.2;
@@ -21,10 +25,12 @@ describe('createPointsInSphere', () => {
   });
 
   it('난수 경계값(0, 1 근사치)에서도 NaN 없이 반경 내부 좌표를 반환한다', () => {
-    const zeroPositions = createPointsInSphere(4, 1.2, () => 0);
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const zeroPositions = createPointsInSphere(4, 1.2);
     expect(zeroPositions.every(Number.isFinite)).toBe(true);
 
-    const edgePositions = createPointsInSphere(4, 1.2, () => 1 - Number.EPSILON);
+    vi.spyOn(Math, 'random').mockReturnValue(1 - Number.EPSILON);
+    const edgePositions = createPointsInSphere(4, 1.2);
     expect(edgePositions.every(Number.isFinite)).toBe(true);
 
     let maxDistance = 0;
