@@ -1,9 +1,14 @@
-import { animated, useSpring } from '@react-spring/three';
+import { useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
+import { MathUtils, Mesh } from 'three';
 import StageSpotLight from './StageSpotLight';
 import { InstrumentData } from '@/types/instrument';
 import { useMusicStore } from '@/store/music';
 import { useHoverCursor } from '@/hooks/useHoverCursor';
+
+const HOVER_SCALE = 1.1;
+const LERP_SPEED = 12;
 
 export default function Instrument({
   position,
@@ -16,15 +21,22 @@ export default function Instrument({
   type
 }: InstrumentData) {
   const result = useGLTF(url);
+  const meshRef = useRef<Mesh>(null);
   const [isHovered, setIsHovered] = useHoverCursor();
-  const spring = useSpring({ scale: isHovered ? 1.1 : 1 });
   const isMuted = useMusicStore((stage) => stage.audioTracks[type].isMuted);
   const { muteAudio, unMuteAudio } = useMusicStore((state) => state.api);
 
+  useFrame((_, delta) => {
+    if (!meshRef.current) return;
+    const target = isHovered ? HOVER_SCALE : 1;
+    const next = MathUtils.lerp(meshRef.current.scale.x, target, 1 - Math.exp(-LERP_SPEED * delta));
+    meshRef.current.scale.setScalar(next);
+  });
+
   return (
     <>
-      <animated.mesh
-        scale={spring.scale}
+      <mesh
+        ref={meshRef}
         onPointerOver={() => setIsHovered(true)}
         onPointerOut={() => setIsHovered(false)}
         onClick={() => {
@@ -32,7 +44,7 @@ export default function Instrument({
         }}
       >
         <primitive scale={scale} rotation={rotation} position={position} object={result.scene} />
-      </animated.mesh>
+      </mesh>
       {!isMuted && (
         <StageSpotLight color={0xffee93} angle={spotLightAngle} target={spotLightTarget} position={spotLightPosition} />
       )}
