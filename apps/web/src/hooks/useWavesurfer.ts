@@ -1,7 +1,6 @@
 import { useStageStore } from '@/store/stage';
 import React, { useEffect, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
-import canAutoPlay from 'can-autoplay';
 
 type Props = {
   containerRef: React.MutableRefObject<HTMLDivElement>;
@@ -44,21 +43,28 @@ function useWavesurfer({ containerRef, audios }: Props) {
 
     let cancelled = false;
 
-    multitrack.once('canplay', () => {
+    multitrack.once('canplay', async () => {
+      if (cancelled) return;
       setWavesurfer(multitrack);
-      canAutoPlay.audio({ muted: false, timeout: 2000 }).then(({ result }) => {
-        if (result === true && !cancelled) {
-          api.setPlaying(true);
-          multitrack.play();
-        }
-      });
+
+      const played = await Promise.all(audios.map((audio) => audio.play())).then(
+        () => true,
+        () => false
+      );
+      if (cancelled) return;
+      if (!played) {
+        audios.forEach((audio) => audio.pause());
+        return;
+      }
+      api.setPlaying(true);
+      multitrack.play();
     });
 
     return () => {
       cancelled = true;
       multitrack.destroy();
     };
-  }, [containerRef, audios]);
+  }, [containerRef, audios, api]);
 
   return wavesurfer;
 }
