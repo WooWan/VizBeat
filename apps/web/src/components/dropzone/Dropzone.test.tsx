@@ -1,12 +1,12 @@
 import Dropzone from '@/components/dropzone/Dropzone';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import MusicUploadForm from '@/components/form/MusicUploadForm';
 import prepareReactQueryWrapper from '@/__test__/prepareReactQueryWrapper';
 import React from 'react';
 import { generateMockTrack } from '@/__test__/mock';
 
-vi.mock('music-metadata-browser', () => ({
+vi.mock('music-metadata', () => ({
   parseBlob: vi.fn().mockResolvedValue({
     common: {
       title: 'Mock Title',
@@ -48,14 +48,16 @@ describe('Dropzone', () => {
 
     await userEvent.upload(dropzone!, file);
 
-    expect(setSelectedTrack).toBeCalledWith({
-      id: '',
-      title: 'Mock Title',
-      artist: 'Mock Artist',
-      albumCover: new Blob([new Uint8Array([1, 2, 3, 4])]),
-      audioFile: file
-    });
+    await waitFor(() => {
+      expect(setSelectedTrack).toBeCalledWith({
+        id: '',
+        title: 'Mock Title',
+        artist: 'Mock Artist',
+        albumCover: new Blob([new Uint8Array([1, 2, 3, 4])]),
+        audioFile: file
+      });
 
-    expect(setImagePreview).toBeCalledWith('mocked-url');
+      expect(setImagePreview).toBeCalledWith('mocked-url');
+    });
   });
 });

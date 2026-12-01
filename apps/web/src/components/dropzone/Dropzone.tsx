@@ -2,7 +2,6 @@ import React, { SetStateAction, useCallback, useMemo } from 'react';
 import { UploadCloudIcon } from 'lucide-react';
 import { useDropzone } from 'react-dropzone';
 import { MusicUpload } from '@/types/music';
-import * as musicMetadata from 'music-metadata-browser';
 
 type Props = {
   setSelectedTrack: React.Dispatch<SetStateAction<MusicUpload | undefined>>;
@@ -11,28 +10,28 @@ type Props = {
 
 const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
   const onDropMusicFile = useCallback(
-    (acceptedFiles: File[]) => {
-      acceptedFiles.map((file) => {
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const audio = await musicMetadata.parseBlob(file);
-          setSelectedTrack({
-            id: '',
-            title: audio.common.title ?? '',
-            artist: audio.common.artist ?? '',
-            albumCover: new Blob([(audio.common.picture?.[0].data ?? '') as BlobPart]),
-            audioFile: file
-          });
-          setImagePreview(
-            URL.createObjectURL(
-              new Blob([(audio.common.picture?.[0].data ?? '') as BlobPart], {
-                type: audio.common.picture?.[0].format
-              })
-            )
-          );
-        };
-        reader.readAsArrayBuffer(file);
+    async (acceptedFiles: File[]) => {
+      const [file] = acceptedFiles;
+      if (!file) return;
+
+      const { parseBlob } = await import('music-metadata');
+      const audio = await parseBlob(file);
+      const cover = audio.common.picture?.[0];
+
+      setSelectedTrack({
+        id: '',
+        title: audio.common.title ?? '',
+        artist: audio.common.artist ?? '',
+        albumCover: new Blob([(cover?.data ?? '') as BlobPart]),
+        audioFile: file
       });
+      setImagePreview(
+        URL.createObjectURL(
+          new Blob([(cover?.data ?? '') as BlobPart], {
+            type: cover?.format
+          })
+        )
+      );
     },
     [setSelectedTrack, setImagePreview]
   );
