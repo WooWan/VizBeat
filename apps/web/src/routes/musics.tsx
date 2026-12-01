@@ -5,7 +5,7 @@ import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/musics')({
   loader: ({ context }) => {
-    void context.queryClient.prefetchQuery(musicsQuery);
+    void context.queryClient.query(musicsQuery).catch(() => {});
   },
   component: MusicsPage
 });

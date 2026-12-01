@@ -6,7 +6,7 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 export const Route = createFileRoute('/stage/$slug')({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(musicQuery(params.slug)),
+  loader: ({ context, params }) => context.queryClient.query({ ...musicQuery(params.slug), staleTime: 'static' }),
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
