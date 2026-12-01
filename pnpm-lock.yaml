@@ -275,9 +275,6 @@ importers:
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
-      file-saver:
-        specifier: ^2.0.5
-        version: 2.0.5
       framer-motion:
         specifier: ^10.12.11
         version: 10.16.4(react-dom@18.2.0(react@18.2.0))(react@18.2.0)
@@ -351,9 +348,6 @@ importers:
       '@types/can-autoplay':
         specifier: ^3.0.5
         version: 3.0.5
-      '@types/file-saver':
-        specifier: ^2.0.5
-        version: 2.0.7
       '@types/node':
         specifier: 24.19.4
         version: 24.19.4
@@ -2515,9 +2509,6 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
-  '@types/file-saver@2.0.7':
-    resolution: {integrity: sha512-dNKVfHd/jk0SkR/exKGj2ggkB45MAkzvWCaqLUUgkyjITkGNzH8H+yUwr+BLJUBjZOe9w8X3wgmXhZDRg1ED6A==}
-
   '@types/ms@0.7.34':
     resolution: {integrity: sha512-nG96G3Wp6acyAgJqGasjODb+acrI7KltPiRxzHPXnP3NgI28bpQDRv53olbqGXbfcgF5aiiHmO3xpwEpS5Ld9g==}
 
@@ -3133,9 +3124,6 @@ packages:
 
   fflate@0.6.10:
     resolution: {integrity: sha512-IQrh3lEPM93wVCEczc9SaAOvkmcoQn/G8Bo1e8ZPlY3X3bnAxWaBdvTdvM1hP62iZp0BXWDy4vTAy4fF0+Dlpg==}
-
-  file-saver@2.0.5:
-    resolution: {integrity: sha512-P9bmyZ3h/PRG+Nzga+rbdI4OEpNDzAVyy74uVO9ATgzLK6VtAsYybF/+TOCvrc0MO793d6+42lLyZTw7/ArVzA==}
 
   file-selector@0.6.0:
     resolution: {integrity: sha512-QlZ5yJC0VxHxQQsQhXvBaC7VRJ2uaxTf+Tfpu4Z/OcVQJVpZO+DGU0rkoVW5ce2SccxugvpBJoMvUs59iILYdw==}
@@ -6110,8 +6098,6 @@ snapshots:
 
   '@types/estree@1.0.11': {}
 
-  '@types/file-saver@2.0.7': {}
-
   '@types/ms@0.7.34': {}
 
   '@types/node-fetch@2.6.13':
@@ -6556,8 +6542,6 @@ snapshots:
       picomatch: 4.0.7
 
   fflate@0.6.10: {}
-
-  file-saver@2.0.5: {}
 
   file-selector@0.6.0:
     dependencies:

@@ -12,10 +12,10 @@ import { useClickAway } from '@/hooks/useOutsideClick';
 import { useMusicStore } from '@/store/music';
 import { AudioTracks } from '@/store/types';
 import { DownloadType } from '@/types/instrument';
+import { downloadBlob } from '@/utils/downloadBlob';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { mergeAudios } from '@/utils/ffmpeg';
 import type { Music } from 'api/contract';
-import saveAs from 'file-saver';
 import { DownloadIcon } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -26,7 +26,7 @@ function AudioDropdown({ music }: Props) {
   const [isMusicDownloading, setIsMusicDownloading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const ref = useClickAway<HTMLDivElement>(() => setMenuOpen(false));
-  const messageRef = useRef<HTMLParagraphElement>(null!);
+  const messageRef = useRef<HTMLParagraphElement>(null);
   const audioStates = useMusicStore((state) => state.audioTracks);
   const { toast } = useToast();
 
@@ -43,48 +43,81 @@ function AudioDropdown({ music }: Props) {
   const downloadMixedTrack = async () => {
     if (!music) return;
 
-    const unmutedMusicMap = Object.entries(musicMap)
+    const unmutedMusicUrls = Object.entries(musicMap)
       .slice(1)
-      .filter(([track, _]) => !audioStates[track as keyof AudioTracks].isMuted)
-      .map(([, url]) => url);
+      .filter(([track]) => !audioStates[track as keyof AudioTracks].isMuted)
+      .map(([, url]) => url)
+      .filter((url): url is string => Boolean(url));
 
-    if (!unmutedMusicMap.length) {
+    if (!unmutedMusicUrls.length) {
       toast({
         description: 'Please unmute at least one track',
         variant: 'destructive'
       });
       return;
     }
+
     setIsMusicDownloading(true);
+    try {
+      const settledResults = await Promise.allSettled(unmutedMusicUrls.map((url) => fetchAndStoreMusic(url)));
+      const results: Array<Blob> = [];
 
-    const audioPromises = unmutedMusicMap.map((url) => fetchAndStoreMusic(url));
-    const setteledReesult = await Promise.allSettled(audioPromises);
-    const results: Array<Blob> = [];
+      settledResults.forEach((result) => {
+        if (result.status === 'rejected') {
+          console.error(result.reason);
+          return;
+        }
+        results.push(result.value);
+      });
 
-    setteledReesult.forEach((result) => {
-      if (result.status === 'rejected') {
-        console.error(result.reason);
+      if (!results.length) {
+        toast({
+          description: 'Failed to download audio tracks',
+          variant: 'destructive'
+        });
         return;
       }
-      results.push(result.value);
-    });
 
-    const buffer = await mergeAudios(results, onProgress);
-    saveAs(new Blob([buffer as BlobPart], { type: 'audio/mp4' }), `${music?.title}.m4a`);
+      const title = music.title || 'audio';
 
-    setIsMusicDownloading(false);
+      if (results.length === 1) {
+        downloadBlob(results[0], `${title}.m4a`);
+        return;
+      }
+
+      const buffer = await mergeAudios(results, onProgress);
+      downloadBlob(new Blob([buffer as BlobPart], { type: 'audio/mp4' }), `${title}.m4a`);
+    } catch (error) {
+      console.error(error);
+      toast({
+        description: 'Failed to merge audio tracks',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsMusicDownloading(false);
+    }
   };
 
   const downloadSingleTrack = async (type: DownloadType) => {
     const url = musicMap[type];
     if (!url) return;
 
-    const blob = await fetchAndStoreMusic(url);
-    saveAs(blob, `${music?.title}-${type}.m4a`);
+    try {
+      const blob = await fetchAndStoreMusic(url);
+      downloadBlob(blob, `${music.title || 'audio'}-${type}.m4a`);
+    } catch (error) {
+      console.error(error);
+      toast({
+        description: 'Failed to download audio track',
+        variant: 'destructive'
+      });
+    }
   };
 
   const onProgress = (progress: number) => {
-    messageRef.current.innerText = `${progress.toFixed(0)}%`;
+    if (messageRef.current) {
+      messageRef.current.innerText = `${progress.toFixed(0)}%`;
+    }
   };
 
   return (
