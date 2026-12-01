@@ -293,9 +293,6 @@ importers:
       lucide-react:
         specifier: 0.263.1
         version: 0.263.1(react@18.2.0)
-      maath:
-        specifier: ^0.5.3
-        version: 0.5.3(@types/three@0.150.2)(three@0.151.3)
       music-metadata:
         specifier: ^13.0.3
         version: 13.0.3(supports-color@10.2.2)
@@ -3428,12 +3425,6 @@ packages:
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
-
-  maath@0.5.3:
-    resolution: {integrity: sha512-ut63A4zTd9abtpi+sOHW1fPWPtAFrjK0E17eAthx1k93W/T2cWLKV5oaswyotJVDvvW1EXSdokAqhK5KOu0Qdw==}
-    peerDependencies:
-      '@types/three': '>=0.144.0'
-      three: '>=0.144.0'
 
   maath@0.9.0:
     resolution: {integrity: sha512-aAR8hoUqPxlsU8VOxkS9y37jhUzdUxM017NpCuxFU1Gk+nMaZASZxymZrV8LRSHzRk/watlbfyNKu6XPUhCFrQ==}
@@ -6821,11 +6812,6 @@ snapshots:
       react: 18.2.0
 
   lz-string@1.5.0: {}
-
-  maath@0.5.3(@types/three@0.150.2)(three@0.151.3):
-    dependencies:
-      '@types/three': 0.150.2
-      three: 0.151.3
 
   maath@0.9.0(@types/three@0.150.2)(three@0.151.3):
     dependencies:

@@ -1,12 +1,15 @@
+import { createPointsInSphere } from '@/utils/createPointsInSphere';
 import { PointMaterial, Points, Preload } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { random } from 'maath';
 import { Suspense, useRef, useState } from 'react';
 import { Points as PointsType } from 'three';
 
+const STAR_COUNT = 1667;
+const STAR_SPHERE_RADIUS = 1.2;
+
 const Stars = () => {
   const ref = useRef<PointsType>(null!);
-  const [sphere] = useState(() => random.inSphere(new Float32Array(5000), { radius: 1.2 }) as Float32Array);
+  const [sphere] = useState(() => createPointsInSphere(STAR_COUNT, STAR_SPHERE_RADIUS));
 
   useFrame((state, delta) => {
     ref.current.rotation.x -= delta / 10;
