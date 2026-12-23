@@ -46,9 +46,7 @@ function StagePage() {
     };
   }, [music.title]);
 
-  useEffect(() => {
-    api.clear();
-  }, []);
+  useEffect(() => () => api.clear(), [api]);
 
   return (
     <>
