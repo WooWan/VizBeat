@@ -7,7 +7,8 @@ import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { MusicUpload } from '@/types/music';
-import { useSeparateMusic } from '@/queries/musics/mutations';
+import { useMutation } from '@tanstack/react-query';
+import { separateMusicMutationOptions } from '@/queries/musics/mutationOptions';
 import { musicUploadSchema } from '@/schema';
 import { LoaderCircleIcon } from 'lucide-react';
 
@@ -17,7 +18,7 @@ type Props = {
 };
 
 export default function MusicUploadForm({ selectedTrack, closeModal }: Props) {
-  const separateMusicWithFile = useSeparateMusic();
+  const separateMusicWithFile = useMutation(separateMusicMutationOptions());
   const form = useForm<v.InferInput<typeof musicUploadSchema>>({
     resolver: valibotResolver(musicUploadSchema),
     defaultValues: {
