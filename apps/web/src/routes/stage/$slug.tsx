@@ -1,12 +1,14 @@
 import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
-import { musicQuery, useAudioTracks } from '@/hooks/queries/music/useMusics';
+import { audioTracksQueryOptions, musicQueryOptions } from '@/queries/stage/queryOptions';
 import { useMusicStore } from '@/store/music';
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 export const Route = createFileRoute('/stage/$slug')({
-  loader: ({ context, params }) => context.queryClient.query({ ...musicQuery(params.slug), staleTime: 'static' }),
+  loader: ({ context, params }) =>
+    context.queryClient.query({ ...musicQueryOptions(params.slug), staleTime: 'static' }),
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
@@ -32,9 +34,8 @@ function StageError() {
 }
 
 function StagePage() {
-  const { slug } = Route.useParams();
   const music = Route.useLoaderData();
-  const { data: blobs } = useAudioTracks(slug);
+  const { data: blobs } = useQuery(audioTracksQueryOptions(music));
   const audios = blobs?.map((blob) => new Audio(URL.createObjectURL(blob)));
   const api = useMusicStore((state) => state.api);
 

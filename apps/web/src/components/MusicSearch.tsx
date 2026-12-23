@@ -1,4 +1,5 @@
-import { useMusicSearch } from '@/hooks/queries/music/useMusics';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { musicSearchQueryOptions } from '@/queries/musics/queryOptions';
 import { cn } from '@/lib/utils';
 import { MusicUpload, YoutubeMusic } from '@/types/music';
 import { XIcon } from 'lucide-react';
@@ -49,7 +50,7 @@ type MusicSearchProps = Props & {
 };
 
 function MusicList({ updateSelectedTrack, selectedTrack, keyword }: MusicSearchProps) {
-  const { data } = useMusicSearch(keyword);
+  const { data } = useSuspenseQuery(musicSearchQueryOptions(keyword));
 
   return (
     <ul

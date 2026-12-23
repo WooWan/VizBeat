@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { MusicUpload } from '@/types/music';
-import { useSeparateMusic } from '@/hooks/queries/music/useMusics';
+import { useSeparateMusic } from '@/queries/musics/mutations';
 import { musicUploadSchema } from '@/schema';
 import { LoaderCircleIcon } from 'lucide-react';
 

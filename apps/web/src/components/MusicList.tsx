@@ -5,10 +5,11 @@ import { useFrame } from '@react-three/fiber';
 import { Group } from 'three';
 import { useMusicStore } from '@/store/music';
 import { lerp } from 'three/src/math/MathUtils.js';
-import { useMusics } from '@/hooks/queries/music/useMusics';
+import { useQuery } from '@tanstack/react-query';
+import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 
 const MusicList = () => {
-  const { data: musics } = useMusics();
+  const { data: musics } = useQuery(musicsQueryOptions());
   const groupRef = useRef<Group>(null!);
   const scroll = useScroll();
   const selectedMusic = useMusicStore((state) => state.musicInfo);
