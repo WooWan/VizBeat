@@ -1,4 +1,4 @@
-import { AudioTracks } from '@/store/types';
+import { AudioTracks } from '@/store/stage';
 import { AudioType } from '@/types/instrument';
 
 export const calculateIsSolo = (audioType: AudioType, audioMap: AudioTracks) => {

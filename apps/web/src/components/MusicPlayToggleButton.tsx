@@ -1,12 +1,12 @@
 import { PauseIcon, PlayIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { useMusicStore } from '@/store/music';
+import { useStageStore } from '@/store/stage';
 
 const iconWrapperClass =
   'absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/90 transition-[scale,rotate,opacity] duration-300 ease-out group-hover:text-black';
 
 const MusicPlayToggleButton = ({ className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => {
-  const isMusicPlay = useMusicStore((state) => state.isAudioPlaying);
+  const isMusicPlay = useStageStore((state) => state.isPlaying);
 
   return (
     <button

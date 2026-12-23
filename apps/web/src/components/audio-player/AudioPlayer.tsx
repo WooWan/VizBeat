@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatTime } from '@/utils/time';
@@ -17,28 +17,33 @@ const AudioPlayer = ({ musics }: Props) => {
   const api = useMusicStore((state) => state.api);
   const isAudioPlaying = useMusicStore((state) => state.isAudioPlaying);
   const selectedMusic = useMusicStore((state) => state.musicInfo);
-  const audio = useMusicStore((state) => state.audio);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    if (!audio) return;
+    const audio = audioRef.current;
+    if (!audio || !isAudioPlaying) return;
 
-    const setAudioData = () => {
-      setDuration(audio.duration);
-      setCurrentTime(audio.currentTime);
-    };
-
-    const setAudioTime = () => {
-      setCurrentTime(audio.currentTime);
-    };
-
-    audio.addEventListener('loadeddata', setAudioData);
-    audio.addEventListener('timeupdate', setAudioTime);
+    let cancelled = false;
+    audio.play().catch(() => {
+      if (!cancelled) api.stopAudio();
+    });
 
     return () => {
-      audio.removeEventListener('loadeddata', setAudioData);
-      audio.removeEventListener('timeupdate', setAudioTime);
+      cancelled = true;
+      audio.pause();
     };
-  }, [audio]);
+  }, [selectedMusic?.id, isAudioPlaying, api]);
+
+  const syncAudioData = ({ currentTarget }: React.SyntheticEvent<HTMLAudioElement>) => {
+    setDuration(currentTarget.duration);
+    setCurrentTime(currentTarget.currentTime);
+  };
+
+  // play/pause 이벤트는 늦게 도착할 수 있어 이벤트 종류 대신 현재 paused 값을 따른다.
+  const syncPlaying = ({ currentTarget }: React.SyntheticEvent<HTMLAudioElement>) => {
+    if (currentTarget.paused) api.stopAudio();
+    else api.playAudio();
+  };
 
   const skipToNextMusic = () => {
     if (!musics) return;
@@ -69,6 +74,7 @@ const AudioPlayer = ({ musics }: Props) => {
   };
 
   const playFromClickedPosition = () => {
+    const audio = audioRef.current;
     if (!audio) return;
     audio.currentTime = (seekProgress * audio.duration) / 100;
   };
@@ -83,6 +89,17 @@ const AudioPlayer = ({ musics }: Props) => {
 
   return (
     <div className={'relative mt-36 mb-6 min-h-[100px] min-w-[430px]'}>
+      {selectedMusic && (
+        <audio
+          ref={audioRef}
+          src={selectedMusic.musicUrl}
+          onLoadedData={syncAudioData}
+          onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+          onPlay={syncPlaying}
+          onPause={syncPlaying}
+          onEnded={api.stopAudio}
+        />
+      )}
       <div className={'relative z-10 h-full'}>
         <section
           className={cn(

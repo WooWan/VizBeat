@@ -2,6 +2,7 @@ import { generateMockMusic } from '@/__test__/mock';
 import { server } from '@/mocks/server';
 import { routeTree } from '@/routeTree.gen';
 import { useMusicStore } from '@/store/music';
+import { useStageStore } from '@/store/stage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
@@ -47,6 +48,7 @@ function renderRoute(path: string) {
 describe('페이지 이탈 시 오디오 정리', () => {
   beforeEach(() => {
     useMusicStore.setState(useMusicStore.getInitialState(), true);
+    useStageStore.setState(useStageStore.getInitialState(), true);
     server.use(http.get('/api/musics/:id', () => HttpResponse.json(music)));
   });
 
@@ -68,14 +70,19 @@ describe('페이지 이탈 시 오디오 정리', () => {
     expect(useMusicStore.getState()).toMatchObject({ musicInfo: undefined, isAudioPlaying: false });
   });
 
-  it('재생 중인 stage를 떠나면 재생 상태가 /musics에 남지 않는다', async () => {
+  it('stage를 떠나면 재생 상태와 믹서 설정이 초기화된다', async () => {
     const router = renderRoute(`/stage/${music.id}`);
     await screen.findByText('stage page');
-    act(() => useMusicStore.getState().api.playAudio());
+    act(() => {
+      useStageStore.getState().api.setPlaying(true);
+      useStageStore.getState().api.muteAudio('guitar');
+      useStageStore.getState().api.updateVolume('bass', 0.1);
+    });
 
     act(() => void router.navigate({ to: '/musics' }));
     await screen.findByText('musics page');
 
     expect(screen.getByLabelText('Play')).toBeInTheDocument();
+    expect(useStageStore.getState()).toEqual(useStageStore.getInitialState());
   });
 });

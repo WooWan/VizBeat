@@ -1,4 +1,4 @@
-import { useMusicStore } from '@/store/music';
+import { useStageStore } from '@/store/stage';
 import React, { useEffect, useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
@@ -22,8 +22,8 @@ export default function MultitrackController({ audios }: Props) {
   const { slug } = useParams({ from: '/stage/$slug' });
   const { data: music } = useQuery(musicQueryOptions(slug));
   const playerRef = useRef<HTMLDivElement>(null!);
-  const audioStates = useMusicStore((state) => state.audioTracks);
-  const api = useMusicStore((state) => state.api);
+  const audioStates = useStageStore((state) => state.audioTracks);
+  const api = useStageStore((state) => state.api);
   const wavesurfer = useWavesurfer({
     containerRef: playerRef,
     audios
@@ -46,10 +46,10 @@ export default function MultitrackController({ audios }: Props) {
 
   const pauseAndResumeAll = () => {
     if (wavesurfer?.isPlaying()) {
-      api.stopAudio();
+      api.setPlaying(false);
       wavesurfer.pause();
     } else {
-      api.playAudio();
+      api.setPlaying(true);
       wavesurfer?.play();
     }
   };
