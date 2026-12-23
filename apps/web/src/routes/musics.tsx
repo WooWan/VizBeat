@@ -1,11 +1,11 @@
 import MusicsCanvas from '@/components/canvas/MusicsCanvas';
 import MusicsNavbar from '@/components/layout/MusicsNavbar';
-import { musicsQuery } from '@/hooks/queries/music/useMusics';
+import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/musics')({
   loader: ({ context }) => {
-    void context.queryClient.query(musicsQuery).catch(() => {});
+    void context.queryClient.query(musicsQueryOptions()).catch(() => {});
   },
   component: MusicsPage
 });

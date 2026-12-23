@@ -2,7 +2,9 @@ import React from 'react';
 import AudioPlayer from '@/components/audio-player/AudioPlayer';
 import { cn } from '@/lib/utils';
 import { useMusicStore } from '@/store/music';
-import { useDeleteMusic, useMusics } from '@/hooks/queries/music/useMusics';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { deleteMusicMutationOptions } from '@/queries/musics/mutationOptions';
+import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import MusicUploadModal from '@/components/modal/MusicUploadModal';
 import { Button } from '@/components/ui/button';
 import { Link, useNavigate, useRouter } from '@tanstack/react-router';
@@ -10,10 +12,10 @@ import { LoaderCircleIcon } from 'lucide-react';
 import type { Music } from 'api/contract';
 
 const MusicsNavbar = () => {
-  const { data: musics } = useMusics();
+  const { data: musics } = useQuery(musicsQueryOptions());
   const router = useRouter();
   const navigate = useNavigate();
-  const deleteSelectedMusic = useDeleteMusic();
+  const deleteSelectedMusic = useMutation(deleteMusicMutationOptions());
   const api = useMusicStore((state) => state.api);
   const musicInfo = useMusicStore((state) => state.musicInfo);
   const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);

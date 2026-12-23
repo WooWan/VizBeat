@@ -2,11 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, ScrollControls } from '@react-three/drei';
 import MusicList from '@/components/MusicList';
-import { useMediaQuery } from '@/hooks/queries/useMediaQuery';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { mediaQuery } from '@/utils/mediaQuery';
 import { cn } from '@/lib/utils';
 import { useMusicStore } from '@/store/music';
-import { useMusics } from '@/hooks/queries/music/useMusics';
+import { useQuery } from '@tanstack/react-query';
+import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import { useNavigate } from '@tanstack/react-router';
 
 export default function MusicsCanvas() {
@@ -34,7 +35,7 @@ export default function MusicsCanvas() {
 }
 
 function StageRedirectButton() {
-  const { data: musics } = useMusics();
+  const { data: musics } = useQuery(musicsQueryOptions());
   const musicInfo = useMusicStore((state) => state.musicInfo);
   const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);
   const [delayedMusicId, setDelayedMusicId] = useState('');

@@ -8,7 +8,8 @@ import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { calculateIsSolo } from '@/utils/music';
 import { cn } from '@/lib/utils';
 import useWavesurfer from '@/hooks/useWavesurfer';
-import { useMusic } from '@/hooks/queries/music/useMusics';
+import { useQuery } from '@tanstack/react-query';
+import { musicQueryOptions } from '@/queries/stage/queryOptions';
 import { useParams } from '@tanstack/react-router';
 import AudioDropdown from '@/components/AudioDropdown';
 import { Slider } from '@/components/ui/slider';
@@ -19,7 +20,7 @@ type Props = {
 
 export default function MultitrackController({ audios }: Props) {
   const { slug } = useParams({ from: '/stage/$slug' });
-  const { data: music } = useMusic(slug);
+  const { data: music } = useQuery(musicQueryOptions(slug));
   const playerRef = useRef<HTMLDivElement>(null!);
   const audioStates = useMusicStore((state) => state.audioTracks);
   const api = useMusicStore((state) => state.api);
