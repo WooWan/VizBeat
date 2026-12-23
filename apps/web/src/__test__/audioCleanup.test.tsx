@@ -1,33 +1,21 @@
 import { generateMockMusic } from '@/__test__/mock';
+import { playingSources } from '@/__test__/mockMedia';
 import { server } from '@/mocks/server';
 import { routeTree } from '@/routeTree.gen';
-import { useMusicStore } from '@/store/music';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 
-vi.mock('@/components/canvas/MusicsCanvas', () => ({ default: () => <div>musics page</div> }));
-vi.mock('@/components/canvas/StageCanvas', () => ({ default: () => <div>stage page</div> }));
-vi.mock('@/components/MultitrackController', () => ({ default: () => null }));
+vi.mock('@/components/canvas/MusicsCanvas', () => ({ default: () => null }));
+vi.mock('@/components/canvas/StageCanvas', () => ({ default: () => null }));
+vi.mock('@/components/canvas/StarsCanvas', () => ({ default: () => null }));
 vi.mock('@/utils/fetchMusicIdb', () => ({ fetchAndStoreMusic: () => new Promise(() => {}) }));
-vi.mock('@/components/canvas/StarsCanvas', () => ({ default: () => <div>home page</div> }));
-vi.mock('@/components/sections', () => {
-  const Empty = () => null;
-  return {
-    About: Empty,
-    Explore: Empty,
-    Footer: Empty,
-    GetStarted: Empty,
-    Hero: Empty,
-    Navbar: Empty,
-    WhatsNew: Empty
-  };
-});
 
-const music = generateMockMusic();
+const music = generateMockMusic({ title: 'Yesterday', musicUrl: 'http://audio.test/yesterday.m4a' });
 
-function renderRoute(path: string) {
+function visit(path: string) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createRouter({
     routeTree,
@@ -41,41 +29,65 @@ function renderRoute(path: string) {
     </QueryClientProvider>
   );
 
-  return router;
+  return { goBack: () => act(() => router.history.back()) };
 }
 
-describe('페이지 이탈 시 오디오 정리', () => {
+const selectMusic = async () => userEvent.click(await screen.findByRole('listitem'));
+
+describe('페이지를 옮겨 다니며 음악 듣기', () => {
   beforeEach(() => {
-    useMusicStore.setState(useMusicStore.getInitialState(), true);
-    server.use(http.get('/api/musics/:id', () => HttpResponse.json(music)));
+    server.use(
+      http.get('/api/musics', () => HttpResponse.json([music])),
+      http.get('/api/musics/:id', () => HttpResponse.json(music))
+    );
   });
 
-  afterEach(() => {
-    vi.restoreAllMocks();
+  it('미리듣기 중에 홈으로 나가면 음악이 멈춘다', async () => {
+    visit('/musics');
+    await selectMusic();
+    expect(playingSources()).toEqual([music.musicUrl]);
+
+    await userEvent.click(screen.getByRole('link', { name: 'Vizbeat' }));
+
+    expect(await screen.findByRole('link', { name: '시작하기' })).toBeInTheDocument();
+    expect(playingSources()).toEqual([]);
   });
 
-  it('/musics를 떠나면 미리듣기가 정지되고 선택이 초기화된다', async () => {
-    const pause = vi.spyOn(HTMLMediaElement.prototype, 'pause');
-    const router = renderRoute('/musics');
-    await screen.findByText('musics page');
-    act(() => useMusicStore.getState().api.selectAudio(music));
-    pause.mockClear();
+  it('미리듣기 중에 홈으로 나갔다가 뒤로 오면 선택한 곡 없이 처음 상태로 보인다', async () => {
+    const { goBack } = visit('/musics');
+    await selectMusic();
+    expect(screen.getByRole('button', { name: 'Go to Stage' })).toBeInTheDocument();
 
-    act(() => void router.navigate({ to: '/' }));
-    await screen.findByText('home page');
+    await userEvent.click(screen.getByRole('link', { name: 'Vizbeat' }));
+    await screen.findByRole('link', { name: '시작하기' });
+    goBack();
 
-    expect(pause).toHaveBeenCalled();
-    expect(useMusicStore.getState()).toMatchObject({ musicInfo: undefined, isAudioPlaying: false });
+    expect(await screen.findByRole('button', { name: 'Play' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Go to Stage' })).not.toBeInTheDocument();
   });
 
-  it('재생 중인 stage를 떠나면 재생 상태가 /musics에 남지 않는다', async () => {
-    const router = renderRoute(`/stage/${music.id}`);
-    await screen.findByText('stage page');
-    act(() => useMusicStore.getState().api.playAudio());
+  it('미리듣기 중에 스테이지로 가면 미리듣기가 멈춘다', async () => {
+    visit('/musics');
+    await selectMusic();
 
-    act(() => void router.navigate({ to: '/musics' }));
-    await screen.findByText('musics page');
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
 
-    expect(screen.getByLabelText('Play')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Show Controller' })).toBeInTheDocument();
+    expect(playingSources()).toEqual([]);
+  });
+
+  it('스테이지에서 재생하다 뒤로 오면 플레이 버튼 한 번으로 미리듣기가 재생된다', async () => {
+    const { goBack } = visit('/musics');
+    await selectMusic();
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
+    await screen.findByRole('button', { name: 'Show Controller' });
+    await userEvent.click(screen.getAllByRole('button', { name: 'Play' })[0]);
+    expect(screen.getAllByRole('button', { name: 'Pause' })[0]).toBeInTheDocument();
+
+    goBack();
+    await userEvent.click(await screen.findByRole('button', { name: 'Play' }));
+
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    expect(playingSources()).toEqual([music.musicUrl]);
   });
 });

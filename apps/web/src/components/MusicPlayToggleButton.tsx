@@ -10,6 +10,7 @@ const MusicPlayToggleButton = ({ className, ...props }: React.ButtonHTMLAttribut
 
   return (
     <button
+      aria-label={isMusicPlay ? 'Pause' : 'Play'}
       className={cn('group relative z-50 h-9 w-9 cursor-pointer rounded-full text-white hover:bg-white/50', className)}
       {...props}
     >
