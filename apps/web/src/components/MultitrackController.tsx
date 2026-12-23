@@ -151,6 +151,7 @@ export default function MultitrackController({ audios }: Props) {
                         </span>
                       </button>
                       <button
+                        aria-label={`${isMuted ? 'Unmute' : 'Mute'} ${audio.type}`}
                         className="text-zinc-200"
                         onClick={() => (isMuted ? api.unMuteAudio(audio.type) : api.muteAudio(audio.type))}
                       >
