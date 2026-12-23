@@ -4,7 +4,7 @@ import { useGLTF } from '@react-three/drei';
 import { Group, MathUtils } from 'three';
 import StageSpotLight from './StageSpotLight';
 import { InstrumentData } from '@/types/instrument';
-import { useMusicStore } from '@/store/music';
+import { useStageStore } from '@/store/stage';
 import { useHoverCursor } from '@/hooks/useHoverCursor';
 
 const HOVER_SCALE = 1.1;
@@ -23,8 +23,8 @@ export default function Instrument({
   const result = useGLTF(url);
   const groupRef = useRef<Group>(null);
   const [isHovered, setIsHovered] = useHoverCursor();
-  const isMuted = useMusicStore((stage) => stage.audioTracks[type].isMuted);
-  const { muteAudio, unMuteAudio } = useMusicStore((state) => state.api);
+  const isMuted = useStageStore((stage) => stage.audioTracks[type].isMuted);
+  const { muteAudio, unMuteAudio } = useStageStore((state) => state.api);
 
   useFrame((_, delta) => {
     const group = groupRef.current;

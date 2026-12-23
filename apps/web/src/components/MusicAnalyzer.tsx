@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Bar from './3d/Bar';
 import { Vector3 } from 'three';
-import { useMusicStore } from '@/store/music';
+import { useStageStore } from '@/store/stage';
 
 type Props = {
   fftSize: number;
@@ -21,7 +21,7 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   const dataArrayRef = useRef<Uint8Array | null>(null);
   const meanRef = useRef(0);
   const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
-  const isMusicPlay = useMusicStore((state) => state.isAudioPlaying);
+  const isMusicPlay = useStageStore((state) => state.isPlaying);
 
   const bars = useMemo(() => {
     const bars = [];

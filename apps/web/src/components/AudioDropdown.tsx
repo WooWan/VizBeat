@@ -9,8 +9,7 @@ import {
 import { useToast } from '@/components/ui/use-toast';
 import { audioTracks } from '@/constants/music';
 import { useClickAway } from '@/hooks/useOutsideClick';
-import { useMusicStore } from '@/store/music';
-import { AudioTracks } from '@/store/types';
+import { AudioTracks, useStageStore } from '@/store/stage';
 import { DownloadType } from '@/types/instrument';
 import { downloadBlob } from '@/utils/downloadBlob';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
@@ -27,7 +26,7 @@ function AudioDropdown({ music }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const ref = useClickAway<HTMLDivElement>(() => setMenuOpen(false));
   const messageRef = useRef<HTMLParagraphElement>(null!);
-  const audioStates = useMusicStore((state) => state.audioTracks);
+  const audioStates = useStageStore((state) => state.audioTracks);
   const { toast } = useToast();
 
   const musicMap = {

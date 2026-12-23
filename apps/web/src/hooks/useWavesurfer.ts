@@ -1,4 +1,4 @@
-import { useMusicStore } from '@/store/music';
+import { useStageStore } from '@/store/stage';
 import React, { useEffect, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
 import canAutoPlay from 'can-autoplay';
@@ -11,7 +11,7 @@ type Props = {
 const TRACK_HEIGHT = 80;
 
 function useWavesurfer({ containerRef, audios }: Props) {
-  const api = useMusicStore((state) => state.api);
+  const api = useStageStore((state) => state.api);
   const [wavesurfer, setWavesurfer] = useState<Multitrack>(null!);
 
   useEffect(() => {
@@ -48,7 +48,7 @@ function useWavesurfer({ containerRef, audios }: Props) {
       setWavesurfer(multitrack);
       canAutoPlay.audio({ muted: false, timeout: 2000 }).then(({ result }) => {
         if (result === true && !cancelled) {
-          api.playAudio();
+          api.setPlaying(true);
           multitrack.play();
         }
       });

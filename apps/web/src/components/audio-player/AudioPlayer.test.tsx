@@ -1,108 +1,128 @@
+import { generateMockMusic } from '@/__test__/mock';
+import { playingSources } from '@/__test__/mockMedia';
 import AudioPlayer from '@/components/audio-player/AudioPlayer';
 import { useMusicStore } from '@/store/music';
-import type { Music } from 'api/contract';
-import { render, fireEvent, screen, act } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { generateMockMusic } from '@/__test__/mock';
+
+const musics = ['First', 'Second', 'Last'].map((title) =>
+  generateMockMusic({ title, musicUrl: `http://audio.test/${title}.m4a` })
+);
+const [first, second, last] = musics;
+
+const click = (name: string) => userEvent.click(screen.getByRole('button', { name }));
+const getAudio = (container: HTMLElement) => container.querySelector('audio')!;
+
+function expectNowPlaying(music: (typeof musics)[number]) {
+  expect(screen.getByRole('heading', { name: music.title })).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+  expect(playingSources()).toEqual([music.musicUrl]);
+}
+
+function expectStopped() {
+  expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  expect(playingSources()).toEqual([]);
+}
 
 describe('AudioPlayer', () => {
-  let musics: Music[];
-
   beforeEach(() => {
-    musics = Array.from({ length: 5 }, generateMockMusic);
+    useMusicStore.setState(useMusicStore.getInitialState(), true);
   });
 
-  it('should render the component', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('플레이 버튼을 누르면 첫 곡이 재생된다', async () => {
+    render(<AudioPlayer musics={musics} />);
+    expectStopped();
+
+    await click('Play');
+
+    expectNowPlaying(first);
+  });
+
+  it('정지 버튼을 누르면 멈추고, 다시 누르면 같은 곡이 이어서 재생된다', async () => {
+    render(<AudioPlayer musics={musics} />);
+    await click('Play');
+
+    await click('Pause');
+    expectStopped();
+
+    await click('Play');
+    expectNowPlaying(first);
+  });
+
+  it('다음 버튼을 누르면 다음 곡만 재생된다', async () => {
+    render(<AudioPlayer musics={musics} />);
+    await click('Play');
+
+    await click('Skip Forward');
+
+    expectNowPlaying(second);
+  });
+
+  it('이전 버튼을 누르면 이전 곡으로 돌아간다', async () => {
+    render(<AudioPlayer musics={musics} />);
+    await click('Play');
+    await click('Skip Forward');
+
+    await click('Skip Back');
+
+    expectNowPlaying(first);
+  });
+
+  it('첫 곡에서 이전 버튼을 누르면 마지막 곡, 다시 다음 버튼을 누르면 첫 곡이 재생된다', async () => {
+    render(<AudioPlayer musics={musics} />);
+    await click('Play');
+
+    await click('Skip Back');
+    expectNowPlaying(last);
+
+    await click('Skip Forward');
+    expectNowPlaying(first);
+  });
+
+  it('음악 목록이 없으면 버튼을 눌러도 재생되지 않는다', async () => {
     render(<AudioPlayer />);
-    const playButton = screen.getByLabelText('Play');
-    expect(playButton).toBeInTheDocument();
+
+    await click('Play');
+    await click('Skip Forward');
+    await click('Skip Back');
+
+    expectStopped();
   });
 
-  it('플레이 버튼을 누를 시 정지 버튼으로 바뀐다.', async () => {
-    render(<AudioPlayer musics={musics} />);
-    const playButton = screen.getByLabelText('Play');
+  it('곡이 끝나면 플레이 버튼으로 돌아온다', async () => {
+    const { container } = render(<AudioPlayer musics={musics} />);
+    await click('Play');
 
-    fireEvent.click(playButton);
+    fireEvent.ended(getAudio(container));
 
-    expect(screen.getByLabelText('Pause')).toBeInTheDocument();
+    expectStopped();
   });
 
-  it('다음 버튼을 누를 때 음악이 바뀐다.', async () => {
-    const user = userEvent.setup();
-
-    render(<AudioPlayer musics={musics} />);
-
-    // // Initially set the selected music
-    act(() => {
-      useMusicStore.getState().api.selectAudio(musics[0]);
-    });
-
-    await user.click(screen.getByLabelText('Skip Forward'));
-
-    const selectedMusic = useMusicStore.getState().musicInfo;
-
-    expect(selectedMusic).toEqual(musics[1]);
-    expect(screen.getByLabelText('Pause')).toBeInTheDocument();
-  });
-
-  it('다음 버튼을 누르고 음악이 마지막이라면 처음 음악으로 바뀐다.', async () => {
-    const user = userEvent.setup();
-
+  it('브라우저가 재생을 거부하면 플레이 버튼으로 돌아온다', async () => {
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('', 'NotAllowedError'));
     render(<AudioPlayer musics={musics} />);
 
-    // // Initially set the selected music
-    act(() => {
-      useMusicStore.getState().api.selectAudio(musics[musics.length - 1]);
-    });
+    await click('Play');
 
-    await user.click(screen.getByLabelText('Skip Forward'));
-
-    const selectedMusic = useMusicStore.getState().musicInfo;
-
-    expect(selectedMusic).toEqual(musics[0]);
-    expect(screen.getByLabelText('Pause')).toBeInTheDocument();
+    expectStopped();
   });
 
-  it('이전 버튼을 누를 때 음악이 바뀐다.', async () => {
-    const user = userEvent.setup();
+  it('첫 곡이 로딩되는 중에 다음 곡으로 넘겨도 다음 곡이 재생 중으로 보인다', async () => {
+    let abortFirstPlay = () => {};
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementationOnce(
+      () => new Promise((_, reject) => (abortFirstPlay = () => reject(new DOMException('', 'AbortError'))))
+    );
+    const { container } = render(<AudioPlayer musics={musics} />);
+    await click('Play');
+    await click('Skip Forward');
 
-    render(<AudioPlayer musics={musics} />);
+    await act(async () => abortFirstPlay());
+    fireEvent.pause(getAudio(container));
 
-    act(() => {
-      useMusicStore.getState().api.selectAudio(musics[1]);
-    });
-
-    await user.click(screen.getByLabelText('Skip Back'));
-
-    const selectedMusic = useMusicStore.getState().musicInfo;
-
-    expect(selectedMusic).toEqual(musics[0]);
-    expect(screen.getByLabelText('Pause')).toBeInTheDocument();
-  });
-
-  it('이전 버튼을 누르고 음악이 처음이라면 마지막 음악으로 바뀐다.', async () => {
-    const user = userEvent.setup();
-
-    render(<AudioPlayer musics={musics} />);
-
-    act(() => {
-      useMusicStore.getState().api.selectAudio(musics[0]);
-    });
-
-    await user.click(screen.getByLabelText('Skip Back'));
-
-    const selectedMusic = useMusicStore.getState().musicInfo;
-
-    expect(selectedMusic).toEqual(musics[musics.length - 1]);
-    expect(screen.getByLabelText('Pause')).toBeInTheDocument();
-  });
-
-  it('다음 음악으로 넘어가기 버튼을 누를 때 음악이 바뀐다.', async () => {
-    render(<AudioPlayer />);
-    const skipBackButton = screen.getByLabelText('Skip Back');
-
-    fireEvent.click(skipBackButton);
-
-    expect(screen.getByLabelText('Pause')).toBeInTheDocument();
+    expectNowPlaying(second);
   });
 });

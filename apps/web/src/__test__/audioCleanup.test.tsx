@@ -90,4 +90,18 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
     expect(playingSources()).toEqual([music.musicUrl]);
   });
+
+  it('스테이지에서 음소거한 악기는 다시 들어오면 음소거가 풀려 있다', async () => {
+    const { goBack } = visit('/musics');
+    await selectMusic();
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Mute guitar' }));
+    expect(screen.getByRole('button', { name: 'Unmute guitar' })).toBeInTheDocument();
+
+    goBack();
+    await selectMusic();
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
+
+    expect(await screen.findByRole('button', { name: 'Mute guitar' })).toBeInTheDocument();
+  });
 });
