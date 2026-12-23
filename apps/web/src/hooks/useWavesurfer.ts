@@ -42,10 +42,12 @@ function useWavesurfer({ containerRef, audios }: Props) {
       }
     );
 
+    let cancelled = false;
+
     multitrack.once('canplay', () => {
       setWavesurfer(multitrack);
       canAutoPlay.audio({ muted: false, timeout: 2000 }).then(({ result }) => {
-        if (result === true) {
+        if (result === true && !cancelled) {
           api.playAudio();
           multitrack.play();
         }
@@ -53,6 +55,7 @@ function useWavesurfer({ containerRef, audios }: Props) {
     });
 
     return () => {
+      cancelled = true;
       multitrack.destroy();
     };
   }, [containerRef, audios]);
