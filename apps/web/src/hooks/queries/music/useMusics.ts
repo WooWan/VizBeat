@@ -1,7 +1,6 @@
 import { queryOptions, useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { musicKey } from '@/hooks/queries/music/queryKeys';
 import { fetchMusicFromYoutube, fetchMusics, separateMusic, fetchMusic, deleteMusic } from '@/service/musics';
-import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { useToast } from '@/components/ui/use-toast';
 
 export const musicsQuery = queryOptions({
@@ -28,10 +27,6 @@ export const useDeleteMusic = () => {
       queryClient.invalidateQueries({ queryKey: musicKey.all });
     }
   });
-};
-
-export const useMusic = (id: string) => {
-  return useQuery({ ...musicQuery(id), enabled: !!id });
 };
 
 export const useSeparateMusic = () => {
@@ -62,23 +57,5 @@ export const useMusicSearch = (keyword: string) => {
     queryKey: ['spotify-music', trimmed],
     queryFn: () => (trimmed ? fetchMusicFromYoutube({ keyword: trimmed }) : []),
     retry: 0
-  });
-};
-
-export const useAudioTracks = (id: string) => {
-  const { data: music } = useMusic(id);
-
-  return useQuery({
-    queryKey: ['audio-tracks', id],
-    queryFn: async () =>
-      await Promise.all([
-        fetchAndStoreMusic(music?.vocalUrl),
-        fetchAndStoreMusic(music?.drumUrl),
-        fetchAndStoreMusic(music?.guitarUrl),
-        fetchAndStoreMusic(music?.bassUrl),
-        fetchAndStoreMusic(music?.pianoUrl),
-        fetchAndStoreMusic(music?.otherUrl)
-      ]),
-    enabled: !!music
   });
 };

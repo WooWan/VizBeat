@@ -1,9 +1,11 @@
 import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
-import { musicQuery, useAudioTracks } from '@/hooks/queries/music/useMusics';
+import { musicQuery } from '@/hooks/queries/music/useMusics';
 import { useMusicStore } from '@/store/music';
+import { AudioType } from '@/types/instrument';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { createMultitrack, type MultitrackPlayer, type TrackSource, type TrackSourceInput } from 'multitrack';
+import { useEffect, useState } from 'react';
 
 export const Route = createFileRoute('/stage/$slug')({
   loader: ({ context, params }) => context.queryClient.query({ ...musicQuery(params.slug), staleTime: 'static' }),
@@ -20,6 +22,25 @@ export const Route = createFileRoute('/stage/$slug')({
   component: StagePage
 });
 
+function createMissingTrackSource(trackId: AudioType): TrackSource {
+  return {
+    async open() {
+      throw new Error(`Missing audio URL for "${trackId}" track.`);
+    },
+    async *read() {
+      // No audio chunks
+    },
+    close() {}
+  };
+}
+
+function toTrackInput(trackId: AudioType, url: string | null | undefined): { src: TrackSourceInput; volume: number } {
+  return {
+    src: url ? url : createMissingTrackSource(trackId),
+    volume: 0.5
+  };
+}
+
 function StageError() {
   return (
     <div className="flex h-screen flex-col items-center justify-center gap-4 bg-black text-white">
@@ -32,11 +53,9 @@ function StageError() {
 }
 
 function StagePage() {
-  const { slug } = Route.useParams();
   const music = Route.useLoaderData();
-  const { data: blobs } = useAudioTracks(slug);
-  const audios = blobs?.map((blob) => new Audio(URL.createObjectURL(blob)));
   const api = useMusicStore((state) => state.api);
+  const [player, setPlayer] = useState<MultitrackPlayer<AudioType> | null>(null);
 
   useEffect(() => {
     document.title = music.title;
@@ -47,12 +66,37 @@ function StagePage() {
 
   useEffect(() => {
     api.clear();
-  }, []);
+  }, [api]);
+
+  useEffect(() => {
+    const instance = createMultitrack<AudioType>({
+      tracks: {
+        vocal: toTrackInput('vocal', music.vocalUrl),
+        drum: toTrackInput('drum', music.drumUrl),
+        guitar: toTrackInput('guitar', music.guitarUrl),
+        bass: toTrackInput('bass', music.bassUrl),
+        piano: toTrackInput('piano', music.pianoUrl),
+        other: toTrackInput('other', music.otherUrl)
+      },
+      volume: 1
+    });
+
+    setPlayer(instance);
+
+    // Attempt loading and autoplay; if autoplay is blocked by browser policy,
+    // player stays ready and user can start playback with the play button.
+    void instance.play().catch(() => {});
+
+    return () => {
+      instance.destroy();
+      setPlayer(null);
+    };
+  }, [music.id, music.vocalUrl, music.drumUrl, music.guitarUrl, music.bassUrl, music.pianoUrl, music.otherUrl]);
 
   return (
     <>
-      <StageCanvas audios={audios} />
-      <MultitrackController audios={audios} />
+      <StageCanvas player={player} />
+      {player && <MultitrackController player={player} music={music} />}
     </>
   );
 }

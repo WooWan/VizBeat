@@ -1,30 +1,34 @@
-import { useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useHoverCursor } from '@/hooks/useHoverCursor';
+import { AudioType, InstrumentData } from '@/types/instrument';
 import { useGLTF } from '@react-three/drei';
+import { useFrame } from '@react-three/fiber';
+import type { MultitrackPlayer } from 'multitrack';
+import { shallowEqual, useMultitrack } from 'multitrack/react';
+import { useRef } from 'react';
 import { Group, MathUtils } from 'three';
 import StageSpotLight from './StageSpotLight';
-import { InstrumentData } from '@/types/instrument';
-import { useMusicStore } from '@/store/music';
-import { useHoverCursor } from '@/hooks/useHoverCursor';
 
 const HOVER_SCALE = 1.1;
 const DAMP_SPEED = 12;
 
-export default function Instrument({
+type Props = InstrumentData & {
+  player: MultitrackPlayer<AudioType> | null;
+};
+
+type InteractiveProps = InstrumentData & {
+  player: MultitrackPlayer<AudioType>;
+};
+
+function InstrumentMesh({
   position,
   rotation,
-  spotLightAngle,
-  spotLightPosition,
-  spotLightTarget,
   url,
   scale,
-  type
-}: InstrumentData) {
+  onClick
+}: Pick<InstrumentData, 'position' | 'rotation' | 'url' | 'scale'> & { onClick?: () => void }) {
   const result = useGLTF(url);
   const groupRef = useRef<Group>(null);
   const [isHovered, setIsHovered] = useHoverCursor();
-  const isMuted = useMusicStore((stage) => stage.audioTracks[type].isMuted);
-  const { muteAudio, unMuteAudio } = useMusicStore((state) => state.api);
 
   useFrame((_, delta) => {
     const group = groupRef.current;
@@ -33,22 +37,66 @@ export default function Instrument({
   });
 
   return (
+    <group
+      ref={groupRef}
+      onPointerOver={() => setIsHovered(true)}
+      onPointerOut={() => setIsHovered(false)}
+      onClick={onClick}
+    >
+      <primitive scale={scale} rotation={rotation} position={position} object={result.scene} />
+    </group>
+  );
+}
+
+function InteractiveInstrument({
+  position,
+  rotation,
+  spotLightAngle,
+  spotLightPosition,
+  spotLightTarget,
+  url,
+  scale,
+  type,
+  player
+}: InteractiveProps) {
+  const { audible, muted } = useMultitrack(
+    player,
+    (snapshot) => ({
+      audible: snapshot.tracks[type].audible,
+      muted: snapshot.tracks[type].muted
+    }),
+    shallowEqual
+  );
+
+  return (
     <>
-      <group
-        ref={groupRef}
-        onPointerOver={() => setIsHovered(true)}
-        onPointerOut={() => setIsHovered(false)}
-        onClick={() => {
-          isMuted ? unMuteAudio(type) : muteAudio(type);
-        }}
-      >
-        <primitive scale={scale} rotation={rotation} position={position} object={result.scene} />
-      </group>
-      {!isMuted && (
+      <InstrumentMesh
+        position={position}
+        rotation={rotation}
+        url={url}
+        scale={scale}
+        onClick={() => player.setTrack(type, { muted: !muted })}
+      />
+      {audible && (
         <StageSpotLight color={0xffee93} angle={spotLightAngle} target={spotLightTarget} position={spotLightPosition} />
       )}
     </>
   );
+}
+
+export default function Instrument({ player, ...instrument }: Props) {
+  if (!player) {
+    return (
+      <InstrumentMesh
+        position={instrument.position}
+        rotation={instrument.rotation}
+        url={instrument.url}
+        scale={instrument.scale}
+      />
+    );
+  }
+
+  return <InteractiveInstrument {...instrument} player={player} />;
 }
 
 useGLTF.preload('/gltf/microphone/model.glb');

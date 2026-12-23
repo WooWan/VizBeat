@@ -1,66 +1,59 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AudioType } from '@/types/instrument';
 import { useFrame } from '@react-three/fiber';
-import Bar from './3d/Bar';
+import type { MultitrackPlayer } from 'multitrack';
+import { useEffect, useMemo, useRef } from 'react';
 import { Vector3 } from 'three';
-import { useMusicStore } from '@/store/music';
+import Bar from './3d/Bar';
 
 type Props = {
   fftSize: number;
   centerPos: number[];
   radius: number;
-  audio: HTMLAudioElement;
+  player: MultitrackPlayer<AudioType>;
+  trackId: AudioType;
 };
 
-type AudioNode = {
-  sourceNode: MediaElementAudioSourceNode;
-  analyzerNode: AnalyserNode;
-};
-
-export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Props) {
-  const [audioMap, setAudioMap] = useState<AudioNode | null>(null);
+export default function MusicAnalyzer({ fftSize, centerPos, radius, player, trackId }: Props) {
+  const analyzerRef = useRef<AnalyserNode | null>(null);
   const dataArrayRef = useRef<Uint8Array | null>(null);
   const meanRef = useRef(0);
   const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
-  const isMusicPlay = useMusicStore((state) => state.isAudioPlaying);
 
   const bars = useMemo(() => {
-    const bars = [];
+    const items = [];
     for (let i = 0; i < fftSize; i++) {
       const theta = (i / fftSize) * 2 * Math.PI;
       const x = centerPos[0] + radius * Math.cos(theta);
       const y = centerPos[1];
       const z = centerPos[2] + radius * Math.sin(theta);
-      const hue = (i / fftSize) * 360; // Vary hue based on position in array
-      const color = `hsl(${hue}, 100%, 50%)`; //
-      bars.push({ position: new Vector3(x, y, z), theta: theta, color: color });
+      const hue = (i / fftSize) * 360;
+      const color = `hsl(${hue}, 100%, 50%)`;
+      items.push({ position: new Vector3(x, y, z), theta, color });
     }
-    return bars;
-  }, [fftSize, radius]);
+    return items;
+  }, [centerPos, fftSize, radius]);
 
   useEffect(() => {
-    if (audioMap?.sourceNode != null) {
-      return;
-    }
-    if (isMusicPlay === false) {
-      return;
-    }
-
-    const audioContext = new AudioContext();
-    const soureNode = audioContext.createMediaElementSource(audio);
-    const analyzerNode = audioContext.createAnalyser();
-
-    soureNode?.connect(analyzerNode);
-    soureNode?.connect(audioContext.destination);
+    const outputNode = player.output(trackId);
+    const analyzerNode = player.context.createAnalyser();
     analyzerNode.fftSize = fftSize;
 
-    setAudioMap({
-      sourceNode: soureNode,
-      analyzerNode: analyzerNode
-    });
-  }, [isMusicPlay]);
+    // Tap the track's post-gain output without reconnecting to destination
+    outputNode.connect(analyzerNode);
+    analyzerRef.current = analyzerNode;
+
+    return () => {
+      analyzerRef.current = null;
+      try {
+        outputNode.disconnect(analyzerNode);
+      } catch {
+        // Ignore if already disconnected on player destroy
+      }
+    };
+  }, [player, trackId, fftSize]);
 
   useFrame(() => {
-    const analyzerNode = audioMap?.analyzerNode;
+    const analyzerNode = analyzerRef.current;
     if (!analyzerNode) return;
 
     analyzerNode.getByteTimeDomainData(newData);

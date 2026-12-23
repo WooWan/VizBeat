@@ -1,17 +1,19 @@
 import { instruments } from '@/constants/music';
+import { AudioType } from '@/types/instrument';
 import { OrbitControls } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import React, { Suspense } from 'react';
+import type { MultitrackPlayer } from 'multitrack';
+import { Suspense } from 'react';
 import Instrument from '../3d/Instrument';
-import MusicAnalyzer from '../MusicAnalyzer';
 import Rig from '../3d/Rig';
 import StageGround from '../3d/StageGround';
+import MusicAnalyzer from '../MusicAnalyzer';
 
 type Props = {
-  audios?: HTMLAudioElement[];
+  player: MultitrackPlayer<AudioType> | null;
 };
 
-export default function StageCanvas({ audios }: Props) {
+export default function StageCanvas({ player }: Props) {
   return (
     <Canvas
       camera={{
@@ -28,15 +30,21 @@ export default function StageCanvas({ audios }: Props) {
         <Rig>
           <StageGround />
           {instruments.map((instrument) => (
-            <Instrument key={instrument.type} {...instrument} />
+            <Instrument key={instrument.type} {...instrument} player={player} />
           ))}
-          {audios && (
+          {player && (
             <>
-              <MusicAnalyzer audio={audios[0]} fftSize={128} centerPos={[0, -37, 30]} radius={8} />
-              <MusicAnalyzer audio={audios[1]} fftSize={128} centerPos={[32.5, -37, -16.5]} radius={18} />
-              <MusicAnalyzer audio={audios[2]} fftSize={128} centerPos={[75, -37, 10]} radius={8} />
-              <MusicAnalyzer audio={audios[3]} fftSize={128} centerPos={[-75, -37, 10]} radius={0} />
-              <MusicAnalyzer audio={audios[4]} fftSize={128} centerPos={[-32.5, -37, -16.5]} radius={18} />
+              <MusicAnalyzer player={player} trackId="vocal" fftSize={128} centerPos={[0, -37, 30]} radius={8} />
+              <MusicAnalyzer player={player} trackId="drum" fftSize={128} centerPos={[32.5, -37, -16.5]} radius={18} />
+              <MusicAnalyzer player={player} trackId="guitar" fftSize={128} centerPos={[75, -37, 10]} radius={8} />
+              <MusicAnalyzer player={player} trackId="bass" fftSize={128} centerPos={[-75, -37, 10]} radius={0} />
+              <MusicAnalyzer
+                player={player}
+                trackId="piano"
+                fftSize={128}
+                centerPos={[-32.5, -37, -16.5]}
+                radius={18}
+              />
             </>
           )}
         </Rig>
