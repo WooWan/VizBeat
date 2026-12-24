@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, ScrollControls } from '@react-three/drei';
 import MusicList from '@/components/MusicList';
@@ -24,10 +24,12 @@ export default function MusicsCanvas() {
           fov: 100
         }}
       >
-        <Environment files={'/background/dawn.hdr'} background blur={0.6} />
-        <ScrollControls damping={0}>
-          <MusicList />
-        </ScrollControls>
+        <Suspense>
+          <Environment files={'/background/dawn.hdr'} background blur={0.6} />
+          <ScrollControls damping={0}>
+            <MusicList />
+          </ScrollControls>
+        </Suspense>
         <ambientLight />
       </Canvas>
     </section>
