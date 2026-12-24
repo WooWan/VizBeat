@@ -1,7 +1,8 @@
 import { useGLTF } from '@react-three/drei';
+import { STAGE_PROP_URLS } from '@/constants/models';
 
 export default function Speker(props) {
-  const { nodes, materials } = useGLTF('/gltf/speaker/model.glb');
+  const { nodes, materials } = useGLTF(STAGE_PROP_URLS.speaker);
 
   return (
     <group {...props} dispose={null}>
@@ -9,5 +10,3 @@ export default function Speker(props) {
     </group>
   );
 }
-
-useGLTF.preload('/gltf/speaker/model.glb');

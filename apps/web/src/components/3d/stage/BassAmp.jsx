@@ -1,7 +1,8 @@
 import { useGLTF } from '@react-three/drei';
+import { STAGE_PROP_URLS } from '@/constants/models';
 
 export default function BassAmp(props) {
-  const { nodes, materials } = useGLTF('/gltf/fender_bass_amp/model.glb');
+  const { nodes, materials } = useGLTF(STAGE_PROP_URLS.bassAmp);
   return (
     <group {...props} dispose={null}>
       <mesh
@@ -20,5 +21,3 @@ export default function BassAmp(props) {
     </group>
   );
 }
-
-useGLTF.preload('/gltf/fender_bass_amp/model.glb');

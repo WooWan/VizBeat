@@ -1,5 +1,6 @@
 import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
+import { MODEL_URLS } from '@/constants/models';
 import { audioTracksQueryOptions, musicQueryOptions } from '@/queries/stage/queryOptions';
 import { useStageStore } from '@/store/stage';
 import { useQuery } from '@tanstack/react-query';
@@ -7,8 +8,16 @@ import { createFileRoute, Link } from '@tanstack/react-router';
 import { useEffect } from 'react';
 
 export const Route = createFileRoute('/stage/$slug')({
-  loader: ({ context, params }) =>
-    context.queryClient.query({ ...musicQueryOptions(params.slug), staleTime: 'static' }),
+  loader: ({ context, params, preload }) => {
+    if (preload) {
+      MODEL_URLS.forEach((url) =>
+        fetch(url)
+          .then((res) => res.arrayBuffer())
+          .catch(() => {})
+      );
+    }
+    return context.queryClient.query({ ...musicQueryOptions(params.slug), staleTime: 'static' });
+  },
   head: ({ loaderData }) => ({
     meta: loaderData
       ? [
