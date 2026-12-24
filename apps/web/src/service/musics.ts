@@ -1,11 +1,11 @@
 import { apiClient } from '@/service/apiClient';
 import { MusicUpload, YoutubeMusic } from '@/types/music';
 import { isUploadWithFile, isUploadWithYoutube } from '@/utils/typeGuards';
-import type { Music, MusicListItem } from 'api/contract';
+import type { Music } from 'api/contract';
 import ky from 'ky';
 
-export const fetchMusics = async (): Promise<MusicListItem[]> => {
-  return apiClient.get('/musics').json<MusicListItem[]>();
+export const fetchMusics = async (): Promise<Music[]> => {
+  return apiClient.get('/musics').json<Music[]>();
 };
 
 export const fetchMusic = async (id: string): Promise<Music> => {
@@ -47,8 +47,4 @@ export const separateMusic = (music: MusicUpload) => {
     timeout: false,
     retry: 0
   });
-};
-
-export const deleteMusic = (music: Music) => {
-  return apiClient.delete(`/musics/${music.id}`);
 };
