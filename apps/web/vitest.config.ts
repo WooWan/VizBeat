@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 
-const BROWSER_TESTS = 'src/**/*.browser.test.tsx';
+const BROWSER_TESTS = 'src/**/*.browser.test.{ts,tsx}';
 
 // public/에 두면 운영 빌드에 포함되므로 테스트 서버에서만 제공한다.
 function serveMswWorker(): Plugin {
@@ -33,11 +33,9 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          name: 'unit',
-          environment: 'jsdom',
+          name: 'node',
           include: ['src/**/*.test.{ts,tsx}'],
-          exclude: [BROWSER_TESTS],
-          setupFiles: ['./vitest.setup.ts']
+          exclude: [BROWSER_TESTS]
         }
       },
       {
@@ -46,6 +44,7 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: [BROWSER_TESTS],
+          setupFiles: ['./vitest.browser.setup.ts'],
           testTimeout: 30_000,
           expect: { poll: { timeout: 10_000 } },
           browser: {

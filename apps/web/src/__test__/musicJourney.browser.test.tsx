@@ -1,39 +1,21 @@
 import '@/__test__/skipGpuDraw';
-import '@/styles/globals.css';
-import { createToneUrl, playingAudios } from '@/__test__/browserMedia';
+import { playingAudios, playingSources } from '@/__test__/browserMedia';
 import { generateMockMusic } from '@/__test__/mock';
+import { worker } from '@/__test__/worker';
 import { routeTree } from '@/routeTree.gen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
-import { setupWorker } from 'msw/browser';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
 
 // 첫 셰이더 컴파일이 오래 걸리면 자동재생 확인이 2초 제한에 걸리므로, 허용된 환경으로 고정한다.
 vi.mock('can-autoplay', () => ({ default: { audio: async () => ({ result: true }) } }));
 
-const previewUrl = createToneUrl(60);
-const trackUrl = createToneUrl(60);
-const music = generateMockMusic({
-  title: 'Yesterday',
-  albumCover: '/images/vinyl_record.png',
-  musicUrl: previewUrl,
-  bassUrl: trackUrl,
-  guitarUrl: trackUrl,
-  drumUrl: trackUrl,
-  pianoUrl: trackUrl,
-  vocalUrl: trackUrl,
-  otherUrl: trackUrl
-});
-
-const worker = setupWorker(
-  http.get('/api/musics', () => HttpResponse.json([music])),
-  http.get('/api/musics/:id', () => HttpResponse.json(music))
-);
+const music = generateMockMusic({ title: 'Yesterday' });
+const previewUrl = music.musicUrl;
 
 const button = (name: string) => page.getByRole('button', { name, exact: true });
-const playingSources = () => playingAudios().map((audio) => audio.src);
 
 async function visitMusics() {
   const queryClient = new QueryClient();
@@ -103,11 +85,13 @@ const goToStage = async () => {
 };
 
 describe('페이지를 옮겨 다니며 음악 듣기', () => {
-  beforeAll(() => worker.start({ quiet: true }));
   beforeEach(() => {
+    worker.use(
+      http.get('/api/musics', () => HttpResponse.json([music])),
+      http.get('/api/musics/:id', () => HttpResponse.json(music))
+    );
     document.body.style.cursor = '';
   });
-  afterAll(() => worker.stop());
 
   it('미리듣기 중에 홈으로 나가면 음악이 멈춘다', async () => {
     await visitMusics();

@@ -35,3 +35,5 @@ HTMLMediaElement.prototype.play = function () {
 };
 
 export const playingAudios = () => [...played].filter((audio) => !audio.paused && audio.currentTime > 0);
+
+export const playingSources = () => playingAudios().map((audio) => audio.src);
