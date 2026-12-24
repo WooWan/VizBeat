@@ -4,7 +4,7 @@ import { generateMockMusic } from '@/__test__/mock';
 import { worker } from '@/__test__/worker';
 import { routeTree } from '@/routeTree.gen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
+import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { http, HttpResponse, passthrough } from 'msw';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -18,20 +18,16 @@ const previewUrl = music.musicUrl;
 const button = (name: string) => page.getByRole('button', { name, exact: true });
 
 async function visitMusics() {
+  window.history.pushState(null, '', '/musics');
   const queryClient = new QueryClient();
-  const router = createRouter({
-    routeTree,
-    context: { queryClient },
-    history: createMemoryHistory({ initialEntries: ['/musics'] })
-  });
+  const router = createRouter({ routeTree, context: { queryClient } });
+  onTestFinished(() => router.history.destroy());
 
   await render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router as never} />
     </QueryClientProvider>
   );
-
-  return { goBack: () => router.history.back() };
 }
 
 const aroundCenter = (canvas: HTMLElement) => ({
@@ -73,6 +69,8 @@ const goHome = async () => {
   await expect.element(page.getByRole('link', { name: '시작하기' })).toBeVisible();
 };
 
+const goBack = () => window.history.back();
+
 const goToStage = async () => {
   await button('Go to Stage').click();
   await expect.element(button('Show Controller')).toBeVisible();
@@ -98,7 +96,7 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
   });
 
   it('미리듣기 중에 홈으로 나갔다가 뒤로 오면 선택한 곡 없이 처음 상태로 보인다', async () => {
-    const { goBack } = await visitMusics();
+    await visitMusics();
     await selectMusic();
     await expect.element(button('Go to Stage')).toBeVisible();
 
@@ -121,7 +119,7 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
   });
 
   it('스테이지에서 재생하다 뒤로 오면 플레이 버튼 한 번으로 미리듣기가 재생된다', async () => {
-    const { goBack } = await visitMusics();
+    await visitMusics();
     await selectMusic();
     await goToStage();
     await expect.poll(() => playingSources().length).toBe(6);
@@ -135,7 +133,7 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
   });
 
   it('스테이지에서 음소거한 악기는 다시 들어오면 음소거가 풀려 있다', async () => {
-    const { goBack } = await visitMusics();
+    await visitMusics();
     await selectMusic();
     await goToStage();
     await button('Show Controller').click();
