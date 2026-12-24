@@ -6,6 +6,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { routeTree } from './routeTree.gen';
 
+// 음원을 IndexedDB에 저장하던 이전 버전이 사용자 기기에 남긴 데이터를 정리한다.
+indexedDB.deleteDatabase('db');
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {

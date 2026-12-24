@@ -9,10 +9,10 @@ import {
 import { useToast } from '@/components/ui/use-toast';
 import { audioTracks } from '@/constants/music';
 import { useClickAway } from '@/hooks/useOutsideClick';
+import { fetchMusicAudioFile } from '@/service/musics';
 import { AudioTracks, useStageStore } from '@/store/stage';
 import { DownloadType } from '@/types/instrument';
 import { downloadBlob } from '@/utils/downloadBlob';
-import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { mergeAudios } from '@/utils/ffmpeg';
 import type { Music } from 'api/contract';
 import { DownloadIcon } from 'lucide-react';
@@ -56,7 +56,7 @@ function AudioDropdown({ music }: Props) {
     }
     setIsMusicDownloading(true);
 
-    const audioPromises = unmutedMusicMap.map((url) => fetchAndStoreMusic(url));
+    const audioPromises = unmutedMusicMap.map((url) => fetchMusicAudioFile(url));
     const setteledReesult = await Promise.allSettled(audioPromises);
     const results: Array<Blob> = [];
 
@@ -78,7 +78,7 @@ function AudioDropdown({ music }: Props) {
     const url = musicMap[type];
     if (!url) return;
 
-    const blob = await fetchAndStoreMusic(url);
+    const blob = await fetchMusicAudioFile(url);
     downloadBlob(blob, `${music?.title}-${type}.m4a`);
   };
 

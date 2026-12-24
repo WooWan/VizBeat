@@ -1,8 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
 import { musicKey } from '@/queries/musicKey';
-import { fetchMusic } from '@/service/musics';
-import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
+import { fetchMusic, fetchMusicAudioFile } from '@/service/musics';
 
 export const musicQueryOptions = (id: string) =>
   queryOptions({
@@ -16,7 +15,8 @@ export const audioTracksQueryOptions = (music: Music) =>
     queryFn: () =>
       Promise.all(
         [music.vocalUrl, music.drumUrl, music.guitarUrl, music.bassUrl, music.pianoUrl, music.otherUrl].map(
-          fetchAndStoreMusic
+          fetchMusicAudioFile
         )
-      )
+      ),
+    staleTime: 'static'
   });
