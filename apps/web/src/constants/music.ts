@@ -1,3 +1,4 @@
+import { INSTRUMENT_URLS } from './models';
 import { AudioTrack, AudioType, InstrumentData } from '@/types/instrument';
 import { Vector3 } from 'three';
 const RADIAN = Math.PI / 180;
@@ -8,7 +9,7 @@ export const instruments: InstrumentData[] = [
     position: [0, -11, 30],
     rotation: [0, RADIAN * 90, 0],
     scale: [35, 35, 35],
-    url: '/gltf/microphone/model.glb',
+    url: INSTRUMENT_URLS.vocal,
     spotLightTarget: new Vector3(0, 0, 300),
     spotLightPosition: new Vector3(0, 60, 30),
     spotLightAngle: 0.25
@@ -18,7 +19,7 @@ export const instruments: InstrumentData[] = [
     position: [53, -2, -12],
     rotation: [0, RADIAN * 0, 0],
     scale: [0.015, 0.015, 0.015],
-    url: '/gltf/drum/model.glb',
+    url: INSTRUMENT_URLS.drum,
     spotLightTarget: new Vector3(320, 0, -100),
     spotLightPosition: new Vector3(32, 60, 10),
     spotLightAngle: 0.32
@@ -28,7 +29,7 @@ export const instruments: InstrumentData[] = [
     position: [60, -5, 14],
     rotation: [0, RADIAN * 0, 0],
     scale: [24, 24, 24],
-    url: '/gltf/guitar/model.glb',
+    url: INSTRUMENT_URLS.guitar,
     spotLightTarget: new Vector3(750, 0, 100),
     spotLightPosition: new Vector3(75, 60, 10),
     spotLightAngle: 0.22
@@ -38,7 +39,7 @@ export const instruments: InstrumentData[] = [
     position: [-75, -11, 9.5],
     rotation: [RADIAN * 90, RADIAN * 0, RADIAN * 90],
     scale: [25, 25, 25],
-    url: '/gltf/bass/model.glb',
+    url: INSTRUMENT_URLS.bass,
     spotLightTarget: new Vector3(-750, 0, 100),
     spotLightPosition: new Vector3(-75, 60, 10),
     spotLightAngle: 0.22
@@ -48,7 +49,7 @@ export const instruments: InstrumentData[] = [
     position: [-32.5, 0, -16],
     rotation: [0, RADIAN * 0, 0],
     scale: [15, 15, 15],
-    url: '/gltf/piano/model.glb',
+    url: INSTRUMENT_URLS.piano,
     spotLightTarget: new Vector3(-320, 0, -100),
     spotLightPosition: new Vector3(-32, 60, 10),
     spotLightAngle: 0.32

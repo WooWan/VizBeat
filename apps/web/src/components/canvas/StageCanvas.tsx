@@ -1,5 +1,6 @@
 import { instruments } from '@/constants/music';
-import { OrbitControls } from '@react-three/drei';
+import { MODEL_URLS } from '@/constants/models';
+import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import React, { Suspense } from 'react';
 import Instrument from '../3d/Instrument';
@@ -12,6 +13,9 @@ type Props = {
 };
 
 export default function StageCanvas({ audios }: Props) {
+  // 모듈 최상단에서 부르면 라우트를 미리 로드할 때 디코딩까지 실행된다.
+  MODEL_URLS.forEach((url) => useGLTF.preload(url));
+
   return (
     <Canvas
       camera={{
