@@ -1,8 +1,8 @@
-import type { MusicListItem } from 'api/contract';
+import type { Music } from 'api/contract';
 import { faker } from '@faker-js/faker';
 import { MusicUpload } from '@/types/music';
 
-export function generateMockMusic(props: Partial<MusicListItem> = {}): MusicListItem {
+export function generateMockMusic(props: Partial<Music> = {}): Music {
   return {
     id: faker.string.uuid(),
     title: faker.music.songName(),
@@ -17,7 +17,6 @@ export function generateMockMusic(props: Partial<MusicListItem> = {}): MusicList
     otherUrl: faker.internet.url(),
     userId: faker.string.uuid(),
     createdAt: faker.date.past().toISOString(),
-    isOwner: false,
     ...props
   };
 }
