@@ -11,7 +11,10 @@ import { http, HttpResponse } from 'msw';
 vi.mock('@/components/canvas/MusicsCanvas', () => ({ default: () => null }));
 vi.mock('@/components/canvas/StageCanvas', () => ({ default: () => null }));
 vi.mock('@/components/canvas/StarsCanvas', () => ({ default: () => null }));
-vi.mock('@/utils/fetchMusicIdb', () => ({ fetchAndStoreMusic: () => new Promise(() => {}) }));
+vi.mock('@/service/musics', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/service/musics')>()),
+  fetchMusicAudioFile: () => new Promise(() => {})
+}));
 
 const music = generateMockMusic({ title: 'Yesterday', musicUrl: 'http://audio.test/yesterday.m4a' });
 
