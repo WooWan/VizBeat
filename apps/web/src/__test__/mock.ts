@@ -1,10 +1,10 @@
 import { createToneUrl } from '@/__test__/browserMedia';
-import type { MusicListItem } from 'api/contract';
+import type { Music } from 'api/contract';
 import { faker } from '@faker-js/faker';
 
 const trackUrl = createToneUrl(60);
 
-export function generateMockMusic(props: Partial<MusicListItem> = {}): MusicListItem {
+export function generateMockMusic(props: Partial<Music> = {}): Music {
   return {
     id: faker.string.uuid(),
     title: faker.music.songName(),
@@ -19,7 +19,6 @@ export function generateMockMusic(props: Partial<MusicListItem> = {}): MusicList
     otherUrl: trackUrl,
     userId: faker.string.uuid(),
     createdAt: faker.date.past().toISOString(),
-    isOwner: false,
     ...props
   };
 }

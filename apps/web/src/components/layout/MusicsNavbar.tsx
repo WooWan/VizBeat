@@ -2,8 +2,7 @@ import React from 'react';
 import AudioPlayer from '@/components/audio-player/AudioPlayer';
 import { cn } from '@/lib/utils';
 import { useMusicStore } from '@/store/music';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { deleteMusicMutationOptions } from '@/queries/musics/mutationOptions';
+import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import MusicUploadModal from '@/components/modal/MusicUploadModal';
 import { Button } from '@/components/ui/button';
@@ -15,7 +14,6 @@ const MusicsNavbar = () => {
   const { data: musics } = useQuery(musicsQueryOptions());
   const router = useRouter();
   const navigate = useNavigate();
-  const deleteSelectedMusic = useMutation(deleteMusicMutationOptions());
   const api = useMusicStore((state) => state.api);
   const musicInfo = useMusicStore((state) => state.musicInfo);
   const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);
@@ -28,11 +26,6 @@ const MusicsNavbar = () => {
   const selectAlbum = (music: Music) => {
     api.selectAudio(music);
     router.preloadRoute({ to: '/stage/$slug', params: { slug: music.id } });
-  };
-
-  const deleteMusic = (selectedMusic: Music) => {
-    deleteSelectedMusic.mutate(selectedMusic);
-    api.clear();
   };
 
   return (
@@ -68,11 +61,6 @@ const MusicsNavbar = () => {
       <MusicUploadModal />
       {selectedMusic?.vocalUrl && (
         <section className="flex justify-center gap-x-2 pt-2">
-          {selectedMusic.isOwner && (
-            <Button className="w-full" onClick={() => deleteMusic(selectedMusic)}>
-              Delete
-            </Button>
-          )}
           <Button className="w-full" onClick={redirectToStage}>
             Go to Stage
           </Button>
