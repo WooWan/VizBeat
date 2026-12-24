@@ -5,6 +5,7 @@ import { lerp } from 'three/src/math/MathUtils.js';
 import { MeshAxis, YAxis } from '@/types/Axis';
 import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
+import { useScroll } from '@react-three/drei';
 import { useRouter } from '@tanstack/react-router';
 
 const radian = Math.PI / 180;
@@ -26,6 +27,8 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
   const musicInfo = useMusicStore((state) => state.musicInfo);
   const cover = useLoader(TextureLoader, music.albumCover);
   const texture = useLoader(TextureLoader, '/images/cdtexture.jpg');
+  const scroll = useScroll();
+  const scrollRef = useRef(-1);
 
   const updateRotation = ({ x, y, z }: MeshAxis) => {
     meshRef.current.rotation.x = lerp(meshRef.current.rotation.x, x, LERP_FACTOR);
@@ -74,6 +77,13 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
 
   useFrame(() => {
     handleFrameUpdate();
+  });
+
+  useFrame(() => {
+    if (scroll.offset !== scrollRef.current && musicInfo) {
+      api.clear();
+    }
+    scrollRef.current = scroll.offset;
   });
 
   const selectAlbum = (e: ThreeEvent<MouseEvent>) => {

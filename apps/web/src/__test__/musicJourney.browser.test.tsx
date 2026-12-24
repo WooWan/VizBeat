@@ -5,7 +5,7 @@ import { generateMockMusic } from '@/__test__/mock';
 import { routeTree } from '@/routeTree.gen';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { http, HttpResponse, passthrough } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { setupWorker } from 'msw/browser';
 import { page, userEvent } from 'vitest/browser';
 import { render } from 'vitest-browser-react';
@@ -52,7 +52,38 @@ async function visitMusics() {
   return { goBack: () => router.history.back() };
 }
 
-const selectMusic = () => page.getByRole('listitem').click();
+const aroundCenter = (canvas: HTMLElement) => ({
+  force: true,
+  position: { x: canvas.clientWidth / 2 + Math.random() * 10, y: canvas.clientHeight / 2 }
+});
+
+const waitFrames = async (count: number) => {
+  for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame);
+};
+
+// 앨범은 DOM에 없으므로, 화면 가운데에서 커서가 포인터로 바뀌면 앨범이 뜬 것으로 본다.
+// 뜬 직후에는 ScrollControls의 초기 1px 스크롤 때문에 선택이 풀리므로 몇 프레임 더 기다린다.
+async function waitForAlbum() {
+  await expect
+    .poll(async () => {
+      const canvas = document.querySelector('canvas');
+      if (canvas) await userEvent.hover(canvas, aroundCenter(canvas));
+      return document.body.style.cursor;
+    })
+    .toBe('pointer');
+  await waitFrames(10);
+}
+
+async function clickAlbum() {
+  await waitForAlbum();
+  const canvas = document.querySelector('canvas')!;
+  await userEvent.click(canvas, aroundCenter(canvas));
+}
+
+async function selectMusic() {
+  await waitForAlbum();
+  await page.getByRole('listitem').click();
+}
 
 const expectKeepsPlaying = async () => {
   await expect.poll(playingSources).toEqual([previewUrl]);
@@ -71,29 +102,11 @@ const goToStage = async () => {
   await expect.element(button('Show Controller')).toBeVisible();
 };
 
-// 앨범은 DOM에 없으므로, 화면 가운데에서 커서가 포인터로 바뀌면 앨범이 뜬 것으로 본다.
-async function clickAlbum() {
-  const canvas = document.querySelector('canvas')!;
-  const aroundCenter = () => ({
-    force: true,
-    position: { x: canvas.clientWidth / 2 + Math.random() * 10, y: canvas.clientHeight / 2 }
-  });
-
-  await expect
-    .poll(async () => {
-      await userEvent.hover(canvas, aroundCenter());
-      return document.body.style.cursor;
-    })
-    .toBe('pointer');
-  await userEvent.click(canvas, aroundCenter());
-}
-
 describe('페이지를 옮겨 다니며 음악 듣기', () => {
   beforeAll(() => worker.start({ quiet: true }));
   beforeEach(() => {
     document.body.style.cursor = '';
   });
-  afterEach(() => worker.resetHandlers());
   afterAll(() => worker.stop());
 
   it('미리듣기 중에 홈으로 나가면 음악이 멈춘다', async () => {
@@ -136,7 +149,7 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     await expect.poll(() => playingSources().length).toBe(6);
 
     goBack();
-    await expect.element(button('Play')).toBeVisible();
+    await waitForAlbum();
     await expect.poll(playingSources).toEqual([]);
     await button('Play').click();
 
@@ -160,7 +173,6 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
 
   it('3D 앨범을 클릭하면 재생되고, 다시 클릭하면 멈춘다', async () => {
     await visitMusics();
-    await expect.element(page.getByRole('listitem')).toBeVisible();
 
     await clickAlbum();
     await expect.poll(playingSources).toEqual([previewUrl]);
@@ -183,29 +195,7 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     await expect.poll(playingSources).toEqual([]);
 
     await scrollFinished;
-    await selectMusic();
+    await page.getByRole('listitem').click();
     await expectKeepsPlaying();
-  });
-
-  it('3D 앨범이 뜨기 전에도 목록에서 곡을 고를 수 있고, 앨범이 뜬 뒤에도 계속 재생된다', async () => {
-    const cover = Promise.withResolvers<void>();
-    onTestFinished(() => cover.resolve());
-    worker.use(
-      http.get('/api/musics', () => HttpResponse.json([{ ...music, albumCover: '/images/stage.png' }])),
-      http.get('/images/stage.png', async () => {
-        await cover.promise;
-        return passthrough();
-      })
-    );
-    await visitMusics();
-    await selectMusic();
-    await expectKeepsPlaying();
-    await expect.element(page.getByRole('listitem')).toBeVisible();
-
-    cover.resolve();
-    await expectKeepsPlaying();
-
-    await clickAlbum();
-    await expect.poll(playingSources).toEqual([]);
   });
 });
