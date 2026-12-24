@@ -1,0 +1,183 @@
+import '@/__test__/skipGpuDraw';
+import { playingAudios, playingSources } from '@/__test__/browserMedia';
+import { generateMockMusic } from '@/__test__/mock';
+import { worker } from '@/__test__/worker';
+import { routeTree } from '@/routeTree.gen';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { createRouter, RouterProvider } from '@tanstack/react-router';
+import { http, HttpResponse } from 'msw';
+import { page, userEvent } from 'vitest/browser';
+import { render } from 'vitest-browser-react';
+
+// 첫 셰이더 컴파일이 오래 걸리면 자동재생 확인이 2초 제한에 걸리므로, 허용된 환경으로 고정한다.
+vi.mock('can-autoplay', () => ({ default: { audio: async () => ({ result: true }) } }));
+
+const music = generateMockMusic({ title: 'Yesterday' });
+const previewUrl = music.musicUrl;
+
+const button = (name: string) => page.getByRole('button', { name, exact: true });
+
+async function visitMusics() {
+  window.history.pushState(null, '', '/musics');
+  const queryClient = new QueryClient();
+  const router = createRouter({ routeTree, context: { queryClient } });
+  onTestFinished(() => router.history.destroy());
+
+  await render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router as never} />
+    </QueryClientProvider>
+  );
+}
+
+const aroundCenter = (canvas: HTMLElement) => ({
+  force: true,
+  position: { x: canvas.clientWidth / 2 + Math.random() * 10, y: canvas.clientHeight / 2 }
+});
+
+const waitFrames = async (count: number) => {
+  for (let i = 0; i < count; i++) await new Promise(requestAnimationFrame);
+};
+
+// 앨범은 DOM에 없으므로, 화면 가운데에서 커서가 포인터로 바뀌면 앨범이 뜬 것으로 본다.
+// 뜬 직후에는 ScrollControls의 초기 1px 스크롤 때문에 선택이 풀리므로 몇 프레임 더 기다린다.
+async function waitForAlbum() {
+  await expect
+    .poll(async () => {
+      const canvas = document.querySelector('canvas');
+      if (canvas) await userEvent.hover(canvas, aroundCenter(canvas));
+      return document.body.style.cursor;
+    })
+    .toBe('pointer');
+  await waitFrames(10);
+}
+
+async function clickAlbum() {
+  await waitForAlbum();
+  const canvas = document.querySelector('canvas')!;
+  await userEvent.click(canvas, aroundCenter(canvas));
+}
+
+async function selectMusic() {
+  await waitForAlbum();
+  await page.getByRole('listitem').click();
+}
+
+const expectKeepsPlaying = async () => {
+  await expect.poll(playingSources).toEqual([previewUrl]);
+  const [audio] = playingAudios();
+  const startedAt = audio.currentTime;
+  await expect.poll(() => audio.currentTime - startedAt).toBeGreaterThan(1.5);
+};
+
+const goHome = async () => {
+  await page.getByRole('link', { name: 'Vizbeat' }).click();
+  await expect.element(page.getByRole('link', { name: '시작하기' })).toBeVisible();
+};
+
+const goBack = () => window.history.back();
+
+const goToStage = async () => {
+  await button('Go to Stage').click();
+  await expect.element(button('Show Controller')).toBeVisible();
+};
+
+describe('페이지를 옮겨 다니며 음악 듣기', () => {
+  beforeEach(() => {
+    worker.use(
+      http.get('/api/musics', () => HttpResponse.json([music])),
+      http.get('/api/musics/:id', () => HttpResponse.json(music))
+    );
+    document.body.style.cursor = '';
+  });
+
+  it('미리듣기 중에 홈으로 나가면 음악이 멈춘다', async () => {
+    await visitMusics();
+    await selectMusic();
+    await expect.poll(playingSources).toEqual([previewUrl]);
+
+    await goHome();
+
+    await expect.poll(playingSources).toEqual([]);
+  });
+
+  it('미리듣기 중에 홈으로 나갔다가 뒤로 오면 선택한 곡 없이 처음 상태로 보인다', async () => {
+    await visitMusics();
+    await selectMusic();
+    await expect.element(button('Go to Stage')).toBeVisible();
+
+    await goHome();
+    goBack();
+
+    await expect.element(button('Play')).toBeVisible();
+    await expect.element(button('Go to Stage')).not.toBeInTheDocument();
+  });
+
+  it('스테이지로 가면 미리듣기가 멈추고 여섯 트랙이 함께 재생된다', async () => {
+    await visitMusics();
+    await selectMusic();
+    await expect.poll(playingSources).toEqual([previewUrl]);
+
+    await goToStage();
+
+    await expect.poll(() => playingSources().length).toBe(6);
+    expect(playingSources()).not.toContain(previewUrl);
+  });
+
+  it('스테이지에서 재생하다 뒤로 오면 플레이 버튼 한 번으로 미리듣기가 재생된다', async () => {
+    await visitMusics();
+    await selectMusic();
+    await goToStage();
+    await expect.poll(() => playingSources().length).toBe(6);
+
+    goBack();
+    await waitForAlbum();
+    await expect.poll(playingSources).toEqual([]);
+    await button('Play').click();
+
+    await expect.poll(playingSources).toEqual([previewUrl]);
+  });
+
+  it('스테이지에서 음소거한 악기는 다시 들어오면 음소거가 풀려 있다', async () => {
+    await visitMusics();
+    await selectMusic();
+    await goToStage();
+    await button('Show Controller').click();
+    await button('Mute guitar').click();
+    await expect.element(button('Unmute guitar')).toBeVisible();
+
+    goBack();
+    await selectMusic();
+    await goToStage();
+
+    await expect.element(button('Mute guitar')).toBeInTheDocument();
+  });
+
+  it('3D 앨범을 클릭하면 재생되고, 다시 클릭하면 멈춘다', async () => {
+    await visitMusics();
+
+    await clickAlbum();
+    await expect.poll(playingSources).toEqual([previewUrl]);
+    await expect.element(button('Pause')).toBeVisible();
+
+    await clickAlbum();
+    await expect.poll(playingSources).toEqual([]);
+    await expect.element(button('Play')).toBeVisible();
+  });
+
+  it('3D 화면을 스크롤하면 선택이 풀리고, 스크롤한 자리에서 다시 고르면 계속 재생된다', async () => {
+    await visitMusics();
+    await clickAlbum();
+    await expect.poll(playingSources).toEqual([previewUrl]);
+
+    const scrollFinished = new Promise((resolve) =>
+      document.addEventListener('scrollend', resolve, { capture: true, once: true })
+    );
+    await userEvent.wheel(document.querySelector('canvas')!.parentElement!, { delta: { y: 300 } });
+    await expect.poll(playingSources).toEqual([]);
+
+    await scrollFinished;
+    await page.getByRole('listitem').click();
+    await expectKeepsPlaying();
+  });
+});

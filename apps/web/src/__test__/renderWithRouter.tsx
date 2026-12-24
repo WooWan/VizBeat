@@ -6,10 +6,13 @@ import {
   Outlet,
   RouterProvider
 } from '@tanstack/react-router';
-import { render } from '@testing-library/react';
 import React from 'react';
+import { render } from 'vitest-browser-react';
 
-export function renderWithRouter(ui: React.ReactNode, wrapper?: React.ComponentType<{ children: React.ReactNode }>) {
+export function renderWithRouter(
+  ui: React.ReactNode,
+  wrapper?: React.JSXElementConstructor<{ children: React.ReactNode }>
+) {
   const rootRoute = createRootRoute({ component: Outlet });
   const routeTree = rootRoute.addChildren([
     createRoute({ getParentRoute: () => rootRoute, path: '/', component: () => ui }),
