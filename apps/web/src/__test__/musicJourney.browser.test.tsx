@@ -3,6 +3,8 @@ import { playingAudios, playingSources } from '@/__test__/browserMedia';
 import { generateMockMusic } from '@/__test__/mock';
 import { worker } from '@/__test__/worker';
 import { routeTree } from '@/routeTree.gen';
+import { useMusicStore } from '@/store/music';
+import { useStageStore } from '@/store/stage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { http, HttpResponse } from 'msw';
@@ -16,7 +18,7 @@ const button = (name: string) => page.getByRole('button', { name, exact: true })
 
 async function visitMusics() {
   window.history.pushState(null, '', '/musics');
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const router = createRouter({ routeTree, context: { queryClient } });
   onTestFinished(() => router.history.destroy());
 
@@ -27,9 +29,10 @@ async function visitMusics() {
   );
 }
 
+let hoverStep = 0;
 const aroundCenter = (canvas: HTMLElement) => ({
   force: true,
-  position: { x: canvas.clientWidth / 2 + Math.random() * 10, y: canvas.clientHeight / 2 }
+  position: { x: canvas.clientWidth / 2 + (hoverStep++ % 2), y: canvas.clientHeight / 2 }
 });
 
 const waitFrames = async (count: number) => {
@@ -81,6 +84,8 @@ const goToStage = async () => {
 
 describe('페이지를 옮겨 다니며 음악 듣기', () => {
   beforeEach(() => {
+    useMusicStore.setState(useMusicStore.getInitialState(), true);
+    useStageStore.setState(useStageStore.getInitialState(), true);
     worker.use(
       http.get('/api/musics', () => HttpResponse.json([music])),
       http.get('/api/musics/:id', () => HttpResponse.json(music))

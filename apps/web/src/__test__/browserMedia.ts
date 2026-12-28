@@ -26,12 +26,21 @@ export function createToneUrl(seconds: number) {
 }
 
 const played = new Set<HTMLMediaElement>();
-const originalPlay = HTMLMediaElement.prototype.play;
+let installed = false;
 
 // 스테이지 트랙은 DOM에 붙지 않아 play 호출로만 찾을 수 있다.
-HTMLMediaElement.prototype.play = function () {
-  played.add(this);
-  return originalPlay.call(this);
+export function installMediaTracker() {
+  if (installed) return;
+  installed = true;
+  const originalPlay = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    played.add(this);
+    return originalPlay.call(this);
+  };
+}
+
+export const resetTrackedMedia = () => {
+  played.clear();
 };
 
 export const playingAudios = () => [...played].filter((audio) => !audio.paused && audio.currentTime > 0);
