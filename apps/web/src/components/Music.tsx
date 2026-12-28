@@ -1,117 +1,105 @@
-import { memo, RefObject, useCallback, useEffect, useMemo, useRef } from 'react';
-import { BoxGeometry, Mesh, MeshBasicMaterial, Texture, TextureLoader } from 'three';
-import { ThreeEvent, useLoader } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
+import { BoxGeometry, Mesh, MeshBasicMaterial, TextureLoader } from 'three';
+import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
 import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
 import { useRouter } from '@tanstack/react-router';
+import { dampFrame, stepFrame } from '@/utils/frameMotion';
 
 const RADIAN = Math.PI / 180;
+const LERP_FACTOR = 0.05;
+const SELECTED_ROT_X = Math.PI + RADIAN * 90;
+const SELECTED_ROT_Y = Math.PI;
+const SELECTED_ROT_Z = Math.PI + RADIAN * -90;
+
 const ALBUM_GEOMETRY = new BoxGeometry(10, 0.7, 10);
-const sideMaterialCache = new WeakMap<Texture, MeshBasicMaterial>();
-
-let activeAlbumHovers = 0;
-
-function getSharedSideMaterial(texture: Texture) {
-  let material = sideMaterialCache.get(texture);
-  if (!material) {
-    material = new MeshBasicMaterial({ map: texture });
-    sideMaterialCache.set(texture, material);
-  }
-  return material;
-}
 
 type Props = {
   music: Music;
   index: number;
-  meshRefs: RefObject<(Mesh | null)[]>;
+  selectedIdx: number;
 };
 
-const MusicAlbum = memo(function MusicAlbum({ music, index, meshRefs }: Props) {
+const MusicAlbum = ({ music, index, selectedIdx }: Props) => {
   const router = useRouter();
+  const originalPosition = -index * 1.5;
+  const rotationRef = useRef(RADIAN * 5 * index);
+  const meshRef = useRef<Mesh>(null!);
   const isHoveredRef = useRef(false);
   const api = useMusicStore((state) => state.api);
   const cover = useLoader(TextureLoader, music.albumCover);
   const texture = useLoader(TextureLoader, '/images/cdtexture.jpg');
 
-  const coverMaterial = useMemo(() => new MeshBasicMaterial({ map: cover }), [cover]);
   const materials = useMemo(() => {
-    const sideMaterial = getSharedSideMaterial(texture);
-    return [sideMaterial, sideMaterial, coverMaterial, coverMaterial, sideMaterial, sideMaterial];
-  }, [texture, coverMaterial]);
-
-  const initialPosition = useMemo<[number, number, number]>(() => [0, -index * 1.5, 0], [index]);
-  const initialRotation = useMemo<[number, number, number]>(() => [0, RADIAN * 5 * index, 0], [index]);
-
-  const setMeshRef = useCallback(
-    (node: Mesh | null) => {
-      meshRefs.current[index] = node;
-    },
-    [index, meshRefs]
-  );
+    const side = new MeshBasicMaterial({ map: texture });
+    const face = new MeshBasicMaterial({ map: cover });
+    return [side, side, face, face, side, side];
+  }, [texture, cover]);
 
   useEffect(() => {
     return () => {
-      coverMaterial.dispose();
+      materials[0].dispose();
+      materials[2].dispose();
     };
-  }, [coverMaterial]);
+  }, [materials]);
 
   useEffect(() => {
     return () => {
-      if (isHoveredRef.current) {
-        isHoveredRef.current = false;
-        activeAlbumHovers = Math.max(0, activeAlbumHovers - 1);
-        if (activeAlbumHovers === 0) {
-          document.body.style.cursor = 'auto';
-        }
-      }
+      if (isHoveredRef.current) document.body.style.cursor = 'auto';
     };
   }, []);
 
-  const handlePointerOver = useCallback((e: ThreeEvent<PointerEvent>) => {
+  useFrame((_, delta) => {
+    const mesh = meshRef.current;
+    rotationRef.current = (rotationRef.current + stepFrame(RADIAN * 0.4, delta)) % (Math.PI * 2);
+
+    if (selectedIdx === -1) {
+      mesh.rotation.y = rotationRef.current;
+      mesh.position.y = dampFrame(mesh.position.y, originalPosition, LERP_FACTOR, delta);
+      return;
+    }
+
+    if (selectedIdx === index) {
+      mesh.position.y = dampFrame(mesh.position.y, originalPosition, LERP_FACTOR, delta);
+      mesh.rotation.x = dampFrame(mesh.rotation.x, SELECTED_ROT_X, LERP_FACTOR, delta);
+      mesh.rotation.y = dampFrame(mesh.rotation.y, SELECTED_ROT_Y, LERP_FACTOR, delta);
+      mesh.rotation.z = dampFrame(mesh.rotation.z, SELECTED_ROT_Z, LERP_FACTOR, delta);
+    } else {
+      mesh.rotation.y = rotationRef.current;
+      const targetY = originalPosition + (index < selectedIdx ? 5 : -5);
+      mesh.position.y = dampFrame(mesh.position.y, targetY, LERP_FACTOR, delta);
+    }
+  });
+
+  const selectAlbum = (e: ThreeEvent<MouseEvent>) => {
+    api.clear();
+    if (selectedIdx !== index) {
+      api.selectAudio(music);
+      void router.preloadRoute({ to: '/stage/$slug', params: { slug: music.id } });
+    }
     e.stopPropagation();
-    if (!isHoveredRef.current) {
-      isHoveredRef.current = true;
-      activeAlbumHovers++;
-      document.body.style.cursor = 'pointer';
-    }
-  }, []);
-
-  const handlePointerOut = useCallback(() => {
-    if (isHoveredRef.current) {
-      isHoveredRef.current = false;
-      activeAlbumHovers = Math.max(0, activeAlbumHovers - 1);
-      if (activeAlbumHovers === 0) {
-        document.body.style.cursor = 'auto';
-      }
-    }
-  }, []);
-
-  const selectAlbum = useCallback(
-    (e: ThreeEvent<MouseEvent>) => {
-      const currentSelectedId = useMusicStore.getState().musicInfo?.id;
-      api.clear();
-      if (currentSelectedId !== music.id) {
-        api.selectAudio(music);
-        void router.preloadRoute({ to: '/stage/$slug', params: { slug: music.id } });
-      }
-      e.stopPropagation();
-    },
-    [api, music, router]
-  );
+  };
 
   return (
     <mesh
-      ref={setMeshRef}
-      position={initialPosition}
-      rotation={initialRotation}
+      ref={meshRef}
+      position={[0, originalPosition, 0]}
+      rotation={[0, rotationRef.current, 0]}
       geometry={ALBUM_GEOMETRY}
       material={materials}
       dispose={null}
-      onPointerOver={handlePointerOver}
-      onPointerOut={handlePointerOut}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        isHoveredRef.current = true;
+        document.body.style.cursor = 'pointer';
+      }}
+      onPointerOut={() => {
+        isHoveredRef.current = false;
+        document.body.style.cursor = 'auto';
+      }}
       onClick={selectAlbum}
     />
   );
-});
+};
 
 export default MusicAlbum;
