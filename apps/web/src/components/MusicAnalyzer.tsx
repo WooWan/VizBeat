@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Bar from './3d/Bar';
 import { Vector3 } from 'three';
-import { useStageStore } from '@/store/stage';
 
 type Props = {
   fftSize: number;
@@ -24,47 +23,52 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   const dataArrayRef = useRef<Uint8Array | null>(null);
   const meanRef = useRef(0);
   const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
-  const isMusicPlay = useStageStore((state) => state.isPlaying);
+  const [cx, cy, cz] = centerPos;
 
   const bars = useMemo(() => {
     const bars = [];
     for (let i = 0; i < fftSize; i++) {
       const theta = (i / fftSize) * 2 * Math.PI;
-      const x = centerPos[0] + radius * Math.cos(theta);
-      const y = centerPos[1];
-      const z = centerPos[2] + radius * Math.sin(theta);
+      const x = cx + radius * Math.cos(theta);
+      const y = cy;
+      const z = cz + radius * Math.sin(theta);
       const hue = (i / fftSize) * 360; // Vary hue based on position in array
       const color = `hsl(${hue}, 100%, 50%)`; //
       bars.push({ position: new Vector3(x, y, z), theta: theta, color: color });
     }
     return bars;
-  }, [fftSize, radius]);
+  }, [fftSize, radius, cx, cy, cz]);
 
   useEffect(() => {
-    if (!isMusicPlay) {
-      return;
+    const attachAnalyzer = () => {
+      let nodes = audioNodeCache.get(audio);
+      if (!nodes) {
+        const audioContext = new AudioContext();
+        const sourceNode = audioContext.createMediaElementSource(audio);
+        const analyzerNode = audioContext.createAnalyser();
+
+        sourceNode.connect(analyzerNode);
+        sourceNode.connect(audioContext.destination);
+
+        nodes = { audioContext, sourceNode, analyzerNode };
+        audioNodeCache.set(audio, nodes);
+      }
+
+      nodes.analyzerNode.fftSize = fftSize;
+      if (nodes.audioContext.state === 'suspended') {
+        void nodes.audioContext.resume();
+      }
+
+      setAudioMap(nodes);
+    };
+
+    if (!audio.paused) {
+      attachAnalyzer();
     }
 
-    let nodes = audioNodeCache.get(audio);
-    if (!nodes) {
-      const audioContext = new AudioContext();
-      const sourceNode = audioContext.createMediaElementSource(audio);
-      const analyzerNode = audioContext.createAnalyser();
-
-      sourceNode.connect(analyzerNode);
-      sourceNode.connect(audioContext.destination);
-
-      nodes = { audioContext, sourceNode, analyzerNode };
-      audioNodeCache.set(audio, nodes);
-    }
-
-    nodes.analyzerNode.fftSize = fftSize;
-    if (nodes.audioContext.state === 'suspended') {
-      void nodes.audioContext.resume();
-    }
-
-    setAudioMap(nodes);
-  }, [audio, fftSize, isMusicPlay]);
+    audio.addEventListener('play', attachAnalyzer);
+    return () => audio.removeEventListener('play', attachAnalyzer);
+  }, [audio, fftSize]);
 
   useFrame(() => {
     const analyzerNode = audioMap?.analyzerNode;

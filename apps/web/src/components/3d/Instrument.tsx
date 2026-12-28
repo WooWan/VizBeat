@@ -4,11 +4,15 @@ import { useGLTF } from '@react-three/drei';
 import { Group, MathUtils } from 'three';
 import StageSpotLight from './StageSpotLight';
 import { InstrumentData } from '@/types/instrument';
-import { useStageStore } from '@/store/stage';
 import { useHoverCursor } from '@/hooks/useHoverCursor';
 
 const HOVER_SCALE = 1.1;
 const DAMP_SPEED = 12;
+
+type Props = InstrumentData & {
+  isMuted: boolean;
+  onToggleMute: () => void;
+};
 
 export default function Instrument({
   position,
@@ -18,13 +22,12 @@ export default function Instrument({
   spotLightTarget,
   url,
   scale,
-  type
-}: InstrumentData) {
+  isMuted,
+  onToggleMute
+}: Props) {
   const result = useGLTF(url);
   const groupRef = useRef<Group>(null);
   const [isHovered, setIsHovered] = useHoverCursor();
-  const isMuted = useStageStore((stage) => stage.audioTracks[type].isMuted);
-  const { muteAudio, unMuteAudio } = useStageStore((state) => state.api);
 
   useFrame((_, delta) => {
     const group = groupRef.current;
@@ -38,9 +41,7 @@ export default function Instrument({
         ref={groupRef}
         onPointerOver={() => setIsHovered(true)}
         onPointerOut={() => setIsHovered(false)}
-        onClick={() => {
-          isMuted ? unMuteAudio(type) : muteAudio(type);
-        }}
+        onClick={onToggleMute}
       >
         <primitive scale={scale} rotation={rotation} position={position} object={result.scene} />
       </group>

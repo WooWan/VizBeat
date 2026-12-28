@@ -1,17 +1,17 @@
-import { useStageStore } from '@/store/stage';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useEffectEvent, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
 
 type Props = {
   containerRef: React.RefObject<HTMLDivElement>;
   audios?: HTMLAudioElement[];
+  onAutoplay: () => void;
 };
 
 const TRACK_HEIGHT = 80;
 
-function useWavesurfer({ containerRef, audios }: Props) {
-  const api = useStageStore((state) => state.api);
-  const [wavesurfer, setWavesurfer] = useState<Multitrack>(null!);
+function useWavesurfer({ containerRef, audios, onAutoplay }: Props) {
+  const [wavesurfer, setWavesurfer] = useState<Multitrack | null>(null);
+  const handleAutoplay = useEffectEvent(onAutoplay);
 
   useEffect(() => {
     if (!audios) return;
@@ -56,15 +56,16 @@ function useWavesurfer({ containerRef, audios }: Props) {
         audios.forEach((audio) => audio.pause());
         return;
       }
-      api.setPlaying(true);
+      handleAutoplay();
       multitrack.play();
     });
 
     return () => {
       cancelled = true;
+      setWavesurfer(null);
       multitrack.destroy();
     };
-  }, [containerRef, audios, api]);
+  }, [containerRef, audios]);
 
   return wavesurfer;
 }
