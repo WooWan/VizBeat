@@ -1,14 +1,15 @@
 import { Mesh, TextureLoader } from 'three';
 import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
 import React, { useRef } from 'react';
-import { lerp } from 'three/src/math/MathUtils.js';
 import { MeshAxis, YAxis } from '@/types/Axis';
 import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
 import { useScroll } from '@react-three/drei';
 import { useRouter } from '@tanstack/react-router';
+import { dampFrame, stepFrame } from '@/utils/frameMotion';
 
-const radian = Math.PI / 180;
+const RADIAN = Math.PI / 180;
+const LERP_FACTOR = 0.05;
 
 type Props = {
   music: Music;
@@ -16,12 +17,10 @@ type Props = {
   musics: Music[];
 };
 
-const LERP_FACTOR = 0.05;
-
 const MusicAlbum = ({ music, index, musics }: Props) => {
   const router = useRouter();
   const originalPosition = -index * 1.5;
-  const rotationRef = useRef(radian * 5 * index);
+  const rotationRef = useRef(RADIAN * 5 * index);
   const meshRef = useRef<Mesh>(null!);
   const api = useMusicStore((state) => state.api);
   const musicInfo = useMusicStore((state) => state.musicInfo);
@@ -30,53 +29,59 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
   const scroll = useScroll();
   const scrollRef = useRef(-1);
 
-  const updateRotation = ({ x, y, z }: MeshAxis) => {
-    meshRef.current.rotation.x = lerp(meshRef.current.rotation.x, x, LERP_FACTOR);
-    meshRef.current.rotation.y = lerp(meshRef.current.rotation.y, y, LERP_FACTOR);
-    meshRef.current.rotation.z = lerp(meshRef.current.rotation.z, z, LERP_FACTOR);
+  const updateRotation = ({ x, y, z }: MeshAxis, delta: number) => {
+    meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, x, LERP_FACTOR, delta);
+    meshRef.current.rotation.y = dampFrame(meshRef.current.rotation.y, y, LERP_FACTOR, delta);
+    meshRef.current.rotation.z = dampFrame(meshRef.current.rotation.z, z, LERP_FACTOR, delta);
   };
 
-  const updatePosition = ({ y }: YAxis) => {
-    meshRef.current.position.y = lerp(meshRef.current.position.y, y, LERP_FACTOR);
+  const updatePosition = ({ y }: YAxis, delta: number) => {
+    meshRef.current.position.y = dampFrame(meshRef.current.position.y, y, LERP_FACTOR, delta);
   };
 
-  const resetToOriginalState = () => {
+  const resetToOriginalState = (delta: number) => {
     meshRef.current.rotation.y = rotationRef.current;
-    updatePosition({ y: originalPosition });
+    updatePosition({ y: originalPosition }, delta);
   };
 
-  const adjustPositionRelativeToSelected = (selectedIdx: number) => {
+  const adjustPositionRelativeToSelected = (selectedIdx: number, delta: number) => {
     const indexGap = index - selectedIdx;
-    updatePosition({
-      y: originalPosition + (indexGap < 0 ? 5 : -5)
-    });
+    updatePosition(
+      {
+        y: originalPosition + (indexGap < 0 ? 5 : -5)
+      },
+      delta
+    );
   };
 
-  const centerSelectedAlbum = () => {
-    updatePosition({ y: originalPosition });
-    updateRotation({
-      x: Math.PI * 1 + radian * 90,
-      y: Math.PI,
-      z: Math.PI * 1 + radian * -90
-    });
+  const centerSelectedAlbum = (delta: number) => {
+    updatePosition({ y: originalPosition }, delta);
+    updateRotation(
+      {
+        x: Math.PI * 1 + RADIAN * 90,
+        y: Math.PI,
+        z: Math.PI * 1 + RADIAN * -90
+      },
+      delta
+    );
   };
   const isSelectedMusic = (selctedIndex: number, index: number) => selctedIndex === index;
 
-  const handleFrameUpdate = () => {
-    rotationRef.current = (rotationRef.current + radian * 0.4) % (Math.PI * 2);
+  const handleFrameUpdate = (delta: number) => {
+    rotationRef.current = (rotationRef.current + stepFrame(RADIAN * 0.4, delta)) % (Math.PI * 2);
     const selectedIdx = musics.findIndex((m) => m.id === musicInfo?.id);
-    if (selectedIdx === -1) return resetToOriginalState();
+    if (selectedIdx === -1) return resetToOriginalState(delta);
 
     if (isSelectedMusic(selectedIdx, index)) {
-      centerSelectedAlbum();
+      centerSelectedAlbum(delta);
     } else {
       meshRef.current.rotation.y = rotationRef.current;
-      adjustPositionRelativeToSelected(selectedIdx);
+      adjustPositionRelativeToSelected(selectedIdx, delta);
     }
   };
 
-  useFrame(() => {
-    handleFrameUpdate();
+  useFrame((_, delta) => {
+    handleFrameUpdate(delta);
   });
 
   useFrame(() => {

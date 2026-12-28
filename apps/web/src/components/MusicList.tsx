@@ -4,9 +4,9 @@ import MusicAlbum from '@/components/Music';
 import { useFrame } from '@react-three/fiber';
 import { Group } from 'three';
 import { useMusicStore } from '@/store/music';
-import { lerp } from 'three/src/math/MathUtils.js';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/queries/musics/queryOptions';
+import { dampFrame } from '@/utils/frameMotion';
 
 const MusicList = () => {
   const { data: musics } = useQuery(musicsQueryOptions());
@@ -15,11 +15,11 @@ const MusicList = () => {
   const selectedMusic = useMusicStore((state) => state.musicInfo);
   const length = musics?.length;
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (musics) {
       const selectedIdx = musics.findIndex((music) => music.id === selectedMusic?.id);
       if (selectedIdx !== -1) {
-        groupRef.current.position.y = lerp(groupRef.current.position.y, selectedIdx * 1.5, 0.05);
+        groupRef.current.position.y = dampFrame(groupRef.current.position.y, selectedIdx * 1.5, 0.05, delta);
       } else {
         groupRef.current.position.y = scroll.offset * (musics.length - 1) * 1.5;
       }
