@@ -24,7 +24,7 @@ export default function StageSpotLight({ target, position, color, angle }: Props
       decay={0}
       angle={angle}
       distance={0}
-      intensity={5}
+      intensity={5 * Math.PI}
       position={position}
       color={color}
     />

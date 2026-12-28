@@ -30,30 +30,30 @@ export default function StageGround() {
       <SpotLight
         ref={rightRef}
         penumbra={0.5}
-        decay={1}
+        decay={0}
         angle={0.8}
         distance={0}
-        intensity={0.5}
+        intensity={0.5 * Math.PI}
         position={new Vector3(20, 100, 45)}
         color={0xf8e9d2}
       />
       <SpotLight
         ref={centerRef}
         penumbra={0.5}
-        decay={1}
+        decay={0}
         angle={0.8}
         distance={0}
-        intensity={0.5}
+        intensity={0.5 * Math.PI}
         position={new Vector3(0, 100, 45)}
         color={0xd8e0ed}
       />
       <SpotLight
         ref={leftRef}
         penumbra={0.5}
-        decay={1}
+        decay={0}
         angle={0.8}
         distance={0}
-        intensity={0.5}
+        intensity={0.5 * Math.PI}
         position={new Vector3(-20, 100, 45)}
         color={0xfcecfd}
       />
