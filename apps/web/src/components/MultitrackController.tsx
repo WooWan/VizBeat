@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
 import { audioTracks } from '@/constants/music';
-import { AudioTrack, AudioType } from '@/types/instrument';
+import { AudioType } from '@/types/instrument';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { calculateIsSolo } from '@/utils/music';
 import { cn } from '@/lib/utils';
@@ -33,8 +33,11 @@ export default function MultitrackController({ audios }: Props) {
 
   useEffect(() => {
     if (!wavesurfer) return;
-    for (const instrument of audioTracks) muteToggle(instrument);
-  }, [audioStates]);
+    audioTracks.forEach((track, index) => {
+      const { isMuted, volume } = audioStates[track.type];
+      wavesurfer.setTrackVolume(index, isMuted ? 0 : volume);
+    });
+  }, [audioStates, wavesurfer]);
 
   const updateMasterVolume = (volumes: number[]) => {
     const volume = volumes[0] / 100;
@@ -72,13 +75,6 @@ export default function MultitrackController({ audios }: Props) {
     const audioIndex = audioTracks.findIndex((audio) => audio.type === type);
     api.updateVolume(type, volume);
     wavesurfer.setTrackVolume(audioIndex, volume);
-  };
-
-  const muteToggle = (track: AudioTrack) => {
-    const isMuted = audioStates[track.type].isMuted;
-    const instrumentIndex = audioTracks.findIndex((audio) => audio.type === track.type);
-    const instrument = audioStates[track.type];
-    wavesurfer.setTrackVolume(instrumentIndex, isMuted ? 0 : instrument.volume);
   };
 
   const soloTrack = (type: string) => {

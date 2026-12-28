@@ -12,8 +12,8 @@ type Props = {
   position: Vector3;
   theta: number;
   color: string;
-  meanRef: React.MutableRefObject<number>;
-  dataArrayRef: React.MutableRefObject<Uint8Array | null>;
+  meanRef: React.RefObject<number>;
+  dataArrayRef: React.RefObject<Uint8Array | null>;
 };
 
 export default function Bar({ radius, index, centerPos, position, theta, color, meanRef, dataArrayRef }: Props) {

@@ -1,20 +1,16 @@
-import React, { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 
 type Callback = (event: MouseEvent | TouchEvent) => void;
 
-export function useClickAway<T extends HTMLElement>(cb: Callback): React.RefObject<T | null> {
+export function useClickAway<T extends HTMLElement>(cb: Callback) {
   const ref = useRef<T>(null);
-  const refCb = useRef<Callback>(cb);
-
-  useLayoutEffect(() => {
-    refCb.current = cb;
-  });
+  const onClickAway = useEffectEvent(cb);
 
   useEffect(() => {
     const handler = (e: MouseEvent | TouchEvent) => {
       const element = ref.current;
       if (element && !element.contains(e.target as Node)) {
-        refCb.current(e);
+        onClickAway(e);
       }
     };
 
