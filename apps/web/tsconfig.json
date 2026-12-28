@@ -29,9 +29,10 @@
   },
   "include": [
     "src",
+    "e2e",
     "vite.config.ts",
     "vitest.config.ts",
-    "vitest.setup.ts"
+    "playwright.config.ts"
   ],
   "exclude": [
     "node_modules"
