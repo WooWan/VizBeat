@@ -3,36 +3,45 @@ import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatTime } from '@/utils/time';
 import type { Music } from 'api/contract';
-import { useMusicStore } from '@/store/music';
 
 type Props = {
   musics?: Music[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
 };
 
-const AudioPlayer = ({ musics }: Props) => {
+const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
+  const [prevSelectedId, setPrevSelectedId] = useState(selectedId);
+  const [isPlaying, setIsPlaying] = useState(selectedId !== null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const progress = duration > 0 ? (currentTime * 100) / duration : 0;
   const [seekProgress, setSeekProgress] = useState(0);
-  const api = useMusicStore((state) => state.api);
-  const isAudioPlaying = useMusicStore((state) => state.isAudioPlaying);
-  const selectedMusic = useMusicStore((state) => state.musicInfo);
   const audioRef = useRef<HTMLAudioElement>(null);
+
+  if (prevSelectedId !== selectedId) {
+    setPrevSelectedId(selectedId);
+    setIsPlaying(selectedId !== null);
+    setCurrentTime(0);
+    setDuration(0);
+  }
+
+  const selectedMusic = musics?.find((music) => music.id === selectedId);
+  const progress = duration > 0 ? (currentTime * 100) / duration : 0;
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !isAudioPlaying) return;
+    if (!audio || !isPlaying) return;
 
     let cancelled = false;
     audio.play().catch(() => {
-      if (!cancelled) api.stopAudio();
+      if (!cancelled) setIsPlaying(false);
     });
 
     return () => {
       cancelled = true;
       audio.pause();
     };
-  }, [selectedMusic?.id, isAudioPlaying, api]);
+  }, [selectedMusic?.id, isPlaying]);
 
   const syncAudioData = ({ currentTarget }: React.SyntheticEvent<HTMLAudioElement>) => {
     setDuration(currentTarget.duration);
@@ -41,35 +50,36 @@ const AudioPlayer = ({ musics }: Props) => {
 
   // play/pause 이벤트는 늦게 도착할 수 있어 이벤트 종류 대신 현재 paused 값을 따른다.
   const syncPlaying = ({ currentTarget }: React.SyntheticEvent<HTMLAudioElement>) => {
-    if (currentTarget.paused) api.stopAudio();
-    else api.playAudio();
+    setIsPlaying(!currentTarget.paused);
   };
 
   const skipToNextMusic = () => {
-    if (!musics) return;
-    const index = musics.findIndex((music) => music.id === selectedMusic?.id);
+    if (!musics?.length) return;
+    const index = musics.findIndex((music) => music.id === selectedId);
     const nextIndex = index === musics.length - 1 ? 0 : index + 1;
-    api.selectAudio(musics[nextIndex]);
+    onSelect(musics[nextIndex].id);
+    setIsPlaying(true);
   };
 
   const skipToPrevMusic = () => {
-    if (!musics) return;
-    const index = musics.findIndex((music) => music.id === selectedMusic?.id);
-    const previndex = index === 0 ? musics.length - 1 : index - 1;
-    api.selectAudio(musics[previndex]);
+    if (!musics?.length) return;
+    const index = musics.findIndex((music) => music.id === selectedId);
+    const prevIndex = index <= 0 ? musics.length - 1 : index - 1;
+    onSelect(musics[prevIndex].id);
+    setIsPlaying(true);
   };
 
   const toggleMusic = () => {
-    if (!musics) return;
-    if (isAudioPlaying) {
-      api.stopAudio();
+    if (!musics?.length) return;
+    if (isPlaying) {
+      setIsPlaying(false);
       return;
     }
 
     if (selectedMusic) {
-      api.playAudio();
+      setIsPlaying(true);
     } else {
-      api.selectAudio(musics[0]);
+      onSelect(musics[0].id);
     }
   };
 
@@ -97,7 +107,7 @@ const AudioPlayer = ({ musics }: Props) => {
           onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
           onPlay={syncPlaying}
           onPause={syncPlaying}
-          onEnded={api.stopAudio}
+          onEnded={() => setIsPlaying(false)}
         />
       )}
       <div className={'relative z-10 h-full'}>
@@ -139,7 +149,7 @@ const AudioPlayer = ({ musics }: Props) => {
               src={selectedMusic?.albumCover || '/images/vinyl_record.png'}
               alt={'album_cover'}
               className={cn('absolute inset-0 -z-10 h-full w-full animate-spin-slow object-cover', {
-                'z-10': !isAudioPlaying
+                'z-10': !isPlaying
               })}
             />
           </div>
@@ -148,58 +158,34 @@ const AudioPlayer = ({ musics }: Props) => {
               aria-label="Skip Back"
               className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
               onClick={skipToPrevMusic}
-              disabled={selectedMusic === null}
             >
-              <SkipBack
-                size={24}
-                className={cn('fill-current text-gray-300  group-hover:text-white', {
-                  'text-black': selectedMusic !== null
-                })}
-              />
+              <SkipBack size={24} className={'fill-current text-black group-hover:text-white'} />
             </button>
-            {isAudioPlaying ? (
+            {isPlaying ? (
               <button
                 aria-label="Pause"
                 className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
                 onClick={toggleMusic}
-                disabled={selectedMusic === null}
               >
-                <Pause
-                  size={24}
-                  className={cn('fill-current text-gray-300 group-hover:text-white', {
-                    'text-black': selectedMusic !== null
-                  })}
-                />
+                <Pause size={24} className={'fill-current text-black group-hover:text-white'} />
               </button>
             ) : (
               <button
                 aria-label="Play"
                 className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
                 onClick={toggleMusic}
-                disabled={selectedMusic === null}
               >
-                <Play
-                  size={24}
-                  className={cn('fill-current text-gray-300  group-hover:text-white', {
-                    'text-black': selectedMusic !== null
-                  })}
-                />
+                <Play size={24} className={'fill-current text-black group-hover:text-white'} />
               </button>
             )}
             <button
               aria-label="Skip Forward"
               className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
               onClick={skipToNextMusic}
-              disabled={selectedMusic === null}
             >
               <SkipForward
                 size={24}
-                className={cn(
-                  'fill-current text-gray-300 transition-[text-color] duration-700 group-hover:text-white',
-                  {
-                    'text-black': selectedMusic !== null
-                  }
-                )}
+                className={'fill-current text-black transition-[text-color] duration-700 group-hover:text-white'}
               />
             </button>
           </div>

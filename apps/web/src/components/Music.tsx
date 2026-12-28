@@ -1,11 +1,8 @@
 import { Mesh, TextureLoader } from 'three';
 import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
-import React, { useRef } from 'react';
+import { useRef } from 'react';
 import { MeshAxis, YAxis } from '@/types/Axis';
 import type { Music } from 'api/contract';
-import { useMusicStore } from '@/store/music';
-import { useScroll } from '@react-three/drei';
-import { useRouter } from '@tanstack/react-router';
 import { dampFrame, stepFrame } from '@/utils/frameMotion';
 
 const RADIAN = Math.PI / 180;
@@ -14,20 +11,16 @@ const LERP_FACTOR = 0.05;
 type Props = {
   music: Music;
   index: number;
-  musics: Music[];
+  selectedIdx: number;
+  onToggle: (id: string) => void;
 };
 
-const MusicAlbum = ({ music, index, musics }: Props) => {
-  const router = useRouter();
+const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
   const originalPosition = -index * 1.5;
   const rotationRef = useRef(RADIAN * 5 * index);
   const meshRef = useRef<Mesh>(null!);
-  const api = useMusicStore((state) => state.api);
-  const musicInfo = useMusicStore((state) => state.musicInfo);
   const cover = useLoader(TextureLoader, music.albumCover);
   const texture = useLoader(TextureLoader, '/images/cdtexture.jpg');
-  const scroll = useScroll();
-  const scrollRef = useRef(-1);
 
   const updateRotation = ({ x, y, z }: MeshAxis, delta: number) => {
     meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, x, LERP_FACTOR, delta);
@@ -44,7 +37,7 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
     updatePosition({ y: originalPosition }, delta);
   };
 
-  const adjustPositionRelativeToSelected = (selectedIdx: number, delta: number) => {
+  const adjustPositionRelativeToSelected = (delta: number) => {
     const indexGap = index - selectedIdx;
     updatePosition(
       {
@@ -65,18 +58,16 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
       delta
     );
   };
-  const isSelectedMusic = (selctedIndex: number, index: number) => selctedIndex === index;
 
   const handleFrameUpdate = (delta: number) => {
     rotationRef.current = (rotationRef.current + stepFrame(RADIAN * 0.4, delta)) % (Math.PI * 2);
-    const selectedIdx = musics.findIndex((m) => m.id === musicInfo?.id);
     if (selectedIdx === -1) return resetToOriginalState(delta);
 
-    if (isSelectedMusic(selectedIdx, index)) {
+    if (selectedIdx === index) {
       centerSelectedAlbum(delta);
     } else {
       meshRef.current.rotation.y = rotationRef.current;
-      adjustPositionRelativeToSelected(selectedIdx, delta);
+      adjustPositionRelativeToSelected(delta);
     }
   };
 
@@ -84,20 +75,8 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
     handleFrameUpdate(delta);
   });
 
-  useFrame(() => {
-    if (scroll.offset !== scrollRef.current && musicInfo) {
-      api.clear();
-    }
-    scrollRef.current = scroll.offset;
-  });
-
   const selectAlbum = (e: ThreeEvent<MouseEvent>) => {
-    const selectedIdx = musics.findIndex((music) => music.id === musicInfo?.id);
-    api.clear();
-    if (selectedIdx !== index) {
-      api.selectAudio(music);
-      router.preloadRoute({ to: '/stage/$slug', params: { slug: music.id } });
-    }
+    onToggle(music.id);
     e.stopPropagation();
   };
 

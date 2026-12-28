@@ -1,21 +1,26 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, ScrollControls } from '@react-three/drei';
 import MusicList from '@/components/MusicList';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { mediaQuery } from '@/utils/mediaQuery';
 import { cn } from '@/lib/utils';
-import { useMusicStore } from '@/store/music';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import { useNavigate } from '@tanstack/react-router';
 
-export default function MusicsCanvas() {
+type Props = {
+  selectedId: string | null;
+  onToggle: (id: string) => void;
+  onClear: () => void;
+};
+
+export default function MusicsCanvas({ selectedId, onToggle, onClear }: Props) {
   const matches = useMediaQuery(mediaQuery.LG);
 
   return (
     <section className="relative flex justify-center">
-      <StageRedirectButton />
+      <StageRedirectButton selectedId={selectedId} />
       <Canvas
         className="scrollbar-hide"
         camera={{
@@ -26,7 +31,7 @@ export default function MusicsCanvas() {
       >
         <Environment files={'/background/dawn.hdr'} background blur={0.6} />
         <ScrollControls damping={0}>
-          <MusicList />
+          <MusicList selectedId={selectedId} onToggle={onToggle} onClear={onClear} />
         </ScrollControls>
         <ambientLight />
       </Canvas>
@@ -34,22 +39,20 @@ export default function MusicsCanvas() {
   );
 }
 
-function StageRedirectButton() {
+function StageRedirectButton({ selectedId }: { selectedId: string | null }) {
   const { data: musics } = useQuery(musicsQueryOptions());
-  const musicInfo = useMusicStore((state) => state.musicInfo);
-  const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);
-  const [delayedMusicId, setDelayedMusicId] = useState('');
-  const api = useMusicStore((state) => state.api);
+  const selectedMusic = musics?.find((music) => music.id === selectedId);
+  const [delayedMusicId, setDelayedMusicId] = useState<string | null>(null);
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!musicInfo) return;
+    if (!selectedId) return;
     const timeout = setTimeout(() => {
-      setDelayedMusicId(musicInfo.id);
+      setDelayedMusicId(selectedId);
     }, 400);
 
     return () => clearTimeout(timeout);
-  }, [musicInfo]);
+  }, [selectedId]);
 
   if (selectedMusic?.vocalUrl) {
     return (
@@ -57,12 +60,11 @@ function StageRedirectButton() {
         className={cn(
           'duration-900 absolute left-1/2 top-1/2 z-50 flex h-12 w-12 translate-x-16 translate-y-12 cursor-pointer items-center justify-center rounded-full border-2 border-slate-300/30 bg-zinc-950/85 p-2 opacity-100 transition-opacity duration-900 lg:h-36 lg:w-36',
           {
-            'opacity-0 duration-0': musicInfo?.id !== delayedMusicId
+            'opacity-0 duration-0': selectedId !== delayedMusicId
           }
         )}
         onClick={(e) => {
-          navigate({ to: '/stage/$slug', params: { slug: musicInfo!.id } });
-          api.stopAudio();
+          navigate({ to: '/stage/$slug', params: { slug: selectedMusic.id } });
           e.stopPropagation();
         }}
       >

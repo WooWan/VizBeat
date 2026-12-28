@@ -1,35 +1,49 @@
-import React, { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useScroll } from '@react-three/drei';
 import MusicAlbum from '@/components/Music';
 import { useFrame } from '@react-three/fiber';
 import { Group } from 'three';
-import { useMusicStore } from '@/store/music';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import { dampFrame } from '@/utils/frameMotion';
 
-const MusicList = () => {
+type Props = {
+  selectedId: string | null;
+  onToggle: (id: string) => void;
+  onClear: () => void;
+};
+
+const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
   const { data: musics } = useQuery(musicsQueryOptions());
   const groupRef = useRef<Group>(null!);
+  const prevScrollRef = useRef<number | null>(null);
   const scroll = useScroll();
-  const selectedMusic = useMusicStore((state) => state.musicInfo);
   const length = musics?.length;
 
+  const selectedIdx = useMemo(
+    () => (musics && selectedId ? musics.findIndex((music) => music.id === selectedId) : -1),
+    [musics, selectedId]
+  );
+
   useFrame((_, delta) => {
-    if (musics) {
-      const selectedIdx = musics.findIndex((music) => music.id === selectedMusic?.id);
-      if (selectedIdx !== -1) {
-        groupRef.current.position.y = dampFrame(groupRef.current.position.y, selectedIdx * 1.5, 0.05, delta);
-      } else {
-        groupRef.current.position.y = scroll.offset * (musics.length - 1) * 1.5;
-      }
+    if (!musics) return;
+
+    if (prevScrollRef.current !== null && scroll.offset !== prevScrollRef.current && selectedId) {
+      onClear();
+    }
+    prevScrollRef.current = scroll.offset;
+
+    if (selectedIdx !== -1) {
+      groupRef.current.position.y = dampFrame(groupRef.current.position.y, selectedIdx * 1.5, 0.05, delta);
+    } else {
+      groupRef.current.position.y = scroll.offset * (musics.length - 1) * 1.5;
     }
   });
 
   return (
     <group ref={groupRef} key={length}>
       {musics?.map((music, index) => (
-        <MusicAlbum key={music.id} music={music} index={index} musics={musics} />
+        <MusicAlbum key={music.id} music={music} index={index} selectedIdx={selectedIdx} onToggle={onToggle} />
       ))}
     </group>
   );
