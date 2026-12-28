@@ -9,6 +9,8 @@ type Props = {
 
 type DragState = 'idle' | 'accept' | 'reject';
 
+const loadMusicMetadata = () => import('music-metadata');
+
 const getDraggedFileCount = (dataTransfer: DataTransfer) => {
   if (dataTransfer.items?.length) {
     return Array.from(dataTransfer.items).filter((item) => item.kind === 'file').length;
@@ -24,7 +26,7 @@ const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
     async (file: File | undefined) => {
       if (!file) return;
 
-      const { parseBlob } = await import('music-metadata');
+      const { parseBlob } = await loadMusicMetadata();
       const audio = await parseBlob(file);
       const cover = audio.common.picture?.[0];
 

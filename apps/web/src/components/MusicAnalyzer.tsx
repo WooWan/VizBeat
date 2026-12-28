@@ -26,19 +26,21 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
   const isMusicPlay = useStageStore((state) => state.isPlaying);
 
+  const [centerX, centerY, centerZ] = centerPos;
+
   const bars = useMemo(() => {
     const bars = [];
     for (let i = 0; i < fftSize; i++) {
       const theta = (i / fftSize) * 2 * Math.PI;
-      const x = centerPos[0] + radius * Math.cos(theta);
-      const y = centerPos[1];
-      const z = centerPos[2] + radius * Math.sin(theta);
+      const x = centerX + radius * Math.cos(theta);
+      const y = centerY;
+      const z = centerZ + radius * Math.sin(theta);
       const hue = (i / fftSize) * 360; // Vary hue based on position in array
       const color = `hsl(${hue}, 100%, 50%)`; //
       bars.push({ position: new Vector3(x, y, z), theta: theta, color: color });
     }
     return bars;
-  }, [fftSize, radius]);
+  }, [centerX, centerY, centerZ, fftSize, radius]);
 
   useEffect(() => {
     if (!isMusicPlay) {

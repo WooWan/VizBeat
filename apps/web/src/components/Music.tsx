@@ -1,6 +1,6 @@
 import { Mesh, TextureLoader } from 'three';
 import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { MeshAxis, YAxis } from '@/types/Axis';
 import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
@@ -20,7 +20,8 @@ type Props = {
 const MusicAlbum = ({ music, index, musics }: Props) => {
   const router = useRouter();
   const originalPosition = -index * 1.5;
-  const rotationRef = useRef(RADIAN * 5 * index);
+  const initialRotation = RADIAN * 5 * index;
+  const rotationRef = useRef(initialRotation);
   const meshRef = useRef<Mesh>(null!);
   const api = useMusicStore((state) => state.api);
   const musicInfo = useMusicStore((state) => state.musicInfo);
@@ -28,6 +29,11 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
   const texture = useLoader(TextureLoader, '/images/cdtexture.jpg');
   const scroll = useScroll();
   const scrollRef = useRef(-1);
+
+  useLayoutEffect(() => {
+    meshRef.current.position.set(0, originalPosition, 0);
+    meshRef.current.rotation.set(0, initialRotation, 0);
+  }, [originalPosition, initialRotation]);
 
   const updateRotation = ({ x, y, z }: MeshAxis, delta: number) => {
     meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, x, LERP_FACTOR, delta);
@@ -106,12 +112,7 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
       onPointerOver={() => (document.body.style.cursor = 'pointer')}
       onPointerOut={() => (document.body.style.cursor = 'auto')}
     >
-      <mesh
-        position={[0, originalPosition, 0]}
-        rotation={[0, rotationRef.current, 0]}
-        ref={meshRef}
-        onClick={selectAlbum}
-      >
+      <mesh ref={meshRef} onClick={selectAlbum}>
         <boxGeometry args={[10, 0.7, 10]} />
         <meshBasicMaterial attach="material-0" map={texture} />
         <meshBasicMaterial attach="material-1" map={texture} />
