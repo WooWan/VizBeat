@@ -24,11 +24,11 @@
     "hono": "4.13.23"
   },
   "devDependencies": {
-    "@types/node": "24.19.4",
-    "oxfmt": "0.80.0",
-    "oxlint": "1.95.0",
-    "typescript": "npm:@typescript/typescript6@6.0.2",
-    "typescript7": "npm:typescript@7.1.2",
+    "@types/node": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "typescript": "catalog:",
+    "typescript7": "catalog:",
     "wrangler": "4.169.0"
   }
 }
