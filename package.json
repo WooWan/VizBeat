@@ -8,8 +8,11 @@
     "lint": "pnpm --filter web --filter api lint",
     "format": "pnpm --filter web --filter api format",
     "typecheck": "pnpm --filter web --filter api typecheck",
-    "knip": "pnpm --filter web knip",
+    "knip": "knip",
     "test": "pnpm --filter web test"
+  },
+  "devDependencies": {
+    "knip": "^6.59.0"
   },
   "engines": {
     "node": "24.x"

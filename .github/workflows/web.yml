@@ -5,6 +5,7 @@ on:
     paths:
       - apps/web/**
       - apps/api/**
+      - knip.json
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
@@ -15,6 +16,7 @@ on:
     paths:
       - apps/web/**
       - apps/api/**
+      - knip.json
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
