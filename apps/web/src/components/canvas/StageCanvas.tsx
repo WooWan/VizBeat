@@ -46,7 +46,7 @@ export default function StageCanvas({ audios }: Props) {
         </Rig>
       </Suspense>
       <OrbitControls enableZoom={false} enablePan={false} enableRotate={false} />
-      <ambientLight intensity={0.4} />
+      <ambientLight intensity={0.4 * Math.PI} />
     </Canvas>
   );
 }
