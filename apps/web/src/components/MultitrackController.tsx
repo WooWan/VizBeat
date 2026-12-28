@@ -31,6 +31,13 @@ export default function MultitrackController({ audios }: Props) {
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const allMuted = Object.values(audioStates).every((audio) => audio.isMuted);
 
+  const muteToggle = (track: AudioTrack) => {
+    const isMuted = audioStates[track.type].isMuted;
+    const instrumentIndex = audioTracks.findIndex((audio) => audio.type === track.type);
+    const instrument = audioStates[track.type];
+    wavesurfer.setTrackVolume(instrumentIndex, isMuted ? 0 : instrument.volume);
+  };
+
   const syncTrackVolumes = useEffectEvent(() => {
     if (!wavesurfer) return;
     for (const instrument of audioTracks) muteToggle(instrument);
@@ -76,13 +83,6 @@ export default function MultitrackController({ audios }: Props) {
     const audioIndex = audioTracks.findIndex((audio) => audio.type === type);
     api.updateVolume(type, volume);
     wavesurfer.setTrackVolume(audioIndex, volume);
-  };
-
-  const muteToggle = (track: AudioTrack) => {
-    const isMuted = audioStates[track.type].isMuted;
-    const instrumentIndex = audioTracks.findIndex((audio) => audio.type === track.type);
-    const instrument = audioStates[track.type];
-    wavesurfer.setTrackVolume(instrumentIndex, isMuted ? 0 : instrument.volume);
   };
 
   const soloTrack = (type: string) => {
