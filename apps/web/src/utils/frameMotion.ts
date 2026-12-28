@@ -1,4 +1,4 @@
-const REFERENCE_FPS = 60;
+const REFERENCE_FPS = 120;
 const MAX_DELTA = 0.1;
 
 const toReferenceFrames = (delta: number) => Math.min(delta, MAX_DELTA) * REFERENCE_FPS;
