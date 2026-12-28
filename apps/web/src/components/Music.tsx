@@ -1,4 +1,4 @@
-import { MathUtils, Mesh, TextureLoader } from 'three';
+import { Mesh, TextureLoader } from 'three';
 import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
 import React, { useRef } from 'react';
 import { MeshAxis, YAxis } from '@/types/Axis';
@@ -6,13 +6,10 @@ import type { Music } from 'api/contract';
 import { useMusicStore } from '@/store/music';
 import { useScroll } from '@react-three/drei';
 import { useRouter } from '@tanstack/react-router';
+import { dampFrame, stepFrame } from '@/utils/frameMotion';
 
 const RADIAN = Math.PI / 180;
-const MAX_DELTA = 0.1;
-// 120Hz 기준 lerp(..., 0.05)와 동등한 감쇠 속도 (-120 * ln(1 - 0.05) ≈ 6.15)
-const DAMP_SPEED = 6;
-// 120Hz 기준 프레임당 0.4도 회전을 초당 각속도로 환산
-const ROTATION_SPEED = RADIAN * 48;
+const LERP_FACTOR = 0.05;
 
 type Props = {
   music: Music;
@@ -32,59 +29,59 @@ const MusicAlbum = ({ music, index, musics }: Props) => {
   const scroll = useScroll();
   const scrollRef = useRef(-1);
 
-  const updateRotation = ({ x, y, z }: MeshAxis, dt: number) => {
-    meshRef.current.rotation.x = MathUtils.damp(meshRef.current.rotation.x, x, DAMP_SPEED, dt);
-    meshRef.current.rotation.y = MathUtils.damp(meshRef.current.rotation.y, y, DAMP_SPEED, dt);
-    meshRef.current.rotation.z = MathUtils.damp(meshRef.current.rotation.z, z, DAMP_SPEED, dt);
+  const updateRotation = ({ x, y, z }: MeshAxis, delta: number) => {
+    meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, x, LERP_FACTOR, delta);
+    meshRef.current.rotation.y = dampFrame(meshRef.current.rotation.y, y, LERP_FACTOR, delta);
+    meshRef.current.rotation.z = dampFrame(meshRef.current.rotation.z, z, LERP_FACTOR, delta);
   };
 
-  const updatePosition = ({ y }: YAxis, dt: number) => {
-    meshRef.current.position.y = MathUtils.damp(meshRef.current.position.y, y, DAMP_SPEED, dt);
+  const updatePosition = ({ y }: YAxis, delta: number) => {
+    meshRef.current.position.y = dampFrame(meshRef.current.position.y, y, LERP_FACTOR, delta);
   };
 
-  const resetToOriginalState = (dt: number) => {
+  const resetToOriginalState = (delta: number) => {
     meshRef.current.rotation.y = rotationRef.current;
-    updatePosition({ y: originalPosition }, dt);
+    updatePosition({ y: originalPosition }, delta);
   };
 
-  const adjustPositionRelativeToSelected = (selectedIdx: number, dt: number) => {
+  const adjustPositionRelativeToSelected = (selectedIdx: number, delta: number) => {
     const indexGap = index - selectedIdx;
     updatePosition(
       {
         y: originalPosition + (indexGap < 0 ? 5 : -5)
       },
-      dt
+      delta
     );
   };
 
-  const centerSelectedAlbum = (dt: number) => {
-    updatePosition({ y: originalPosition }, dt);
+  const centerSelectedAlbum = (delta: number) => {
+    updatePosition({ y: originalPosition }, delta);
     updateRotation(
       {
         x: Math.PI * 1 + RADIAN * 90,
         y: Math.PI,
         z: Math.PI * 1 + RADIAN * -90
       },
-      dt
+      delta
     );
   };
   const isSelectedMusic = (selctedIndex: number, index: number) => selctedIndex === index;
 
-  const handleFrameUpdate = (dt: number) => {
-    rotationRef.current = (rotationRef.current + ROTATION_SPEED * dt) % (Math.PI * 2);
+  const handleFrameUpdate = (delta: number) => {
+    rotationRef.current = (rotationRef.current + stepFrame(RADIAN * 0.4, delta)) % (Math.PI * 2);
     const selectedIdx = musics.findIndex((m) => m.id === musicInfo?.id);
-    if (selectedIdx === -1) return resetToOriginalState(dt);
+    if (selectedIdx === -1) return resetToOriginalState(delta);
 
     if (isSelectedMusic(selectedIdx, index)) {
-      centerSelectedAlbum(dt);
+      centerSelectedAlbum(delta);
     } else {
       meshRef.current.rotation.y = rotationRef.current;
-      adjustPositionRelativeToSelected(selectedIdx, dt);
+      adjustPositionRelativeToSelected(selectedIdx, delta);
     }
   };
 
   useFrame((_, delta) => {
-    handleFrameUpdate(Math.min(delta, MAX_DELTA));
+    handleFrameUpdate(delta);
   });
 
   useFrame(() => {
