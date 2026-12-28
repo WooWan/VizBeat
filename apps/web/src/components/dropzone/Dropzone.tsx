@@ -93,7 +93,6 @@ const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
   return (
     <label
       style={style}
-      data-drag-state={dragState}
       onDragEnter={handleDragEnter}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
