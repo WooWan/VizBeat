@@ -48,13 +48,6 @@ function StagePage() {
   const audios = blobs?.map((blob) => new Audio(URL.createObjectURL(blob)));
   const api = useStageStore((state) => state.api);
 
-  useEffect(() => {
-    document.title = music.title;
-    return () => {
-      document.title = 'Vizbeat';
-    };
-  }, [music.title]);
-
   useEffect(() => () => api.reset(), [api]);
 
   return (

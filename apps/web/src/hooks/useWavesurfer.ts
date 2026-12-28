@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
 
 type Props = {
-  containerRef: React.MutableRefObject<HTMLDivElement>;
+  containerRef: React.RefObject<HTMLDivElement>;
   audios?: HTMLAudioElement[];
 };
 

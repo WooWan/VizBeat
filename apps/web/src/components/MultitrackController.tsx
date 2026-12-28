@@ -1,5 +1,5 @@
 import { useStageStore } from '@/store/stage';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useEffectEvent, useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
 import { audioTracks } from '@/constants/music';
@@ -31,10 +31,14 @@ export default function MultitrackController({ audios }: Props) {
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const allMuted = Object.values(audioStates).every((audio) => audio.isMuted);
 
-  useEffect(() => {
+  const syncTrackVolumes = useEffectEvent(() => {
     if (!wavesurfer) return;
     for (const instrument of audioTracks) muteToggle(instrument);
-  }, [audioStates]);
+  });
+
+  useEffect(() => {
+    syncTrackVolumes();
+  }, [audioStates, wavesurfer]);
 
   const updateMasterVolume = (volumes: number[]) => {
     const volume = volumes[0] / 100;
