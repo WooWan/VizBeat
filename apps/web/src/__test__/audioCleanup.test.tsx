@@ -42,6 +42,20 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     );
   });
 
+  it('미리듣기 중에 같은 곡을 다시 클릭하면 멈추고, 한 번 더 클릭하면 다시 재생된다', async () => {
+    visit('/musics');
+    await selectMusic();
+    expect(playingSources()).toEqual([music.musicUrl]);
+
+    await selectMusic();
+    expect(playingSources()).toEqual([]);
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+
+    await selectMusic();
+    expect(playingSources()).toEqual([music.musicUrl]);
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+  });
+
   it('미리듣기 중에 홈으로 나가면 음악이 멈춘다', async () => {
     visit('/musics');
     await selectMusic();

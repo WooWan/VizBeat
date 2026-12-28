@@ -1,31 +1,26 @@
-import React from 'react';
 import AudioPlayer from '@/components/audio-player/AudioPlayer';
 import { cn } from '@/lib/utils';
-import { useMusicStore } from '@/store/music';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import MusicUploadModal from '@/components/modal/MusicUploadModal';
 import { Button } from '@/components/ui/button';
-import { Link, useNavigate, useRouter } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { LoaderCircleIcon } from 'lucide-react';
-import type { Music } from 'api/contract';
 
-const MusicsNavbar = () => {
+type Props = {
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  onToggle: (id: string) => void;
+};
+
+const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
   const { data: musics } = useQuery(musicsQueryOptions());
-  const router = useRouter();
   const navigate = useNavigate();
-  const api = useMusicStore((state) => state.api);
-  const musicInfo = useMusicStore((state) => state.musicInfo);
-  const selectedMusic = musics?.find((music) => music.id === musicInfo?.id);
+  const selectedMusic = musics?.find((music) => music.id === selectedId);
 
   const redirectToStage = () => {
-    api.stopAudio();
-    navigate({ to: '/stage/$slug', params: { slug: musicInfo!.id } });
-  };
-
-  const selectAlbum = (music: Music) => {
-    api.selectAudio(music);
-    router.preloadRoute({ to: '/stage/$slug', params: { slug: music.id } });
+    if (!selectedMusic) return;
+    navigate({ to: '/stage/$slug', params: { slug: selectedMusic.id } });
   };
 
   return (
@@ -33,22 +28,22 @@ const MusicsNavbar = () => {
       <Link to="/">
         <h2 className={'pt-3 text-xl font-semibold'}>Vizbeat</h2>
       </Link>
-      <AudioPlayer musics={musics} />
+      <AudioPlayer musics={musics} selectedId={selectedId} onSelect={onSelect} />
       <ul
         className={
           'flex max-h-[160px] snap-y snap-mandatory scrollbar-thin scrollbar-thumb-gray-900 flex-col items-center overflow-y-scroll bg-white/90 py-4'
         }
       >
-        {musics?.map((music, index) => (
+        {musics?.map((music) => (
           <li
-            key={index}
+            key={music.id}
             className={cn(
               'flex w-full cursor-pointer snap-center items-center justify-between border-b border-y-slate-700 px-4 py-2 hover:bg-slate-100',
               {
-                'bg-slate-100': musicInfo === music
+                'bg-slate-100': selectedId === music.id
               }
             )}
-            onClick={() => selectAlbum(music)}
+            onClick={() => onToggle(music.id)}
           >
             <span className="flex items-center">
               {music.title}

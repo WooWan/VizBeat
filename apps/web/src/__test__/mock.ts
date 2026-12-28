@@ -1,6 +1,5 @@
 import type { Music } from 'api/contract';
 import { faker } from '@faker-js/faker';
-import { MusicUpload } from '@/types/music';
 
 export function generateMockMusic(props: Partial<Music> = {}): Music {
   return {
@@ -18,15 +17,5 @@ export function generateMockMusic(props: Partial<Music> = {}): Music {
     userId: faker.string.uuid(),
     createdAt: faker.date.past().toISOString(),
     ...props
-  };
-}
-
-export function generateMockTrack(): MusicUpload {
-  return {
-    albumCover: faker.image.url(),
-    artist: faker.person.firstName(),
-    audioFile: new Blob(),
-    id: faker.string.uuid(),
-    title: faker.music.songName()
   };
 }
