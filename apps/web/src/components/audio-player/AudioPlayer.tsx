@@ -10,21 +10,31 @@ type Props = {
   onSelect: (id: string) => void;
 };
 
+type PlaybackState = {
+  trackId: string | null;
+  isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+};
+
+const createPlayback = (trackId: string | null): PlaybackState => ({
+  trackId,
+  isPlaying: trackId !== null,
+  currentTime: 0,
+  duration: 0
+});
+
 const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
-  const [prevSelectedId, setPrevSelectedId] = useState(selectedId);
-  const [isPlaying, setIsPlaying] = useState(selectedId !== null);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [playback, setPlayback] = useState(() => createPlayback(selectedId));
   const [seekProgress, setSeekProgress] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
 
-  if (prevSelectedId !== selectedId) {
-    setPrevSelectedId(selectedId);
-    setIsPlaying(selectedId !== null);
-    setCurrentTime(0);
-    setDuration(0);
+  if (playback.trackId !== selectedId) {
+    setPlayback(createPlayback(selectedId));
   }
 
+  const { isPlaying, currentTime, duration } = playback;
+  const setPlaying = (playing: boolean) => setPlayback((prev) => ({ ...prev, isPlaying: playing }));
   const selectedMusic = musics?.find((music) => music.id === selectedId);
   const progress = duration > 0 ? (currentTime * 100) / duration : 0;
 
@@ -34,7 +44,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
 
     let cancelled = false;
     audio.play().catch(() => {
-      if (!cancelled) setIsPlaying(false);
+      if (!cancelled) setPlayback((prev) => ({ ...prev, isPlaying: false }));
     });
 
     return () => {
@@ -44,13 +54,13 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   }, [selectedMusic?.id, isPlaying]);
 
   const syncAudioData = ({ currentTarget }: React.SyntheticEvent<HTMLAudioElement>) => {
-    setDuration(currentTarget.duration);
-    setCurrentTime(currentTarget.currentTime);
+    const { duration, currentTime } = currentTarget;
+    setPlayback((prev) => ({ ...prev, duration, currentTime }));
   };
 
   // play/pause 이벤트는 늦게 도착할 수 있어 이벤트 종류 대신 현재 paused 값을 따른다.
   const syncPlaying = ({ currentTarget }: React.SyntheticEvent<HTMLAudioElement>) => {
-    setIsPlaying(!currentTarget.paused);
+    setPlaying(!currentTarget.paused);
   };
 
   const skipToNextMusic = () => {
@@ -58,7 +68,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
     const index = musics.findIndex((music) => music.id === selectedId);
     const nextIndex = index === musics.length - 1 ? 0 : index + 1;
     onSelect(musics[nextIndex].id);
-    setIsPlaying(true);
+    setPlaying(true);
   };
 
   const skipToPrevMusic = () => {
@@ -66,18 +76,18 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
     const index = musics.findIndex((music) => music.id === selectedId);
     const prevIndex = index <= 0 ? musics.length - 1 : index - 1;
     onSelect(musics[prevIndex].id);
-    setIsPlaying(true);
+    setPlaying(true);
   };
 
   const toggleMusic = () => {
     if (!musics?.length) return;
     if (isPlaying) {
-      setIsPlaying(false);
+      setPlaying(false);
       return;
     }
 
     if (selectedMusic) {
-      setIsPlaying(true);
+      setPlaying(true);
     } else {
       onSelect(musics[0].id);
     }
@@ -104,10 +114,13 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
           ref={audioRef}
           src={selectedMusic.musicUrl}
           onLoadedData={syncAudioData}
-          onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+          onTimeUpdate={({ currentTarget }) => {
+            const { currentTime } = currentTarget;
+            setPlayback((prev) => ({ ...prev, currentTime }));
+          }}
           onPlay={syncPlaying}
           onPause={syncPlaying}
-          onEnded={() => setIsPlaying(false)}
+          onEnded={() => setPlaying(false)}
         />
       )}
       <div className={'relative z-10 h-full'}>

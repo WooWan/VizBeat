@@ -123,6 +123,21 @@ describe('AudioPlayer', () => {
     expectStopped();
   });
 
+  it('재생 시간이 갱신되면 현재 시간과 전체 시간이 표시된다', async () => {
+    const { container } = renderPlayer(musics);
+    await click('Play');
+
+    const audio = getAudio(container);
+    Object.defineProperty(audio, 'duration', { value: 125, configurable: true });
+    audio.currentTime = 35;
+
+    fireEvent.loadedData(audio);
+    fireEvent.timeUpdate(audio);
+
+    expect(screen.getByText('00:35')).toBeInTheDocument();
+    expect(screen.getByText('02:05')).toBeInTheDocument();
+  });
+
   it('브라우저가 재생을 거부하면 플레이 버튼으로 돌아온다', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('', 'NotAllowedError'));
     renderPlayer(musics);
