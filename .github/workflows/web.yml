@@ -37,7 +37,6 @@ jobs:
           sparse-checkout: |
             /*
             !apps/server/
-            !apps/web/public/
           sparse-checkout-cone-mode: false
 
       - uses: jdx/mise-action@v5
@@ -49,3 +48,5 @@ jobs:
       - run: pnpm knip
       - run: pnpm test
       - run: pnpm build
+      - run: pnpm --filter web exec playwright install --with-deps chromium --only-shell
+      - run: pnpm test:e2e

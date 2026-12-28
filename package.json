@@ -9,7 +9,8 @@
     "format": "pnpm --filter web --filter api format",
     "typecheck": "pnpm --filter web --filter api typecheck",
     "knip": "knip",
-    "test": "pnpm --filter web test"
+    "test": "pnpm --filter web test",
+    "test:e2e": "pnpm --filter web test:e2e"
   },
   "devDependencies": {
     "knip": "^6.59.0"
