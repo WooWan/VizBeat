@@ -31,7 +31,7 @@
     "src",
     "vite.config.ts",
     "vitest.config.ts",
-    "vitest.setup.ts"
+    "vitest.browser.setup.ts"
   ],
   "exclude": [
     "node_modules"
