@@ -12,9 +12,12 @@ type Props = {
 };
 
 type AudioNode = {
+  audioContext: AudioContext;
   sourceNode: MediaElementAudioSourceNode;
   analyzerNode: AnalyserNode;
 };
+
+const audioNodeCache = new WeakMap<HTMLAudioElement, AudioNode>();
 
 export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Props) {
   const [audioMap, setAudioMap] = useState<AudioNode | null>(null);
@@ -38,26 +41,30 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   }, [fftSize, radius]);
 
   useEffect(() => {
-    if (audioMap?.sourceNode != null) {
-      return;
-    }
-    if (isMusicPlay === false) {
+    if (!isMusicPlay) {
       return;
     }
 
-    const audioContext = new AudioContext();
-    const soureNode = audioContext.createMediaElementSource(audio);
-    const analyzerNode = audioContext.createAnalyser();
+    let nodes = audioNodeCache.get(audio);
+    if (!nodes) {
+      const audioContext = new AudioContext();
+      const sourceNode = audioContext.createMediaElementSource(audio);
+      const analyzerNode = audioContext.createAnalyser();
 
-    soureNode?.connect(analyzerNode);
-    soureNode?.connect(audioContext.destination);
-    analyzerNode.fftSize = fftSize;
+      sourceNode.connect(analyzerNode);
+      sourceNode.connect(audioContext.destination);
 
-    setAudioMap({
-      sourceNode: soureNode,
-      analyzerNode: analyzerNode
-    });
-  }, [isMusicPlay]);
+      nodes = { audioContext, sourceNode, analyzerNode };
+      audioNodeCache.set(audio, nodes);
+    }
+
+    nodes.analyzerNode.fftSize = fftSize;
+    if (nodes.audioContext.state === 'suspended') {
+      void nodes.audioContext.resume();
+    }
+
+    setAudioMap(nodes);
+  }, [audio, fftSize, isMusicPlay]);
 
   useFrame(() => {
     const analyzerNode = audioMap?.analyzerNode;
