@@ -13,9 +13,9 @@ export default function StageSpotLight({ target, position, color, angle }: Props
   const spotLightRef = useRef<SpotLightType>(null!);
 
   useEffect(() => {
-    spotLightRef.current.target.position.lerp(target, 0.1);
+    spotLightRef.current.target.position.copy(target).multiplyScalar(0.1);
     spotLightRef.current.target.updateMatrixWorld();
-  }, []);
+  }, [target]);
 
   return (
     <SpotLight

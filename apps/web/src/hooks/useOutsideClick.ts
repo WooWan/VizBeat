@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 
 type Callback = (event: MouseEvent | TouchEvent) => void;
 
-export function useClickAway<T extends HTMLElement>(cb: Callback): React.RefObject<T> {
+export function useClickAway<T extends HTMLElement>(cb: Callback): React.RefObject<T | null> {
   const ref = useRef<T>(null);
   const refCb = useRef<Callback>(cb);
 
