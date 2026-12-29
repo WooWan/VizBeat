@@ -13,7 +13,7 @@ import type { Music } from 'api/contract';
 
 type Props = {
   music: Music;
-  audios?: HTMLAudioElement[];
+  audios?: Record<AudioType, HTMLAudioElement>;
   mutedTracks: ReadonlySet<AudioType>;
   onMutedTracksChange: (mutedTracks: ReadonlySet<AudioType>) => void;
 };

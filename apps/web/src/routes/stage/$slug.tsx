@@ -2,10 +2,9 @@ import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
 import { MODEL_URLS } from '@/constants/models';
 import { useStageAudios } from '@/hooks/useStageAudios';
-import { audioTracksQueryOptions, musicQueryOptions } from '@/queries/stage/queryOptions';
+import { musicQueryOptions } from '@/queries/stage/queryOptions';
 import type { AudioType } from '@/types/instrument';
 import { toggleMutedTrack } from '@/utils/music';
-import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
 import type { Music } from 'api/contract';
 import { useState } from 'react';
@@ -51,8 +50,7 @@ function StagePage() {
 }
 
 function StageContent({ music }: { music: Music }) {
-  const { data: blobs } = useQuery(audioTracksQueryOptions(music));
-  const audios = useStageAudios(blobs);
+  const audios = useStageAudios(music);
   const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
 
   const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));

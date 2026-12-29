@@ -5,7 +5,7 @@ import Multitrack from 'wavesurfer-multitrack';
 
 type Props = {
   containerRef: RefObject<HTMLDivElement>;
-  audios?: HTMLAudioElement[];
+  audios?: Record<AudioType, HTMLAudioElement>;
   mutedTracks: ReadonlySet<AudioType>;
 };
 
@@ -28,8 +28,9 @@ function useWavesurfer({ containerRef, audios, mutedTracks }: Props) {
 
   useEffect(() => {
     if (!audios) return;
+    const trackAudios = audioTracks.map((track) => audios[track.type]);
     const multitrack = Multitrack.create(
-      audios.map((audio, index) => ({
+      trackAudios.map((audio, index) => ({
         id: index,
         volume: INITIAL_VOLUME,
         startPosition: 0,
@@ -60,13 +61,13 @@ function useWavesurfer({ containerRef, audios, mutedTracks }: Props) {
       if (cancelled) return;
       setWavesurfer(multitrack);
 
-      const played = await Promise.all(audios.map((audio) => audio.play())).then(
+      const played = await Promise.all(trackAudios.map((audio) => audio.play())).then(
         () => true,
         () => false
       );
       if (cancelled) return;
       if (!played) {
-        audios.forEach((audio) => audio.pause());
+        trackAudios.forEach((audio) => audio.pause());
         return;
       }
       setIsPlaying(true);

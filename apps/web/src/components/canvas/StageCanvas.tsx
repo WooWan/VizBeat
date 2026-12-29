@@ -10,7 +10,7 @@ import Rig from '../3d/Rig';
 import StageGround from '../3d/StageGround';
 
 type Props = {
-  audios?: HTMLAudioElement[];
+  audios?: Record<AudioType, HTMLAudioElement>;
   mutedTracks: ReadonlySet<AudioType>;
   onToggleMute: (type: AudioType) => void;
 };
@@ -34,7 +34,7 @@ export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props
       <Suspense>
         <Rig>
           <StageGround />
-          {instruments.map((instrument, index) => (
+          {instruments.map((instrument) => (
             <Fragment key={instrument.type}>
               <Instrument
                 {...instrument}
@@ -43,7 +43,7 @@ export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props
               />
               {audios && (
                 <MusicAnalyzer
-                  audio={audios[index]}
+                  audio={audios[instrument.type]}
                   fftSize={128}
                   centerPos={instrument.analyzer.centerPos}
                   radius={instrument.analyzer.radius}
