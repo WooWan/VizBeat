@@ -1,0 +1,38 @@
+import MultitrackController from '@/pages/stage/components/MultitrackController';
+import StageCanvas from '@/pages/stage/components/StageCanvas';
+import { useAudioTracks } from '@/pages/stage/hooks/useAudioTracks';
+import type { AudioType } from '@/pages/stage/types/instrument';
+import { toggleMutedTrack } from '@/pages/stage/utils/music';
+import { Link } from '@tanstack/react-router';
+import type { Music } from 'api/contract';
+import { useState } from 'react';
+
+export function StageError() {
+  return (
+    <div className="flex h-screen flex-col items-center justify-center gap-4 bg-black text-white">
+      <p>Failed to load track.</p>
+      <Link to="/musics" className="underline">
+        Back to musics
+      </Link>
+    </div>
+  );
+}
+
+export function StagePage({ music }: { music: Music }) {
+  const audios = useAudioTracks(music);
+  const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
+
+  const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));
+
+  return (
+    <>
+      <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
+      <MultitrackController
+        music={music}
+        audios={audios}
+        mutedTracks={mutedTracks}
+        onMutedTracksChange={setMutedTracks}
+      />
+    </>
+  );
+}
