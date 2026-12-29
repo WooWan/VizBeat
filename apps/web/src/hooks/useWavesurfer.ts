@@ -1,23 +1,37 @@
+import { audioTracks } from '@/constants/music';
+import type { AudioType } from '@/types/instrument';
 import { type RefObject, useEffect, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
 
 type Props = {
   containerRef: RefObject<HTMLDivElement>;
   audios?: HTMLAudioElement[];
+  mutedTracks: ReadonlySet<AudioType>;
 };
 
 const TRACK_HEIGHT = 80;
+const INITIAL_VOLUME = 0.5;
 
-function useWavesurfer({ containerRef, audios }: Props) {
+const createVolumes = (volume: number): Record<AudioType, number> => ({
+  vocal: volume,
+  drum: volume,
+  guitar: volume,
+  bass: volume,
+  piano: volume,
+  other: volume
+});
+
+function useWavesurfer({ containerRef, audios, mutedTracks }: Props) {
   const [wavesurfer, setWavesurfer] = useState<Multitrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [volumes, setVolumes] = useState(() => createVolumes(INITIAL_VOLUME));
 
   useEffect(() => {
     if (!audios) return;
     const multitrack = Multitrack.create(
       audios.map((audio, index) => ({
         id: index,
-        volume: 0.5,
+        volume: INITIAL_VOLUME,
         startPosition: 0,
         options: {
           media: audio,
@@ -67,6 +81,13 @@ function useWavesurfer({ containerRef, audios }: Props) {
     };
   }, [containerRef, audios]);
 
+  useEffect(() => {
+    if (!wavesurfer) return;
+    audioTracks.forEach((track, index) => {
+      wavesurfer.setTrackVolume(index, mutedTracks.has(track.type) ? 0 : volumes[track.type]);
+    });
+  }, [wavesurfer, volumes, mutedTracks]);
+
   const togglePlay = () => {
     if (isPlaying) {
       wavesurfer?.pause();
@@ -77,7 +98,15 @@ function useWavesurfer({ containerRef, audios }: Props) {
     }
   };
 
-  return { wavesurfer, isPlaying, togglePlay };
+  const setTrackVolume = (type: AudioType, volume: number) => {
+    setVolumes((prev) => ({ ...prev, [type]: volume }));
+  };
+
+  const setMasterVolume = (volume: number) => {
+    setVolumes(createVolumes(volume));
+  };
+
+  return { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume };
 }
 
 export default useWavesurfer;

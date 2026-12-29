@@ -1,5 +1,5 @@
 import { useStageStore } from '@/store/stage';
-import React, { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
 import { audioTracks } from '@/constants/music';
@@ -24,27 +24,16 @@ export default function MultitrackController({ audios }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
   const audioStates = useStageStore((state) => state.audioTracks);
   const api = useStageStore((state) => state.api);
-  const { wavesurfer, isPlaying, togglePlay } = useWavesurfer({
+  const mutedTracks = new Set(
+    audioTracks.filter((track) => audioStates[track.type].isMuted).map((track) => track.type)
+  );
+  const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useWavesurfer({
     containerRef: playerRef,
-    audios
+    audios,
+    mutedTracks
   });
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
-  const allMuted = Object.values(audioStates).every((audio) => audio.isMuted);
-
-  useEffect(() => {
-    if (!wavesurfer) return;
-    audioTracks.forEach((track, index) => {
-      const { isMuted, volume } = audioStates[track.type];
-      wavesurfer.setTrackVolume(index, isMuted ? 0 : volume);
-    });
-  }, [audioStates, wavesurfer]);
-
-  const updateMasterVolume = (volumes: number[]) => {
-    const volume = volumes[0] / 100;
-    audioTracks.forEach((audio) => {
-      api.updateVolume(audio.type, volume);
-    });
-  };
+  const allMuted = mutedTracks.size === audioTracks.length;
 
   const muteAll = () => {
     audioTracks.forEach((audio) => {
@@ -96,7 +85,7 @@ export default function MultitrackController({ audios }: Props) {
         <div className="flex gap-x-1.5">
           <div className="flex flex-col gap-y-1 pb-2">
             <h4 className="text-base text-zinc-100">Master</h4>
-            <Slider className="w-32" onValueChange={updateMasterVolume} defaultValue={[50]} />
+            <Slider className="w-32" onValueChange={(v) => setMasterVolume(v[0] / 100)} defaultValue={[50]} />
           </div>
           <section className="flex items-end gap-x-3 pb-2 pl-2">
             <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
@@ -109,7 +98,8 @@ export default function MultitrackController({ audios }: Props) {
         <section className="flex gap-x-4">
           <ul className="flex h-full flex-col">
             {audioTracks.map((audio) => {
-              const { isMuted, volume } = audioStates[audio.type];
+              const isMuted = mutedTracks.has(audio.type);
+              const volume = volumes[audio.type];
               const isSolo = calculateIsSolo(audio.type, audioStates);
               return (
                 <li className="flex h-[82px] flex-col justify-center" key={audio.type}>
@@ -136,7 +126,7 @@ export default function MultitrackController({ audios }: Props) {
                   </div>
                   <Slider
                     className="w-32"
-                    onValueChange={(v) => api.updateVolume(audio.type, v[0] / 100)}
+                    onValueChange={(v) => setTrackVolume(audio.type, v[0] / 100)}
                     value={[volume * 100]}
                   />
                 </li>

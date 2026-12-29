@@ -4,7 +4,6 @@ import { devtools } from 'zustand/middleware';
 
 type AudioTrackState = {
   isMuted: boolean;
-  volume: number;
 };
 
 export type AudioTracks = Record<AudioType, AudioTrackState>;
@@ -17,12 +16,11 @@ type StageAction = {
   api: {
     muteAudio: (instrument: AudioType) => void;
     unMuteAudio: (instrument: AudioType) => void;
-    updateVolume: (instrument: AudioType, volume: number) => void;
     reset: () => void;
   };
 };
 
-const initialTrack: AudioTrackState = { isMuted: false, volume: 0.5 };
+const initialTrack: AudioTrackState = { isMuted: false };
 
 const initialState: StageState = {
   audioTracks: {
@@ -47,7 +45,6 @@ export const useStageStore = create<StageState & StageAction>()(
       api: {
         muteAudio: (key) => updateTrack(key, { isMuted: true }),
         unMuteAudio: (key) => updateTrack(key, { isMuted: false }),
-        updateVolume: (key, volume) => updateTrack(key, { volume }),
         reset: () => set(initialState)
       }
     };
