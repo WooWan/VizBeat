@@ -66,10 +66,8 @@ The multitrack player lets you:
 
 ```sh
 pnpm install
-pnpm --filter api db:migrate:local
-pnpm --filter api db:seed:local
 cp apps/api/.dev.vars.example apps/api/.dev.vars   # optional: API_SERVER_URL, IP_ADDRESS_SALT
-pnpm dev   # web on :5173 (proxies /api to the Worker on :8787)
+pnpm dev   # applies local D1 migrations/seeds, web on :5173 (proxies /api to the Worker on :8787)
 ```
 
 To deploy, apply D1 migrations (and default seed on initial setup) and run `pnpm deploy`. Set `API_SERVER_URL` / `IP_ADDRESS_SALT` in the Cloudflare dashboard or via `wrangler secret put` (`keep_vars: true` preserves dashboard variables across deploys).
