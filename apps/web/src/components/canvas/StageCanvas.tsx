@@ -3,7 +3,7 @@ import { MODEL_URLS } from '@/constants/models';
 import type { AudioType } from '@/types/instrument';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Suspense } from 'react';
+import { Fragment, Suspense } from 'react';
 import Instrument from '../3d/Instrument';
 import MusicAnalyzer from '../MusicAnalyzer';
 import Rig from '../3d/Rig';
@@ -34,23 +34,23 @@ export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props
       <Suspense>
         <Rig>
           <StageGround />
-          {instruments.map((instrument) => (
-            <Instrument
-              key={instrument.type}
-              {...instrument}
-              isMuted={mutedTracks.has(instrument.type)}
-              onToggleMute={() => onToggleMute(instrument.type)}
-            />
+          {instruments.map((instrument, index) => (
+            <Fragment key={instrument.type}>
+              <Instrument
+                {...instrument}
+                isMuted={mutedTracks.has(instrument.type)}
+                onToggleMute={() => onToggleMute(instrument.type)}
+              />
+              {audios && (
+                <MusicAnalyzer
+                  audio={audios[index]}
+                  fftSize={128}
+                  centerPos={instrument.analyzer.centerPos}
+                  radius={instrument.analyzer.radius}
+                />
+              )}
+            </Fragment>
           ))}
-          {audios && (
-            <>
-              <MusicAnalyzer audio={audios[0]} fftSize={128} centerPos={[0, -37, 30]} radius={8} />
-              <MusicAnalyzer audio={audios[1]} fftSize={128} centerPos={[32.5, -37, -16.5]} radius={18} />
-              <MusicAnalyzer audio={audios[2]} fftSize={128} centerPos={[75, -37, 10]} radius={8} />
-              <MusicAnalyzer audio={audios[3]} fftSize={128} centerPos={[-75, -37, 10]} radius={0} />
-              <MusicAnalyzer audio={audios[4]} fftSize={128} centerPos={[-32.5, -37, -16.5]} radius={18} />
-            </>
-          )}
         </Rig>
       </Suspense>
       <OrbitControls enableZoom={false} enablePan={false} enableRotate={false} />

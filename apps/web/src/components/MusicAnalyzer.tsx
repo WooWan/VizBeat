@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Bar from './3d/Bar';
 import { Vector3 } from 'three';
@@ -36,7 +36,7 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
       bars.push({ position: new Vector3(x, y, z), theta: theta, color: color });
     }
     return bars;
-  }, [fftSize, radius]);
+  }, [fftSize, radius, centerPos]);
 
   useEffect(() => {
     const connect = () => {
