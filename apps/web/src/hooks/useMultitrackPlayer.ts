@@ -12,16 +12,10 @@ type Props = {
 const TRACK_HEIGHT = 80;
 const INITIAL_VOLUME = 0.5;
 
-const createVolumes = (volume: number): Record<AudioType, number> => ({
-  vocal: volume,
-  drum: volume,
-  guitar: volume,
-  bass: volume,
-  piano: volume,
-  other: volume
-});
+const createVolumes = (volume: number) =>
+  Object.fromEntries(AUDIO_TYPES.map((type) => [type, volume])) as Record<AudioType, number>;
 
-function useWavesurfer({ containerRef, audios, mutedTracks }: Props) {
+export function useMultitrackPlayer({ containerRef, audios, mutedTracks }: Props) {
   const [wavesurfer, setWavesurfer] = useState<Multitrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volumes, setVolumes] = useState(() => createVolumes(INITIAL_VOLUME));
@@ -109,5 +103,3 @@ function useWavesurfer({ containerRef, audios, mutedTracks }: Props) {
 
   return { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume };
 }
-
-export default useWavesurfer;

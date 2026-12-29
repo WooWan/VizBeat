@@ -6,7 +6,7 @@ import { AudioType } from '@/types/instrument';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { calculateIsSolo, toggleMutedTrack } from '@/utils/music';
 import { cn } from '@/lib/utils';
-import useWavesurfer from '@/hooks/useWavesurfer';
+import { useMultitrackPlayer } from '@/hooks/useMultitrackPlayer';
 import AudioDropdown from '@/components/AudioDropdown';
 import { Slider } from '@/components/ui/slider';
 import type { Music } from 'api/contract';
@@ -20,7 +20,7 @@ type Props = {
 
 export default function MultitrackController({ music, audios, mutedTracks, onMutedTracksChange }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
-  const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useWavesurfer({
+  const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
     containerRef: playerRef,
     audios,
     mutedTracks
