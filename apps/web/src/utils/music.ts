@@ -1,8 +1,8 @@
-import { audioTracks } from '@/constants/music';
+import { AUDIO_TYPES } from '@/constants/music';
 import { AudioType } from '@/types/instrument';
 
 export const calculateIsSolo = (audioType: AudioType, mutedTracks: ReadonlySet<AudioType>) =>
-  !mutedTracks.has(audioType) && mutedTracks.size === audioTracks.length - 1;
+  !mutedTracks.has(audioType) && mutedTracks.size === AUDIO_TYPES.length - 1;
 
 export const toggleMutedTrack = (mutedTracks: ReadonlySet<AudioType>, type: AudioType): ReadonlySet<AudioType> => {
   const next = new Set(mutedTracks);

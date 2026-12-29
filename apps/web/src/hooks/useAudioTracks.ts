@@ -1,4 +1,4 @@
-import { audioTracks } from '@/constants/music';
+import { AUDIO_TYPES } from '@/constants/music';
 import { audioTracksQueryOptions } from '@/queries/stage/queryOptions';
 import type { AudioType } from '@/types/instrument';
 import { useQuery } from '@tanstack/react-query';
@@ -15,7 +15,7 @@ export function useAudioTracks(music: Music) {
     const urls: string[] = [];
     const elements = {} as Record<AudioType, HTMLAudioElement>;
 
-    for (const { type } of audioTracks) {
+    for (const type of AUDIO_TYPES) {
       const url = URL.createObjectURL(trackBlobs[type]);
       urls.push(url);
       elements[type] = new Audio(url);

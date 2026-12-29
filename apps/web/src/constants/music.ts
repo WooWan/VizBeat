@@ -1,5 +1,5 @@
 import { INSTRUMENT_URLS } from './models';
-import { AudioTrack, AudioType, InstrumentData } from '@/types/instrument';
+import { AudioType, InstrumentData } from '@/types/instrument';
 import { Vector3 } from 'three';
 const RADIAN = Math.PI / 180;
 
@@ -61,12 +61,4 @@ export const instruments: InstrumentData[] = [
   }
 ];
 
-export const audioTracks: AudioTrack[] = instruments
-  .map((instrument) => ({
-    type: instrument.type as AudioType
-  }))
-  .concat([
-    {
-      type: 'other'
-    }
-  ]);
+export const AUDIO_TYPES: readonly AudioType[] = [...instruments.map(({ type }) => type), 'other'];

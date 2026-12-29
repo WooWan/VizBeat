@@ -1,4 +1,4 @@
-import { audioTracks } from '@/constants/music';
+import { AUDIO_TYPES } from '@/constants/music';
 import type { AudioType } from '@/types/instrument';
 import { type RefObject, useEffect, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
@@ -28,7 +28,7 @@ function useWavesurfer({ containerRef, audios, mutedTracks }: Props) {
 
   useEffect(() => {
     if (!audios) return;
-    const trackAudios = audioTracks.map((track) => audios[track.type]);
+    const trackAudios = AUDIO_TYPES.map((type) => audios[type]);
     const multitrack = Multitrack.create(
       trackAudios.map((audio, index) => ({
         id: index,
@@ -84,8 +84,8 @@ function useWavesurfer({ containerRef, audios, mutedTracks }: Props) {
 
   useEffect(() => {
     if (!wavesurfer) return;
-    audioTracks.forEach((track, index) => {
-      wavesurfer.setTrackVolume(index, mutedTracks.has(track.type) ? 0 : volumes[track.type]);
+    AUDIO_TYPES.forEach((type, index) => {
+      wavesurfer.setTrackVolume(index, mutedTracks.has(type) ? 0 : volumes[type]);
     });
   }, [wavesurfer, volumes, mutedTracks]);
 

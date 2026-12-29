@@ -20,7 +20,3 @@ export type InstrumentData = {
 export type AudioType = InstrumentType | 'other';
 
 export type DownloadType = AudioType | 'original';
-
-export type AudioTrack = {
-  type: AudioType;
-};

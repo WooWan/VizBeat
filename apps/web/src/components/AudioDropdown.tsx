@@ -7,7 +7,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { useToast } from '@/components/ui/use-toast';
-import { audioTracks } from '@/constants/music';
+import { AUDIO_TYPES } from '@/constants/music';
 import { useClickAway } from '@/hooks/useOutsideClick';
 import { AudioType, DownloadType } from '@/types/instrument';
 import { downloadBlob } from '@/utils/downloadBlob';
@@ -41,9 +41,7 @@ function AudioDropdown({ music, mutedTracks }: Props) {
   const downloadMixedTrack = async () => {
     if (!music) return;
 
-    const unmutedMusicMap = audioTracks
-      .filter((track) => !mutedTracks.has(track.type))
-      .map((track) => musicMap[track.type]);
+    const unmutedMusicMap = AUDIO_TYPES.filter((type) => !mutedTracks.has(type)).map((type) => musicMap[type]);
 
     if (!unmutedMusicMap.length) {
       toast({
@@ -111,15 +109,12 @@ function AudioDropdown({ music, mutedTracks }: Props) {
           )}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        {audioTracks.map((audio) => {
-          const title = audio.type;
-          return (
-            <DropdownMenuItem className="flex justify-between" key={title}>
-              <span>{title.charAt(0).toUpperCase() + title.slice(1)}</span>
-              <DownloadIcon onClick={() => downloadSingleTrack(title)} className="h-3.5 w-3.5 cursor-pointer" />
-            </DropdownMenuItem>
-          );
-        })}
+        {AUDIO_TYPES.map((type) => (
+          <DropdownMenuItem className="flex justify-between" key={type}>
+            <span>{type.charAt(0).toUpperCase() + type.slice(1)}</span>
+            <DownloadIcon onClick={() => downloadSingleTrack(type)} className="h-3.5 w-3.5 cursor-pointer" />
+          </DropdownMenuItem>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );

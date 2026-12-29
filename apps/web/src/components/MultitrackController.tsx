@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
-import { audioTracks } from '@/constants/music';
+import { AUDIO_TYPES } from '@/constants/music';
 import { AudioType } from '@/types/instrument';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { calculateIsSolo, toggleMutedTrack } from '@/utils/music';
@@ -26,13 +26,12 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
     mutedTracks
   });
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
-  const allMuted = mutedTracks.size === audioTracks.length;
+  const allMuted = mutedTracks.size === AUDIO_TYPES.length;
 
   const toggleMute = (type: AudioType) => onMutedTracksChange(toggleMutedTrack(mutedTracks, type));
-  const muteAll = () => onMutedTracksChange(new Set(audioTracks.map((track) => track.type)));
+  const muteAll = () => onMutedTracksChange(new Set(AUDIO_TYPES));
   const unmuteAll = () => onMutedTracksChange(new Set());
-  const soloTrack = (type: AudioType) =>
-    onMutedTracksChange(new Set(audioTracks.map((track) => track.type).filter((trackType) => trackType !== type)));
+  const soloTrack = (type: AudioType) => onMutedTracksChange(new Set(AUDIO_TYPES.filter((track) => track !== type)));
 
   return (
     <main>
@@ -74,16 +73,16 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
         </div>
         <section className="flex gap-x-4">
           <ul className="flex h-full flex-col">
-            {audioTracks.map((audio) => {
-              const isMuted = mutedTracks.has(audio.type);
-              const volume = volumes[audio.type];
-              const isSolo = calculateIsSolo(audio.type, mutedTracks);
+            {AUDIO_TYPES.map((type) => {
+              const isMuted = mutedTracks.has(type);
+              const volume = volumes[type];
+              const isSolo = calculateIsSolo(type, mutedTracks);
               return (
-                <li className="flex h-[82px] flex-col justify-center" key={audio.type}>
+                <li className="flex h-[82px] flex-col justify-center" key={type}>
                   <div className="flex items-center justify-between gap-x-1.5 pb-1">
-                    <p className="text-sm text-zinc-100">{audio.type.charAt(0).toUpperCase() + audio.type.slice(1)}</p>
+                    <p className="text-sm text-zinc-100">{type.charAt(0).toUpperCase() + type.slice(1)}</p>
                     <div className="flex items-center gap-x-2">
-                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(audio.type)}>
+                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(type)}>
                         <span
                           className={cn('text-sm text-zinc-100', {
                             'text-yellow-400': isSolo
@@ -93,9 +92,9 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
                         </span>
                       </button>
                       <button
-                        aria-label={`${isMuted ? 'Unmute' : 'Mute'} ${audio.type}`}
+                        aria-label={`${isMuted ? 'Unmute' : 'Mute'} ${type}`}
                         className="text-zinc-200"
-                        onClick={() => toggleMute(audio.type)}
+                        onClick={() => toggleMute(type)}
                       >
                         {isMuted ? <VolumeXIcon className="h-5 w-5" /> : <Volume2Icon className="h-5 w-5" />}
                       </button>
@@ -103,7 +102,7 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
                   </div>
                   <Slider
                     className="w-32"
-                    onValueChange={(v) => setTrackVolume(audio.type, v[0] / 100)}
+                    onValueChange={(v) => setTrackVolume(type, v[0] / 100)}
                     value={[volume * 100]}
                   />
                 </li>
