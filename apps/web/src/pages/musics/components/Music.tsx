@@ -47,8 +47,14 @@ const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
     meshRef.current.position.y = dampFrame(meshRef.current.position.y, y, LERP_FACTOR, delta);
   };
 
-  const resetToOriginalState = (delta: number) => {
+  const resetRotationToIdle = (delta: number) => {
+    meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, 0, LERP_FACTOR, delta);
     meshRef.current.rotation.y = rotationRef.current;
+    meshRef.current.rotation.z = dampFrame(meshRef.current.rotation.z, 0, LERP_FACTOR, delta);
+  };
+
+  const resetToOriginalState = (delta: number) => {
+    resetRotationToIdle(delta);
     updatePosition({ y: originalPosition }, delta);
   };
 
@@ -81,7 +87,7 @@ const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
     if (selectedIdx === index) {
       centerSelectedAlbum(delta);
     } else {
-      meshRef.current.rotation.y = rotationRef.current;
+      resetRotationToIdle(delta);
       adjustPositionRelativeToSelected(delta);
     }
   };
