@@ -24,7 +24,7 @@ export default function MultitrackController({ audios }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
   const audioStates = useStageStore((state) => state.audioTracks);
   const api = useStageStore((state) => state.api);
-  const wavesurfer = useWavesurfer({
+  const { wavesurfer, isPlaying, togglePlay } = useWavesurfer({
     containerRef: playerRef,
     audios
   });
@@ -44,16 +44,6 @@ export default function MultitrackController({ audios }: Props) {
     audioTracks.forEach((audio) => {
       api.updateVolume(audio.type, volume);
     });
-  };
-
-  const pauseAndResumeAll = () => {
-    if (wavesurfer?.isPlaying()) {
-      api.setPlaying(false);
-      wavesurfer.pause();
-    } else {
-      api.setPlaying(true);
-      wavesurfer?.play();
-    }
   };
 
   const muteAll = () => {
@@ -87,7 +77,7 @@ export default function MultitrackController({ audios }: Props) {
         >
           <span>{isPlayerOpen ? 'Hide Controller' : 'Show Controller'}</span>
         </Button>
-        <MusicPlayToggleButton onClick={pauseAndResumeAll} className="relative right-0" />
+        <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative right-0" />
       </div>
       <div
         className={cn('fixed inset-0 bg-background/50 opacity-30 backdrop-blur-xs', {
@@ -112,7 +102,7 @@ export default function MultitrackController({ audios }: Props) {
             <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
-            <MusicPlayToggleButton onClick={pauseAndResumeAll} className="relative h-6 w-6" />
+            <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
             {music && <AudioDropdown music={music} />}
           </section>
         </div>

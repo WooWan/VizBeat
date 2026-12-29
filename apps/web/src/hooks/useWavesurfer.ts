@@ -1,17 +1,16 @@
-import { useStageStore } from '@/store/stage';
-import React, { useEffect, useState } from 'react';
+import { type RefObject, useEffect, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
 
 type Props = {
-  containerRef: React.RefObject<HTMLDivElement>;
+  containerRef: RefObject<HTMLDivElement>;
   audios?: HTMLAudioElement[];
 };
 
 const TRACK_HEIGHT = 80;
 
 function useWavesurfer({ containerRef, audios }: Props) {
-  const api = useStageStore((state) => state.api);
-  const [wavesurfer, setWavesurfer] = useState<Multitrack>(null!);
+  const [wavesurfer, setWavesurfer] = useState<Multitrack | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
 
   useEffect(() => {
     if (!audios) return;
@@ -56,17 +55,29 @@ function useWavesurfer({ containerRef, audios }: Props) {
         audios.forEach((audio) => audio.pause());
         return;
       }
-      api.setPlaying(true);
+      setIsPlaying(true);
       multitrack.play();
     });
 
     return () => {
       cancelled = true;
       multitrack.destroy();
+      setWavesurfer(null);
+      setIsPlaying(false);
     };
-  }, [containerRef, audios, api]);
+  }, [containerRef, audios]);
 
-  return wavesurfer;
+  const togglePlay = () => {
+    if (isPlaying) {
+      wavesurfer?.pause();
+      setIsPlaying(false);
+    } else {
+      wavesurfer?.play();
+      setIsPlaying(true);
+    }
+  };
+
+  return { wavesurfer, isPlaying, togglePlay };
 }
 
 export default useWavesurfer;
