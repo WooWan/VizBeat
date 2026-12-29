@@ -1,8 +1,5 @@
-import { AudioTracks } from '@/store/stage';
+import { audioTracks } from '@/constants/music';
 import { AudioType } from '@/types/instrument';
 
-export const calculateIsSolo = (audioType: AudioType, audioMap: AudioTracks) => {
-  if (audioMap[audioType].isMuted) return false;
-
-  return Object.entries(audioMap).every(([type, state]) => audioType === type || state.isMuted);
-};
+export const calculateIsSolo = (audioType: AudioType, mutedTracks: ReadonlySet<AudioType>) =>
+  !mutedTracks.has(audioType) && mutedTracks.size === audioTracks.length - 1;

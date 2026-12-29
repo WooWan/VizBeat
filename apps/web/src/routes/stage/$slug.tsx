@@ -1,12 +1,14 @@
 import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
 import { MODEL_URLS } from '@/constants/models';
+import { audioTracks } from '@/constants/music';
 import { useStageAudios } from '@/hooks/useStageAudios';
 import { audioTracksQueryOptions, musicQueryOptions } from '@/queries/stage/queryOptions';
-import { useStageStore } from '@/store/stage';
+import type { AudioType } from '@/types/instrument';
 import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import type { Music } from 'api/contract';
+import { useState } from 'react';
 
 export const Route = createFileRoute('/stage/$slug')({
   loader: ({ context, params, preload }) => {
@@ -45,16 +47,39 @@ function StageError() {
 
 function StagePage() {
   const music = Route.useLoaderData();
+  return <StageContent key={music.id} music={music} />;
+}
+
+function StageContent({ music }: { music: Music }) {
   const { data: blobs } = useQuery(audioTracksQueryOptions(music));
   const audios = useStageAudios(blobs);
-  const api = useStageStore((state) => state.api);
+  const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
 
-  useEffect(() => () => api.reset(), [api]);
+  const toggleMute = (type: AudioType) => {
+    setMutedTracks((prev) => {
+      const next = new Set(prev);
+      if (next.has(type)) next.delete(type);
+      else next.add(type);
+      return next;
+    });
+  };
+
+  const muteAll = () => setMutedTracks(new Set(audioTracks.map((track) => track.type)));
+  const unmuteAll = () => setMutedTracks(new Set());
+  const soloTrack = (type: AudioType) =>
+    setMutedTracks(new Set(audioTracks.map((track) => track.type).filter((trackType) => trackType !== type)));
 
   return (
     <>
-      <StageCanvas audios={audios} />
-      <MultitrackController audios={audios} />
+      <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
+      <MultitrackController
+        audios={audios}
+        mutedTracks={mutedTracks}
+        onToggleMute={toggleMute}
+        onMuteAll={muteAll}
+        onUnmuteAll={unmuteAll}
+        onSoloTrack={soloTrack}
+      />
     </>
   );
 }

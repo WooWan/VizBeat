@@ -1,5 +1,6 @@
 import { instruments } from '@/constants/music';
 import { MODEL_URLS } from '@/constants/models';
+import type { AudioType } from '@/types/instrument';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { Suspense } from 'react';
@@ -10,9 +11,11 @@ import StageGround from '../3d/StageGround';
 
 type Props = {
   audios?: HTMLAudioElement[];
+  mutedTracks: ReadonlySet<AudioType>;
+  onToggleMute: (type: AudioType) => void;
 };
 
-export default function StageCanvas({ audios }: Props) {
+export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props) {
   // 모듈 최상단에서 부르면 라우트를 미리 로드할 때 디코딩까지 실행된다.
   MODEL_URLS.forEach((url) => useGLTF.preload(url));
 
@@ -32,7 +35,12 @@ export default function StageCanvas({ audios }: Props) {
         <Rig>
           <StageGround />
           {instruments.map((instrument) => (
-            <Instrument key={instrument.type} {...instrument} />
+            <Instrument
+              key={instrument.type}
+              {...instrument}
+              isMuted={mutedTracks.has(instrument.type)}
+              onToggleMute={() => onToggleMute(instrument.type)}
+            />
           ))}
           {audios && (
             <>
