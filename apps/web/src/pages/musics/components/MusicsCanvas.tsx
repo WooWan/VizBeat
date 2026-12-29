@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, ScrollControls } from '@react-three/drei';
 import MusicList from '@/pages/musics/components/MusicList';
@@ -17,7 +18,7 @@ export default function MusicsCanvas({ selectedId, onToggle, onClear }: Props) {
   const matches = useMediaQuery(mediaQuery.LG);
 
   return (
-    <section className="relative flex justify-center">
+    <section className="relative flex justify-center bg-gradient-to-b from-[#d8d3e6] via-[#c7bbc9] to-[#8f7982]">
       <StageRedirectButton selectedId={selectedId} />
       <Canvas
         className="scrollbar-hide"
@@ -27,9 +28,13 @@ export default function MusicsCanvas({ selectedId, onToggle, onClear }: Props) {
           fov: 100
         }}
       >
-        <Environment files={'/background/dawn.hdr'} background blur={0.6} />
+        <Suspense fallback={null}>
+          <Environment files={'/background/dawn.hdr'} background blur={0.6} />
+        </Suspense>
         <ScrollControls damping={0}>
-          <MusicList selectedId={selectedId} onToggle={onToggle} onClear={onClear} />
+          <Suspense fallback={null}>
+            <MusicList selectedId={selectedId} onToggle={onToggle} onClear={onClear} />
+          </Suspense>
         </ScrollControls>
         <ambientLight />
       </Canvas>
