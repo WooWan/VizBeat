@@ -1,5 +1,5 @@
 import type { AnimationGeneratorType, Variants } from 'motion/react';
-import { Direction } from '@/types/Axis';
+import type { Direction } from '@/types/Axis';
 
 export const navVariants: Variants = {
   hidden: {

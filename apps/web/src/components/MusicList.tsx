@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useScroll } from '@react-three/drei';
 import MusicAlbum from '@/components/Music';
 import { useFrame } from '@react-three/fiber';
-import { Group } from 'three';
+import type { Group } from 'three';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/queries/musics/queryOptions';
 import { dampFrame } from '@/utils/frameMotion';

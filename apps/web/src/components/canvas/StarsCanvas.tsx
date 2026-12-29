@@ -2,7 +2,7 @@ import { createPointsInSphere } from '@/utils/createPointsInSphere';
 import { PointMaterial, Points, Preload } from '@react-three/drei';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Suspense, useRef, useState } from 'react';
-import { Points as PointsType } from 'three';
+import type { Points as PointsType } from 'three';
 
 const STAR_COUNT = 1667;
 const STAR_SPHERE_RADIUS = 1.2;

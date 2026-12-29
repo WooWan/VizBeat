@@ -1,12 +1,12 @@
 import React, { useEffect } from 'react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
-import * as v from 'valibot';
+import type * as v from 'valibot';
 import { valibotResolver } from '@hookform/resolvers/valibot';
 import { useForm } from 'react-hook-form';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { MusicUpload } from '@/types/music';
+import type { MusicUpload } from '@/types/music';
 import { useMutation } from '@tanstack/react-query';
 import { separateMusicMutationOptions } from '@/queries/musics/mutationOptions';
 import { musicUploadSchema } from '@/schema';

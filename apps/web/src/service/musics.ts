@@ -1,5 +1,5 @@
 import { apiClient } from '@/service/apiClient';
-import { MusicUpload, YoutubeMusic } from '@/types/music';
+import type { MusicUpload, YoutubeMusic } from '@/types/music';
 import { isUploadWithFile, isUploadWithYoutube } from '@/utils/typeGuards';
 import type { Music } from 'api/contract';
 import ky from 'ky';

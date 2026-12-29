@@ -1,7 +1,9 @@
-import { Mesh, TextureLoader } from 'three';
-import { ThreeEvent, useFrame, useLoader } from '@react-three/fiber';
+import type { Mesh } from 'three';
+import { TextureLoader } from 'three';
+import type { ThreeEvent } from '@react-three/fiber';
+import { useFrame, useLoader } from '@react-three/fiber';
 import { useRef } from 'react';
-import { MeshAxis, YAxis } from '@/types/Axis';
+import type { MeshAxis, YAxis } from '@/types/Axis';
 import type { Music } from 'api/contract';
 import { dampFrame, stepFrame } from '@/utils/frameMotion';
 

@@ -1,4 +1,4 @@
-import { Vector3 } from 'three';
+import type { Vector3 } from 'three';
 
 type InstrumentType = 'vocal' | 'guitar' | 'drum' | 'piano' | 'bass';
 

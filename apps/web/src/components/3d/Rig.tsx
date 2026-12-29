@@ -1,6 +1,6 @@
 import { useFrame } from '@react-three/fiber';
 import React, { useRef } from 'react';
-import { Group } from 'three';
+import type { Group } from 'three';
 import { dampFrame } from '@/utils/frameMotion';
 
 type Props = {

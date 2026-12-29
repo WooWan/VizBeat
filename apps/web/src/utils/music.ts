@@ -1,5 +1,5 @@
 import { AUDIO_TYPES } from '@/constants/music';
-import { AudioType } from '@/types/instrument';
+import type { AudioType } from '@/types/instrument';
 
 export const calculateIsSolo = (audioType: AudioType, mutedTracks: ReadonlySet<AudioType>) =>
   !mutedTracks.has(audioType) && mutedTracks.size === AUDIO_TYPES.length - 1;

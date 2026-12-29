@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { musicSearchQueryOptions } from '@/queries/musics/queryOptions';
 import { cn } from '@/lib/utils';
-import { MusicUpload, YoutubeMusic } from '@/types/music';
+import type { MusicUpload, YoutubeMusic } from '@/types/music';
 import { XIcon } from 'lucide-react';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useState } from 'react';
