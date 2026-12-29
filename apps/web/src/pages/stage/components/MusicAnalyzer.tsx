@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Bar from '@/pages/stage/components/3d/Bar';
 import { Vector3 } from 'three';
@@ -10,16 +10,16 @@ type Props = {
   audio: HTMLAudioElement;
 };
 
-type AudioNode = {
+type AudioNodes = {
   audioContext: AudioContext;
   sourceNode: MediaElementAudioSourceNode;
   analyzerNode: AnalyserNode;
 };
 
-const audioNodeCache = new WeakMap<HTMLAudioElement, AudioNode>();
+const audioNodeCache = new WeakMap<HTMLAudioElement, AudioNodes>();
 
 export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Props) {
-  const [audioMap, setAudioMap] = useState<AudioNode | null>(null);
+  const analyzerRef = useRef<AnalyserNode | null>(null);
   const dataArrayRef = useRef<Uint8Array | null>(null);
   const meanRef = useRef(0);
   const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
@@ -58,7 +58,7 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
         void nodes.audioContext.resume();
       }
 
-      setAudioMap(nodes);
+      analyzerRef.current = nodes.analyzerNode;
     };
 
     if (!audio.paused) {
@@ -66,11 +66,14 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
     }
 
     audio.addEventListener('play', connect);
-    return () => audio.removeEventListener('play', connect);
+    return () => {
+      audio.removeEventListener('play', connect);
+      analyzerRef.current = null;
+    };
   }, [audio, fftSize]);
 
   useFrame(() => {
-    const analyzerNode = audioMap?.analyzerNode;
+    const analyzerNode = analyzerRef.current;
     if (!analyzerNode) return;
 
     analyzerNode.getByteTimeDomainData(newData);
