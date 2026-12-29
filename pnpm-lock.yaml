@@ -306,9 +306,6 @@ importers:
       wavesurfer-multitrack:
         specifier: ^0.2.0
         version: 0.2.3
-      zustand:
-        specifier: ^5.1.0
-        version: 5.1.0(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
       '@faker-js/faker':
         specifier: ^8.4.1

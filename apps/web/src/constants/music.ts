@@ -1,5 +1,5 @@
 import { INSTRUMENT_URLS } from './models';
-import { AudioTrack, AudioType, InstrumentData } from '@/types/instrument';
+import { AudioType, InstrumentData } from '@/types/instrument';
 import { Vector3 } from 'three';
 const RADIAN = Math.PI / 180;
 
@@ -12,7 +12,8 @@ export const instruments: InstrumentData[] = [
     url: INSTRUMENT_URLS.vocal,
     spotLightTarget: new Vector3(0, 0, 300),
     spotLightPosition: new Vector3(0, 60, 30),
-    spotLightAngle: 0.25
+    spotLightAngle: 0.25,
+    analyzer: { centerPos: [0, -37, 30], radius: 8 }
   },
   {
     type: 'drum',
@@ -22,7 +23,8 @@ export const instruments: InstrumentData[] = [
     url: INSTRUMENT_URLS.drum,
     spotLightTarget: new Vector3(320, 0, -100),
     spotLightPosition: new Vector3(32, 60, 10),
-    spotLightAngle: 0.32
+    spotLightAngle: 0.32,
+    analyzer: { centerPos: [32.5, -37, -16.5], radius: 18 }
   },
   {
     type: 'guitar',
@@ -32,7 +34,8 @@ export const instruments: InstrumentData[] = [
     url: INSTRUMENT_URLS.guitar,
     spotLightTarget: new Vector3(750, 0, 100),
     spotLightPosition: new Vector3(75, 60, 10),
-    spotLightAngle: 0.22
+    spotLightAngle: 0.22,
+    analyzer: { centerPos: [75, -37, 10], radius: 8 }
   },
   {
     type: 'bass',
@@ -42,7 +45,8 @@ export const instruments: InstrumentData[] = [
     url: INSTRUMENT_URLS.bass,
     spotLightTarget: new Vector3(-750, 0, 100),
     spotLightPosition: new Vector3(-75, 60, 10),
-    spotLightAngle: 0.22
+    spotLightAngle: 0.22,
+    analyzer: { centerPos: [-75, -37, 10], radius: 0 }
   },
   {
     type: 'piano',
@@ -52,16 +56,9 @@ export const instruments: InstrumentData[] = [
     url: INSTRUMENT_URLS.piano,
     spotLightTarget: new Vector3(-320, 0, -100),
     spotLightPosition: new Vector3(-32, 60, 10),
-    spotLightAngle: 0.32
+    spotLightAngle: 0.32,
+    analyzer: { centerPos: [-32.5, -37, -16.5], radius: 18 }
   }
 ];
 
-export const audioTracks: AudioTrack[] = instruments
-  .map((instrument) => ({
-    type: instrument.type as AudioType
-  }))
-  .concat([
-    {
-      type: 'other'
-    }
-  ]);
+export const AUDIO_TYPES: readonly AudioType[] = [...instruments.map(({ type }) => type), 'other'];

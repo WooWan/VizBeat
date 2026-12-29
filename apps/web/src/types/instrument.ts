@@ -11,12 +11,12 @@ export type InstrumentData = {
   spotLightTarget: Vector3;
   spotLightPosition: Vector3;
   spotLightAngle: number;
+  analyzer: {
+    centerPos: [number, number, number];
+    radius: number;
+  };
 };
 
 export type AudioType = InstrumentType | 'other';
 
 export type DownloadType = AudioType | 'original';
-
-export type AudioTrack = {
-  type: AudioType;
-};

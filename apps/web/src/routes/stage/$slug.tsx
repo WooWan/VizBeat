@@ -1,11 +1,13 @@
 import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
 import { MODEL_URLS } from '@/constants/models';
-import { audioTracksQueryOptions, musicQueryOptions } from '@/queries/stage/queryOptions';
-import { useStageStore } from '@/store/stage';
-import { useQuery } from '@tanstack/react-query';
+import { useAudioTracks } from '@/hooks/useAudioTracks';
+import { musicQueryOptions } from '@/queries/stage/queryOptions';
+import type { AudioType } from '@/types/instrument';
+import { toggleMutedTrack } from '@/utils/music';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import type { Music } from 'api/contract';
+import { useState } from 'react';
 
 export const Route = createFileRoute('/stage/$slug')({
   loader: ({ context, params, preload }) => {
@@ -44,16 +46,24 @@ function StageError() {
 
 function StagePage() {
   const music = Route.useLoaderData();
-  const { data: blobs } = useQuery(audioTracksQueryOptions(music));
-  const audios = blobs?.map((blob) => new Audio(URL.createObjectURL(blob)));
-  const api = useStageStore((state) => state.api);
+  return <StageContent key={music.id} music={music} />;
+}
 
-  useEffect(() => () => api.reset(), [api]);
+function StageContent({ music }: { music: Music }) {
+  const audios = useAudioTracks(music);
+  const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
+
+  const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));
 
   return (
     <>
-      <StageCanvas audios={audios} />
-      <MultitrackController audios={audios} />
+      <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
+      <MultitrackController
+        music={music}
+        audios={audios}
+        mutedTracks={mutedTracks}
+        onMutedTracksChange={setMutedTracks}
+      />
     </>
   );
 }

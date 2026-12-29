@@ -1,93 +1,37 @@
-import { useStageStore } from '@/store/stage';
-import React, { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
-import { audioTracks } from '@/constants/music';
+import { AUDIO_TYPES } from '@/constants/music';
 import { AudioType } from '@/types/instrument';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
-import { calculateIsSolo } from '@/utils/music';
+import { calculateIsSolo, toggleMutedTrack } from '@/utils/music';
 import { cn } from '@/lib/utils';
-import useWavesurfer from '@/hooks/useWavesurfer';
-import { useQuery } from '@tanstack/react-query';
-import { musicQueryOptions } from '@/queries/stage/queryOptions';
-import { useParams } from '@tanstack/react-router';
+import { useMultitrackPlayer } from '@/hooks/useMultitrackPlayer';
 import AudioDropdown from '@/components/AudioDropdown';
 import { Slider } from '@/components/ui/slider';
+import type { Music } from 'api/contract';
 
 type Props = {
-  audios?: HTMLAudioElement[];
+  music: Music;
+  audios?: Record<AudioType, HTMLAudioElement>;
+  mutedTracks: ReadonlySet<AudioType>;
+  onMutedTracksChange: (mutedTracks: ReadonlySet<AudioType>) => void;
 };
 
-export default function MultitrackController({ audios }: Props) {
-  const { slug } = useParams({ from: '/stage/$slug' });
-  const { data: music } = useQuery(musicQueryOptions(slug));
+export default function MultitrackController({ music, audios, mutedTracks, onMutedTracksChange }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
-  const audioStates = useStageStore((state) => state.audioTracks);
-  const api = useStageStore((state) => state.api);
-  const wavesurfer = useWavesurfer({
+  const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
     containerRef: playerRef,
-    audios
+    audios,
+    mutedTracks
   });
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
-  const allMuted = Object.values(audioStates).every((audio) => audio.isMuted);
+  const allMuted = mutedTracks.size === AUDIO_TYPES.length;
 
-  useEffect(() => {
-    if (!wavesurfer) return;
-    audioTracks.forEach((track, index) => {
-      const { isMuted, volume } = audioStates[track.type];
-      wavesurfer.setTrackVolume(index, isMuted ? 0 : volume);
-    });
-  }, [audioStates, wavesurfer]);
-
-  const updateMasterVolume = (volumes: number[]) => {
-    const volume = volumes[0] / 100;
-    audioTracks.forEach((audio, index) => {
-      api.updateVolume(audio.type, volume);
-      wavesurfer.setTrackVolume(index, volume);
-    });
-  };
-
-  const pauseAndResumeAll = () => {
-    if (wavesurfer?.isPlaying()) {
-      api.setPlaying(false);
-      wavesurfer.pause();
-    } else {
-      api.setPlaying(true);
-      wavesurfer?.play();
-    }
-  };
-
-  const muteAll = () => {
-    audioTracks.forEach((audio, index) => {
-      api.muteAudio(audio.type);
-      wavesurfer.setTrackVolume(index, 0);
-    });
-  };
-
-  const unmuteAll = () => {
-    audioTracks.forEach((audio, index) => {
-      api.unMuteAudio(audio.type);
-      wavesurfer.setTrackVolume(index, audioStates[audio.type].volume);
-    });
-  };
-
-  const updateTrackVolume = (type: AudioType, volume: number) => {
-    const audioIndex = audioTracks.findIndex((audio) => audio.type === type);
-    api.updateVolume(type, volume);
-    wavesurfer.setTrackVolume(audioIndex, volume);
-  };
-
-  const soloTrack = (type: string) => {
-    audioTracks.forEach((audio, index) => {
-      if (audio.type === type) {
-        api.unMuteAudio(audio.type);
-        wavesurfer.setTrackVolume(index, audioStates[audio.type].volume);
-      } else {
-        api.muteAudio(audio.type);
-        wavesurfer.setTrackVolume(index, 0);
-      }
-    });
-  };
+  const toggleMute = (type: AudioType) => onMutedTracksChange(toggleMutedTrack(mutedTracks, type));
+  const muteAll = () => onMutedTracksChange(new Set(AUDIO_TYPES));
+  const unmuteAll = () => onMutedTracksChange(new Set());
+  const soloTrack = (type: AudioType) => onMutedTracksChange(new Set(AUDIO_TYPES.filter((track) => track !== type)));
 
   return (
     <main>
@@ -98,7 +42,7 @@ export default function MultitrackController({ audios }: Props) {
         >
           <span>{isPlayerOpen ? 'Hide Controller' : 'Show Controller'}</span>
         </Button>
-        <MusicPlayToggleButton onClick={pauseAndResumeAll} className="relative right-0" />
+        <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative right-0" />
       </div>
       <div
         className={cn('fixed inset-0 bg-background/50 opacity-30 backdrop-blur-xs', {
@@ -117,27 +61,28 @@ export default function MultitrackController({ audios }: Props) {
         <div className="flex gap-x-1.5">
           <div className="flex flex-col gap-y-1 pb-2">
             <h4 className="text-base text-zinc-100">Master</h4>
-            <Slider className="w-32" onValueChange={updateMasterVolume} defaultValue={[50]} />
+            <Slider className="w-32" onValueChange={(v) => setMasterVolume(v[0] / 100)} defaultValue={[50]} />
           </div>
           <section className="flex items-end gap-x-3 pb-2 pl-2">
             <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
-            <MusicPlayToggleButton onClick={pauseAndResumeAll} className="relative h-6 w-6" />
-            {music && <AudioDropdown music={music} />}
+            <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
+            <AudioDropdown music={music} mutedTracks={mutedTracks} />
           </section>
         </div>
         <section className="flex gap-x-4">
           <ul className="flex h-full flex-col">
-            {audioTracks.map((audio) => {
-              const { isMuted, volume } = audioStates[audio.type];
-              const isSolo = calculateIsSolo(audio.type, audioStates);
+            {AUDIO_TYPES.map((type) => {
+              const isMuted = mutedTracks.has(type);
+              const volume = volumes[type];
+              const isSolo = calculateIsSolo(type, mutedTracks);
               return (
-                <li className="flex h-[82px] flex-col justify-center" key={audio.type}>
+                <li className="flex h-[82px] flex-col justify-center" key={type}>
                   <div className="flex items-center justify-between gap-x-1.5 pb-1">
-                    <p className="text-sm text-zinc-100">{audio.type.charAt(0).toUpperCase() + audio.type.slice(1)}</p>
+                    <p className="text-sm text-zinc-100">{type.charAt(0).toUpperCase() + type.slice(1)}</p>
                     <div className="flex items-center gap-x-2">
-                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(audio.type)}>
+                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(type)}>
                         <span
                           className={cn('text-sm text-zinc-100', {
                             'text-yellow-400': isSolo
@@ -147,9 +92,9 @@ export default function MultitrackController({ audios }: Props) {
                         </span>
                       </button>
                       <button
-                        aria-label={`${isMuted ? 'Unmute' : 'Mute'} ${audio.type}`}
+                        aria-label={`${isMuted ? 'Unmute' : 'Mute'} ${type}`}
                         className="text-zinc-200"
-                        onClick={() => (isMuted ? api.unMuteAudio(audio.type) : api.muteAudio(audio.type))}
+                        onClick={() => toggleMute(type)}
                       >
                         {isMuted ? <VolumeXIcon className="h-5 w-5" /> : <Volume2Icon className="h-5 w-5" />}
                       </button>
@@ -157,7 +102,7 @@ export default function MultitrackController({ audios }: Props) {
                   </div>
                   <Slider
                     className="w-32"
-                    onValueChange={(v) => updateTrackVolume(audio.type, v[0] / 100)}
+                    onValueChange={(v) => setTrackVolume(type, v[0] / 100)}
                     value={[volume * 100]}
                   />
                 </li>

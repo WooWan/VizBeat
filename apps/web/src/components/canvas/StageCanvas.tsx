@@ -1,18 +1,21 @@
 import { instruments } from '@/constants/music';
 import { MODEL_URLS } from '@/constants/models';
+import type { AudioType } from '@/types/instrument';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import React, { Suspense } from 'react';
+import { Fragment, Suspense } from 'react';
 import Instrument from '../3d/Instrument';
 import MusicAnalyzer from '../MusicAnalyzer';
 import Rig from '../3d/Rig';
 import StageGround from '../3d/StageGround';
 
 type Props = {
-  audios?: HTMLAudioElement[];
+  audios?: Record<AudioType, HTMLAudioElement>;
+  mutedTracks: ReadonlySet<AudioType>;
+  onToggleMute: (type: AudioType) => void;
 };
 
-export default function StageCanvas({ audios }: Props) {
+export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props) {
   // 모듈 최상단에서 부르면 라우트를 미리 로드할 때 디코딩까지 실행된다.
   MODEL_URLS.forEach((url) => useGLTF.preload(url));
 
@@ -32,17 +35,22 @@ export default function StageCanvas({ audios }: Props) {
         <Rig>
           <StageGround />
           {instruments.map((instrument) => (
-            <Instrument key={instrument.type} {...instrument} />
+            <Fragment key={instrument.type}>
+              <Instrument
+                {...instrument}
+                isMuted={mutedTracks.has(instrument.type)}
+                onToggleMute={() => onToggleMute(instrument.type)}
+              />
+              {audios && (
+                <MusicAnalyzer
+                  audio={audios[instrument.type]}
+                  fftSize={128}
+                  centerPos={instrument.analyzer.centerPos}
+                  radius={instrument.analyzer.radius}
+                />
+              )}
+            </Fragment>
           ))}
-          {audios && (
-            <>
-              <MusicAnalyzer audio={audios[0]} fftSize={128} centerPos={[0, -37, 30]} radius={8} />
-              <MusicAnalyzer audio={audios[1]} fftSize={128} centerPos={[32.5, -37, -16.5]} radius={18} />
-              <MusicAnalyzer audio={audios[2]} fftSize={128} centerPos={[75, -37, 10]} radius={8} />
-              <MusicAnalyzer audio={audios[3]} fftSize={128} centerPos={[-75, -37, 10]} radius={0} />
-              <MusicAnalyzer audio={audios[4]} fftSize={128} centerPos={[-32.5, -37, -16.5]} radius={18} />
-            </>
-          )}
         </Rig>
       </Suspense>
       <OrbitControls enableZoom={false} enablePan={false} enableRotate={false} />
