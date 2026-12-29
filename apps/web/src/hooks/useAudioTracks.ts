@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
 import { useEffect, useState } from 'react';
 
-export function useStageAudios(music: Music) {
+export function useAudioTracks(music: Music) {
   const { data: trackBlobs } = useQuery(audioTracksQueryOptions(music));
   const [audios, setAudios] = useState<Record<AudioType, HTMLAudioElement>>();
 

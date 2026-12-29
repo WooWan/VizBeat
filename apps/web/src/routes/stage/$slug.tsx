@@ -1,7 +1,7 @@
 import StageCanvas from '@/components/canvas/StageCanvas';
 import MultitrackController from '@/components/MultitrackController';
 import { MODEL_URLS } from '@/constants/models';
-import { useStageAudios } from '@/hooks/useStageAudios';
+import { useAudioTracks } from '@/hooks/useAudioTracks';
 import { musicQueryOptions } from '@/queries/stage/queryOptions';
 import type { AudioType } from '@/types/instrument';
 import { toggleMutedTrack } from '@/utils/music';
@@ -50,7 +50,7 @@ function StagePage() {
 }
 
 function StageContent({ music }: { music: Music }) {
-  const audios = useStageAudios(music);
+  const audios = useAudioTracks(music);
   const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
 
   const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));
