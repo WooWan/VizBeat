@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useRef } from 'react';
 import { useScroll } from '@react-three/drei';
 import MusicAlbum from '@/pages/musics/components/Music';
 import { useFrame } from '@react-three/fiber';
@@ -19,10 +19,7 @@ const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
   const prevScrollRef = useRef<number | null>(null);
   const scroll = useScroll();
 
-  const selectedIdx = useMemo(
-    () => (musics && selectedId ? musics.findIndex((music) => music.id === selectedId) : -1),
-    [musics, selectedId]
-  );
+  const selectedIdx = musics && selectedId ? musics.findIndex((music) => music.id === selectedId) : -1;
 
   useFrame((_, delta) => {
     if (!musics) return;

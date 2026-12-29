@@ -1,5 +1,5 @@
 import type { SetStateAction } from 'react';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { CloudUploadIcon } from 'lucide-react';
 import type { MusicUpload } from '@/pages/musics/types/music';
 
@@ -9,6 +9,8 @@ type Props = {
 };
 
 type DragState = 'idle' | 'accept' | 'reject';
+
+const loadMusicMetadata = () => import('music-metadata');
 
 const getDraggedFileCount = (dataTransfer: DataTransfer) => {
   if (dataTransfer.items?.length) {
@@ -21,31 +23,28 @@ const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
   const [dragState, setDragState] = useState<DragState>('idle');
   const dragDepthRef = useRef(0);
 
-  const processMusicFile = useCallback(
-    async (file: File | undefined) => {
-      if (!file) return;
+  const processMusicFile = async (file: File | undefined) => {
+    if (!file) return;
 
-      const { parseBlob } = await import('music-metadata');
-      const audio = await parseBlob(file);
-      const cover = audio.common.picture?.[0];
+    const { parseBlob } = await loadMusicMetadata();
+    const audio = await parseBlob(file);
+    const cover = audio.common.picture?.[0];
 
-      setSelectedTrack({
-        id: '',
-        title: audio.common.title ?? '',
-        artist: audio.common.artist ?? '',
-        albumCover: new Blob([(cover?.data ?? '') as BlobPart]),
-        audioFile: file
-      });
-      setImagePreview(
-        URL.createObjectURL(
-          new Blob([(cover?.data ?? '') as BlobPart], {
-            type: cover?.format
-          })
-        )
-      );
-    },
-    [setSelectedTrack, setImagePreview]
-  );
+    setSelectedTrack({
+      id: '',
+      title: audio.common.title ?? '',
+      artist: audio.common.artist ?? '',
+      albumCover: new Blob([(cover?.data ?? '') as BlobPart]),
+      audioFile: file
+    });
+    setImagePreview(
+      URL.createObjectURL(
+        new Blob([(cover?.data ?? '') as BlobPart], {
+          type: cover?.format
+        })
+      )
+    );
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

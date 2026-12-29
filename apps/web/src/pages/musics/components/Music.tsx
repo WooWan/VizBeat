@@ -2,7 +2,7 @@ import type { Mesh } from 'three';
 import { TextureLoader } from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import { useFrame, useLoader } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import type { Music } from 'api/contract';
 import { dampFrame, stepFrame } from '@/shared/utils/frameMotion';
 
@@ -26,10 +26,16 @@ type Props = {
 
 const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
   const originalPosition = -index * 1.5;
-  const rotationRef = useRef(RADIAN * 5 * index);
+  const initialRotation = RADIAN * 5 * index;
+  const rotationRef = useRef(initialRotation);
   const meshRef = useRef<Mesh>(null!);
   const cover = useLoader(TextureLoader, music.albumCover);
   const texture = useLoader(TextureLoader, '/images/cdtexture.jpg');
+
+  useLayoutEffect(() => {
+    meshRef.current.position.set(0, originalPosition, 0);
+    meshRef.current.rotation.set(0, initialRotation, 0);
+  }, [originalPosition, initialRotation]);
 
   const updateRotation = ({ x, y, z }: MeshAxis, delta: number) => {
     meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, x, LERP_FACTOR, delta);
@@ -41,8 +47,14 @@ const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
     meshRef.current.position.y = dampFrame(meshRef.current.position.y, y, LERP_FACTOR, delta);
   };
 
-  const resetToOriginalState = (delta: number) => {
+  const resetRotationToIdle = (delta: number) => {
+    meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, 0, LERP_FACTOR, delta);
     meshRef.current.rotation.y = rotationRef.current;
+    meshRef.current.rotation.z = dampFrame(meshRef.current.rotation.z, 0, LERP_FACTOR, delta);
+  };
+
+  const resetToOriginalState = (delta: number) => {
+    resetRotationToIdle(delta);
     updatePosition({ y: originalPosition }, delta);
   };
 
@@ -75,7 +87,7 @@ const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
     if (selectedIdx === index) {
       centerSelectedAlbum(delta);
     } else {
-      meshRef.current.rotation.y = rotationRef.current;
+      resetRotationToIdle(delta);
       adjustPositionRelativeToSelected(delta);
     }
   };
@@ -94,12 +106,7 @@ const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
       onPointerOver={() => (document.body.style.cursor = 'pointer')}
       onPointerOut={() => (document.body.style.cursor = 'auto')}
     >
-      <mesh
-        position={[0, originalPosition, 0]}
-        rotation={[0, rotationRef.current, 0]}
-        ref={meshRef}
-        onClick={selectAlbum}
-      >
+      <mesh ref={meshRef} onClick={selectAlbum}>
         <boxGeometry args={[10, 0.7, 10]} />
         <meshBasicMaterial attach="material-0" map={texture} />
         <meshBasicMaterial attach="material-1" map={texture} />

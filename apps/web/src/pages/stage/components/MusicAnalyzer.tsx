@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Bar from '@/pages/stage/components/3d/Bar';
 import { Vector3 } from 'three';
@@ -22,21 +22,18 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   const [audioMap, setAudioMap] = useState<AudioNode | null>(null);
   const dataArrayRef = useRef<Uint8Array | null>(null);
   const meanRef = useRef(0);
-  const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
+  const newData = new Uint8Array(fftSize);
 
-  const bars = useMemo(() => {
-    const bars = [];
-    for (let i = 0; i < fftSize; i++) {
-      const theta = (i / fftSize) * 2 * Math.PI;
-      const x = centerPos[0] + radius * Math.cos(theta);
-      const y = centerPos[1];
-      const z = centerPos[2] + radius * Math.sin(theta);
-      const hue = (i / fftSize) * 360; // Vary hue based on position in array
-      const color = `hsl(${hue}, 100%, 50%)`; //
-      bars.push({ position: new Vector3(x, y, z), theta: theta, color: color });
-    }
-    return bars;
-  }, [fftSize, radius, centerPos]);
+  const bars = [];
+  for (let i = 0; i < fftSize; i++) {
+    const theta = (i / fftSize) * 2 * Math.PI;
+    const x = centerPos[0] + radius * Math.cos(theta);
+    const y = centerPos[1];
+    const z = centerPos[2] + radius * Math.sin(theta);
+    const hue = (i / fftSize) * 360; // Vary hue based on position in array
+    const color = `hsl(${hue}, 100%, 50%)`; //
+    bars.push({ position: new Vector3(x, y, z), theta: theta, color: color });
+  }
 
   useEffect(() => {
     const connect = () => {
