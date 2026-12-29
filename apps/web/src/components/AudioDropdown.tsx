@@ -9,7 +9,7 @@ import {
 import { useToast } from '@/components/ui/use-toast';
 import { AUDIO_TYPES } from '@/constants/music';
 import { useClickAway } from '@/hooks/useOutsideClick';
-import { AudioType, DownloadType } from '@/types/instrument';
+import type { AudioType, DownloadType } from '@/types/instrument';
 import { downloadBlob } from '@/utils/downloadBlob';
 import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { mergeAudios } from '@/utils/ffmpeg';

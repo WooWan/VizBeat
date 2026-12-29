@@ -1,6 +1,7 @@
-import React, { SetStateAction, useCallback, useRef, useState } from 'react';
+import type { SetStateAction } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { CloudUploadIcon } from 'lucide-react';
-import { MusicUpload } from '@/types/music';
+import type { MusicUpload } from '@/types/music';
 
 type Props = {
   setSelectedTrack: React.Dispatch<SetStateAction<MusicUpload | undefined>>;

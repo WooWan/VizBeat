@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
-import { ExploreCardId, exploreWorlds } from '@/constants';
+import type { ExploreCardId } from '@/constants';
+import { exploreWorlds } from '@/constants';
 import { staggerContainer } from '@/utils/motion';
 import { TitleText, TypingText } from '@/components/ui/CustomTexts';
 import ExploreCard from '@/components/sections/explore/ExploreCard';

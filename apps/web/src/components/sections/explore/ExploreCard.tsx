@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { fadeIn } from '@/utils/motion';
-import { ExploreCardId } from '@/constants';
+import type { ExploreCardId } from '@/constants';
 
 type Props = {
   id: ExploreCardId;

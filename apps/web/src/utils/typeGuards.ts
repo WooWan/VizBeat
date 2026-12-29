@@ -1,4 +1,4 @@
-import { MusicUpload, UploadMusicUrl, UploadMusicFile } from '@/types/music';
+import type { MusicUpload, UploadMusicUrl, UploadMusicFile } from '@/types/music';
 
 export const isUploadWithYoutube = (upload: MusicUpload): upload is UploadMusicUrl => {
   return typeof upload.albumCover === 'string';

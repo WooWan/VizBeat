@@ -1,5 +1,6 @@
 import { compareShallowArray } from '@/utils/equality';
-import { Component, ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { Component } from 'react';
 
 type State = {
   error: Error | null;

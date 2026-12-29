@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { Mesh, Vector3 } from 'three';
+import type { Mesh, Vector3 } from 'three';
 import { dampFrame, stepFrame } from '@/utils/frameMotion';
 
 const RADIAN = Math.PI / 180;

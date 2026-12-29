@@ -1,6 +1,6 @@
 import { SpotLight } from '@react-three/drei';
 import React, { useEffect, useRef } from 'react';
-import { SpotLight as SpotLightType, Vector3 } from 'three';
+import type { SpotLight as SpotLightType, Vector3 } from 'three';
 
 type Props = {
   target: Vector3;

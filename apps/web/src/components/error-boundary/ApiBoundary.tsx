@@ -1,6 +1,7 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query';
 import ErrorBoundary from '@/components/error-boundary/ErrorBoundary';
-import { ComponentProps, Suspense } from 'react';
+import type { ComponentProps } from 'react';
+import { Suspense } from 'react';
 import { useLocation } from '@tanstack/react-router';
 
 type ErrorBoundaryProps = ComponentProps<typeof ErrorBoundary>;

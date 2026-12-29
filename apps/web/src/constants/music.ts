@@ -1,5 +1,5 @@
 import { INSTRUMENT_URLS } from './models';
-import { AudioType, InstrumentData } from '@/types/instrument';
+import type { AudioType, InstrumentData } from '@/types/instrument';
 import { Vector3 } from 'three';
 const RADIAN = Math.PI / 180;
 

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from './ui/button';
 import { AUDIO_TYPES } from '@/constants/music';
-import { AudioType } from '@/types/instrument';
+import type { AudioType } from '@/types/instrument';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { calculateIsSolo, toggleMutedTrack } from '@/utils/music';
 import { cn } from '@/lib/utils';

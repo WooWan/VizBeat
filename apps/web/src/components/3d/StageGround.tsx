@@ -3,7 +3,8 @@ import Warehouse from '@/components/3d/stage/Warehouse';
 import BassAmp from '@/components/3d/stage/BassAmp';
 import Speaker from '@/components/3d/stage/Speaker';
 import MonitorSpeaker from '@/components/3d/stage/MonitorSpeaker';
-import { SpotLight as SpotLightType, Vector3 } from 'three';
+import type { SpotLight as SpotLightType } from 'three';
+import { Vector3 } from 'three';
 import { SpotLight } from '@react-three/drei';
 
 export default function StageGround() {

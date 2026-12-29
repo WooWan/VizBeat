@@ -1,9 +1,10 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { Group, MathUtils } from 'three';
+import type { Group } from 'three';
+import { MathUtils } from 'three';
 import StageSpotLight from './StageSpotLight';
-import { InstrumentData } from '@/types/instrument';
+import type { InstrumentData } from '@/types/instrument';
 import { useHoverCursor } from '@/hooks/useHoverCursor';
 
 const HOVER_SCALE = 1.1;

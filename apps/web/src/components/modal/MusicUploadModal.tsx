@@ -3,7 +3,7 @@ import { Dialog, DialogTrigger, DialogContent, DialogTitle, DialogHeader } from 
 import { XIcon } from 'lucide-react';
 import React, { useState } from 'react';
 import Dropzone from '@/components/dropzone/Dropzone';
-import { MusicUpload, YoutubeMusic } from '@/types/music';
+import type { MusicUpload, YoutubeMusic } from '@/types/music';
 import MusicUploadForm from '@/components/form/MusicUploadForm';
 import { Button } from '@/components/ui/button';
 import MusicSearch from '@/components/MusicSearch';

@@ -1,6 +1,8 @@
 import * as React from 'react';
-import { Label as LabelPrimitive, Slot as SlotPrimitive } from 'radix-ui';
-import { Controller, ControllerProps, FieldPath, FieldValues, FormProvider, useFormContext } from 'react-hook-form';
+import type { Label as LabelPrimitive } from 'radix-ui';
+import { Slot as SlotPrimitive } from 'radix-ui';
+import type { ControllerProps, FieldPath, FieldValues } from 'react-hook-form';
+import { Controller, FormProvider, useFormContext } from 'react-hook-form';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 

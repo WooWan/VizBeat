@@ -1,4 +1,5 @@
-import { IDBPDatabase, deleteDB, openDB } from 'idb';
+import type { IDBPDatabase } from 'idb';
+import { deleteDB, openDB } from 'idb';
 
 export class IndexedDB {
   private dbName: string;
