@@ -2,7 +2,7 @@ import { instruments } from '@/constants/music';
 import { MODEL_URLS } from '@/constants/models';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import React, { Suspense } from 'react';
+import { Suspense } from 'react';
 import Instrument from '../3d/Instrument';
 import MusicAnalyzer from '../MusicAnalyzer';
 import Rig from '../3d/Rig';
