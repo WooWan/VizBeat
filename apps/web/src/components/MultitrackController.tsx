@@ -4,7 +4,7 @@ import { Button } from './ui/button';
 import { audioTracks } from '@/constants/music';
 import { AudioType } from '@/types/instrument';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
-import { calculateIsSolo } from '@/utils/music';
+import { calculateIsSolo, toggleMutedTrack } from '@/utils/music';
 import { cn } from '@/lib/utils';
 import useWavesurfer from '@/hooks/useWavesurfer';
 import { useQuery } from '@tanstack/react-query';
@@ -16,20 +16,10 @@ import { Slider } from '@/components/ui/slider';
 type Props = {
   audios?: HTMLAudioElement[];
   mutedTracks: ReadonlySet<AudioType>;
-  onToggleMute: (type: AudioType) => void;
-  onMuteAll: () => void;
-  onUnmuteAll: () => void;
-  onSoloTrack: (type: AudioType) => void;
+  onMutedTracksChange: (mutedTracks: ReadonlySet<AudioType>) => void;
 };
 
-export default function MultitrackController({
-  audios,
-  mutedTracks,
-  onToggleMute,
-  onMuteAll,
-  onUnmuteAll,
-  onSoloTrack
-}: Props) {
+export default function MultitrackController({ audios, mutedTracks, onMutedTracksChange }: Props) {
   const { slug } = useParams({ from: '/stage/$slug' });
   const { data: music } = useQuery(musicQueryOptions(slug));
   const playerRef = useRef<HTMLDivElement>(null!);
@@ -40,6 +30,12 @@ export default function MultitrackController({
   });
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
   const allMuted = mutedTracks.size === audioTracks.length;
+
+  const toggleMute = (type: AudioType) => onMutedTracksChange(toggleMutedTrack(mutedTracks, type));
+  const muteAll = () => onMutedTracksChange(new Set(audioTracks.map((track) => track.type)));
+  const unmuteAll = () => onMutedTracksChange(new Set());
+  const soloTrack = (type: AudioType) =>
+    onMutedTracksChange(new Set(audioTracks.map((track) => track.type).filter((trackType) => trackType !== type)));
 
   return (
     <main>
@@ -72,7 +68,7 @@ export default function MultitrackController({
             <Slider className="w-32" onValueChange={(v) => setMasterVolume(v[0] / 100)} defaultValue={[50]} />
           </div>
           <section className="flex items-end gap-x-3 pb-2 pl-2">
-            <button className="text-zinc-100" onClick={allMuted ? onUnmuteAll : onMuteAll}>
+            <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
             <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
@@ -90,7 +86,7 @@ export default function MultitrackController({
                   <div className="flex items-center justify-between gap-x-1.5 pb-1">
                     <p className="text-sm text-zinc-100">{audio.type.charAt(0).toUpperCase() + audio.type.slice(1)}</p>
                     <div className="flex items-center gap-x-2">
-                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => onSoloTrack(audio.type)}>
+                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(audio.type)}>
                         <span
                           className={cn('text-sm text-zinc-100', {
                             'text-yellow-400': isSolo
@@ -102,7 +98,7 @@ export default function MultitrackController({
                       <button
                         aria-label={`${isMuted ? 'Unmute' : 'Mute'} ${audio.type}`}
                         className="text-zinc-200"
-                        onClick={() => onToggleMute(audio.type)}
+                        onClick={() => toggleMute(audio.type)}
                       >
                         {isMuted ? <VolumeXIcon className="h-5 w-5" /> : <Volume2Icon className="h-5 w-5" />}
                       </button>
