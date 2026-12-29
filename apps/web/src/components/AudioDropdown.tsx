@@ -9,9 +9,9 @@ import {
 import { useToast } from '@/components/ui/use-toast';
 import { AUDIO_TYPES } from '@/constants/music';
 import { useClickAway } from '@/hooks/useOutsideClick';
+import { fetchMusicAudioFile } from '@/service/musics';
 import type { AudioType, DownloadType } from '@/types/instrument';
 import { downloadBlob } from '@/utils/downloadBlob';
-import { fetchAndStoreMusic } from '@/utils/fetchMusicIdb';
 import { mergeAudios } from '@/utils/ffmpeg';
 import type { Music } from 'api/contract';
 import { DownloadIcon } from 'lucide-react';
@@ -41,9 +41,11 @@ function AudioDropdown({ music, mutedTracks }: Props) {
   const downloadMixedTrack = async () => {
     if (!music) return;
 
-    const unmutedMusicMap = AUDIO_TYPES.filter((type) => !mutedTracks.has(type)).map((type) => musicMap[type]);
+    const unmutedMusicUrls = AUDIO_TYPES.filter((type) => !mutedTracks.has(type))
+      .map((type) => musicMap[type])
+      .filter((url) => url !== null);
 
-    if (!unmutedMusicMap.length) {
+    if (!unmutedMusicUrls.length) {
       toast({
         description: 'Please unmute at least one track',
         variant: 'destructive'
@@ -52,7 +54,7 @@ function AudioDropdown({ music, mutedTracks }: Props) {
     }
     setIsMusicDownloading(true);
 
-    const audioPromises = unmutedMusicMap.map((url) => fetchAndStoreMusic(url));
+    const audioPromises = unmutedMusicUrls.map((url) => fetchMusicAudioFile(url));
     const setteledReesult = await Promise.allSettled(audioPromises);
     const results: Array<Blob> = [];
 
@@ -74,7 +76,7 @@ function AudioDropdown({ music, mutedTracks }: Props) {
     const url = musicMap[type];
     if (!url) return;
 
-    const blob = await fetchAndStoreMusic(url);
+    const blob = await fetchMusicAudioFile(url);
     downloadBlob(blob, `${music?.title}-${type}.m4a`);
   };
 

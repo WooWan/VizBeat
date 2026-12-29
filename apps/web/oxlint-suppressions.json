@@ -182,10 +182,5 @@
     "typescript/no-non-null-assertion": {
       "count": 1
     }
-  },
-  "src/utils/indexedDB.ts": {
-    "typescript/no-explicit-any": {
-      "count": 2
-    }
   }
 }
