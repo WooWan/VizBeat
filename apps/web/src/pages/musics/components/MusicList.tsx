@@ -18,7 +18,6 @@ const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
   const groupRef = useRef<Group>(null!);
   const prevScrollRef = useRef<number | null>(null);
   const scroll = useScroll();
-  const length = musics?.length;
 
   const selectedIdx = useMemo(
     () => (musics && selectedId ? musics.findIndex((music) => music.id === selectedId) : -1),
@@ -41,7 +40,7 @@ const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
   });
 
   return (
-    <group ref={groupRef} key={length}>
+    <group ref={groupRef}>
       {musics?.map((music, index) => (
         <MusicAlbum key={music.id} music={music} index={index} selectedIdx={selectedIdx} onToggle={onToggle} />
       ))}

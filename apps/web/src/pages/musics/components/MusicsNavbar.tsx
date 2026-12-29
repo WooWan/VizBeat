@@ -31,7 +31,7 @@ const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
       <AudioPlayer musics={musics} selectedId={selectedId} onSelect={onSelect} />
       <ul
         className={
-          'flex max-h-[160px] snap-y snap-mandatory scrollbar-thin scrollbar-thumb-gray-900 flex-col items-center overflow-y-scroll bg-white/90 py-4'
+          'flex h-[160px] snap-y snap-mandatory scrollbar-thin scrollbar-thumb-gray-900 flex-col items-center overflow-y-scroll bg-white/90 py-4'
         }
       >
         {musics?.map((music) => (
