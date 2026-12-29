@@ -41,9 +41,8 @@ export default function MultitrackController({ audios }: Props) {
 
   const updateMasterVolume = (volumes: number[]) => {
     const volume = volumes[0] / 100;
-    audioTracks.forEach((audio, index) => {
+    audioTracks.forEach((audio) => {
       api.updateVolume(audio.type, volume);
-      wavesurfer.setTrackVolume(index, volume);
     });
   };
 
@@ -58,33 +57,23 @@ export default function MultitrackController({ audios }: Props) {
   };
 
   const muteAll = () => {
-    audioTracks.forEach((audio, index) => {
+    audioTracks.forEach((audio) => {
       api.muteAudio(audio.type);
-      wavesurfer.setTrackVolume(index, 0);
     });
   };
 
   const unmuteAll = () => {
-    audioTracks.forEach((audio, index) => {
+    audioTracks.forEach((audio) => {
       api.unMuteAudio(audio.type);
-      wavesurfer.setTrackVolume(index, audioStates[audio.type].volume);
     });
   };
 
-  const updateTrackVolume = (type: AudioType, volume: number) => {
-    const audioIndex = audioTracks.findIndex((audio) => audio.type === type);
-    api.updateVolume(type, volume);
-    wavesurfer.setTrackVolume(audioIndex, volume);
-  };
-
-  const soloTrack = (type: string) => {
-    audioTracks.forEach((audio, index) => {
+  const soloTrack = (type: AudioType) => {
+    audioTracks.forEach((audio) => {
       if (audio.type === type) {
         api.unMuteAudio(audio.type);
-        wavesurfer.setTrackVolume(index, audioStates[audio.type].volume);
       } else {
         api.muteAudio(audio.type);
-        wavesurfer.setTrackVolume(index, 0);
       }
     });
   };
@@ -157,7 +146,7 @@ export default function MultitrackController({ audios }: Props) {
                   </div>
                   <Slider
                     className="w-32"
-                    onValueChange={(v) => updateTrackVolume(audio.type, v[0] / 100)}
+                    onValueChange={(v) => api.updateVolume(audio.type, v[0] / 100)}
                     value={[volume * 100]}
                   />
                 </li>
