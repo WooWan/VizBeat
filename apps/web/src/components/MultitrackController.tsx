@@ -7,21 +7,18 @@ import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import { calculateIsSolo, toggleMutedTrack } from '@/utils/music';
 import { cn } from '@/lib/utils';
 import useWavesurfer from '@/hooks/useWavesurfer';
-import { useQuery } from '@tanstack/react-query';
-import { musicQueryOptions } from '@/queries/stage/queryOptions';
-import { useParams } from '@tanstack/react-router';
 import AudioDropdown from '@/components/AudioDropdown';
 import { Slider } from '@/components/ui/slider';
+import type { Music } from 'api/contract';
 
 type Props = {
+  music: Music;
   audios?: HTMLAudioElement[];
   mutedTracks: ReadonlySet<AudioType>;
   onMutedTracksChange: (mutedTracks: ReadonlySet<AudioType>) => void;
 };
 
-export default function MultitrackController({ audios, mutedTracks, onMutedTracksChange }: Props) {
-  const { slug } = useParams({ from: '/stage/$slug' });
-  const { data: music } = useQuery(musicQueryOptions(slug));
+export default function MultitrackController({ music, audios, mutedTracks, onMutedTracksChange }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
   const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useWavesurfer({
     containerRef: playerRef,
@@ -72,7 +69,7 @@ export default function MultitrackController({ audios, mutedTracks, onMutedTrack
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
             <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
-            {music && <AudioDropdown music={music} mutedTracks={mutedTracks} />}
+            <AudioDropdown music={music} mutedTracks={mutedTracks} />
           </section>
         </div>
         <section className="flex gap-x-4">

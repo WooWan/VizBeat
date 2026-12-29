@@ -60,7 +60,12 @@ function StageContent({ music }: { music: Music }) {
   return (
     <>
       <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
-      <MultitrackController audios={audios} mutedTracks={mutedTracks} onMutedTracksChange={setMutedTracks} />
+      <MultitrackController
+        music={music}
+        audios={audios}
+        mutedTracks={mutedTracks}
+        onMutedTracksChange={setMutedTracks}
+      />
     </>
   );
 }
