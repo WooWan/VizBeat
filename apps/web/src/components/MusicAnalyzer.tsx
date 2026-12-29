@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import Bar from './3d/Bar';
 import { Vector3 } from 'three';
-import { useStageStore } from '@/store/stage';
 
 type Props = {
   fftSize: number;
@@ -24,7 +23,6 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   const dataArrayRef = useRef<Uint8Array | null>(null);
   const meanRef = useRef(0);
   const newData = useMemo(() => new Uint8Array(fftSize), [fftSize]);
-  const isMusicPlay = useStageStore((state) => state.isPlaying);
 
   const bars = useMemo(() => {
     const bars = [];
@@ -41,30 +39,35 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   }, [fftSize, radius]);
 
   useEffect(() => {
-    if (!isMusicPlay) {
-      return;
+    const connect = () => {
+      let nodes = audioNodeCache.get(audio);
+      if (!nodes) {
+        const audioContext = new AudioContext();
+        const sourceNode = audioContext.createMediaElementSource(audio);
+        const analyzerNode = audioContext.createAnalyser();
+
+        sourceNode.connect(analyzerNode);
+        sourceNode.connect(audioContext.destination);
+
+        nodes = { audioContext, sourceNode, analyzerNode };
+        audioNodeCache.set(audio, nodes);
+      }
+
+      nodes.analyzerNode.fftSize = fftSize;
+      if (nodes.audioContext.state === 'suspended') {
+        void nodes.audioContext.resume();
+      }
+
+      setAudioMap(nodes);
+    };
+
+    if (!audio.paused) {
+      connect();
     }
 
-    let nodes = audioNodeCache.get(audio);
-    if (!nodes) {
-      const audioContext = new AudioContext();
-      const sourceNode = audioContext.createMediaElementSource(audio);
-      const analyzerNode = audioContext.createAnalyser();
-
-      sourceNode.connect(analyzerNode);
-      sourceNode.connect(audioContext.destination);
-
-      nodes = { audioContext, sourceNode, analyzerNode };
-      audioNodeCache.set(audio, nodes);
-    }
-
-    nodes.analyzerNode.fftSize = fftSize;
-    if (nodes.audioContext.state === 'suspended') {
-      void nodes.audioContext.resume();
-    }
-
-    setAudioMap(nodes);
-  }, [audio, fftSize, isMusicPlay]);
+    audio.addEventListener('play', connect);
+    return () => audio.removeEventListener('play', connect);
+  }, [audio, fftSize]);
 
   useFrame(() => {
     const analyzerNode = audioMap?.analyzerNode;
