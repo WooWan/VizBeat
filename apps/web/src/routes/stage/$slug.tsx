@@ -1,13 +1,7 @@
-import StageCanvas from '@/components/canvas/StageCanvas';
-import MultitrackController from '@/components/MultitrackController';
-import { MODEL_URLS } from '@/constants/models';
-import { useAudioTracks } from '@/hooks/useAudioTracks';
-import { musicQueryOptions } from '@/queries/stage/queryOptions';
-import type { AudioType } from '@/types/instrument';
-import { toggleMutedTrack } from '@/utils/music';
-import { createFileRoute, Link } from '@tanstack/react-router';
-import type { Music } from 'api/contract';
-import { useState } from 'react';
+import { StageError, StagePage } from '@/pages/stage/StagePage';
+import { MODEL_URLS } from '@/pages/stage/constants/models';
+import { musicQueryOptions } from '@/pages/stage/queries/queryOptions';
+import { createFileRoute } from '@tanstack/react-router';
 
 export const Route = createFileRoute('/stage/$slug')({
   loader: ({ context, params, preload }) => {
@@ -30,40 +24,10 @@ export const Route = createFileRoute('/stage/$slug')({
       : []
   }),
   errorComponent: StageError,
-  component: StagePage
+  component: StageRoute
 });
 
-function StageError() {
-  return (
-    <div className="flex h-screen flex-col items-center justify-center gap-4 bg-black text-white">
-      <p>Failed to load track.</p>
-      <Link to="/musics" className="underline">
-        Back to musics
-      </Link>
-    </div>
-  );
-}
-
-function StagePage() {
+function StageRoute() {
   const music = Route.useLoaderData();
-  return <StageContent key={music.id} music={music} />;
-}
-
-function StageContent({ music }: { music: Music }) {
-  const audios = useAudioTracks(music);
-  const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
-
-  const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));
-
-  return (
-    <>
-      <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
-      <MultitrackController
-        music={music}
-        audios={audios}
-        mutedTracks={mutedTracks}
-        onMutedTracksChange={setMutedTracks}
-      />
-    </>
-  );
+  return <StagePage key={music.id} music={music} />;
 }

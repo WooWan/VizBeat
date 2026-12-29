@@ -1,81 +1,25 @@
 {
-  "src/components/3d/Bar.tsx": {
+  "src/main.tsx": {
     "typescript/no-non-null-assertion": {
       "count": 1
     }
   },
-  "src/components/3d/Rig.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/3d/StageGround.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 3
-    }
-  },
-  "src/components/3d/StageSpotLight.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/AudioDropdown.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/MultitrackController.tsx": {
-    "jsx-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y/no-static-element-interactions": {
-      "count": 1
-    },
-    "react/button-has-type": {
-      "count": 3
-    },
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/Music.tsx": {
-    "react/refs": {
-      "count": 1
-    },
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/MusicAnalyzer.tsx": {
-    "no-shadow": {
-      "count": 1
-    },
+  "src/pages/home/components/CustomTexts.tsx": {
     "react/no-array-index-key": {
       "count": 1
     }
   },
-  "src/components/MusicList.tsx": {
+  "src/pages/home/components/StarsCanvas.tsx": {
     "typescript/no-non-null-assertion": {
       "count": 1
     }
   },
-  "src/components/MusicPlayToggleButton.tsx": {
-    "react/button-has-type": {
+  "src/pages/home/components/sections/WhatsNew.tsx": {
+    "react/jsx-no-useless-fragment": {
       "count": 1
     }
   },
-  "src/components/MusicSearch.tsx": {
-    "jsx-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y/no-noninteractive-element-interactions": {
-      "count": 1
-    },
-    "react/button-has-type": {
-      "count": 1
-    }
-  },
-  "src/components/audio-player/AudioPlayer.test.tsx": {
+  "src/pages/musics/components/AudioPlayer.test.tsx": {
     "no-promise-executor-return": {
       "count": 1
     },
@@ -89,7 +33,7 @@
       "count": 1
     }
   },
-  "src/components/audio-player/AudioPlayer.tsx": {
+  "src/pages/musics/components/AudioPlayer.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
     },
@@ -106,7 +50,36 @@
       "count": 1
     }
   },
-  "src/components/canvas/MusicsCanvas.tsx": {
+  "src/pages/musics/components/Dropzone.tsx": {
+    "jsx-a11y/no-noninteractive-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/pages/musics/components/Music.tsx": {
+    "react/refs": {
+      "count": 1
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/pages/musics/components/MusicList.tsx": {
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/pages/musics/components/MusicSearch.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-noninteractive-element-interactions": {
+      "count": 1
+    },
+    "react/button-has-type": {
+      "count": 1
+    }
+  },
+  "src/pages/musics/components/MusicsCanvas.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
     },
@@ -114,25 +87,7 @@
       "count": 1
     }
   },
-  "src/components/canvas/StarsCanvas.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/dropzone/Dropzone.tsx": {
-    "jsx-a11y/no-noninteractive-element-interactions": {
-      "count": 1
-    }
-  },
-  "src/components/error-boundary/ErrorBoundary.tsx": {
-    "no-console": {
-      "count": 1
-    },
-    "no-unused-expressions": {
-      "count": 1
-    }
-  },
-  "src/components/layout/MusicsNavbar.tsx": {
+  "src/pages/musics/components/MusicsNavbar.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
     },
@@ -140,46 +95,91 @@
       "count": 1
     }
   },
-  "src/components/sections/WhatsNew.tsx": {
-    "react/jsx-no-useless-fragment": {
+  "src/pages/stage/components/3d/Bar.tsx": {
+    "typescript/no-non-null-assertion": {
       "count": 1
     }
   },
-  "src/components/ui/CustomTexts.tsx": {
+  "src/pages/stage/components/3d/Rig.tsx": {
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/pages/stage/components/3d/StageGround.tsx": {
+    "typescript/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "src/pages/stage/components/3d/StageSpotLight.tsx": {
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/pages/stage/components/AudioDropdown.tsx": {
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/pages/stage/components/MultitrackController.tsx": {
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    },
+    "react/button-has-type": {
+      "count": 3
+    },
+    "typescript/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/pages/stage/components/MusicAnalyzer.tsx": {
+    "no-shadow": {
+      "count": 1
+    },
     "react/no-array-index-key": {
       "count": 1
     }
   },
-  "src/components/ui/form.tsx": {
-    "react/jsx-no-constructed-context-values": {
-      "count": 2
-    }
-  },
-  "src/components/ui/input.tsx": {
-    "typescript/no-empty-object-type": {
+  "src/pages/stage/components/MusicPlayToggleButton.tsx": {
+    "react/button-has-type": {
       "count": 1
     }
   },
-  "src/components/ui/use-toast.ts": {
-    "no-shadow": {
-      "count": 2
-    },
-    "react/exhaustive-effect-dependencies": {
-      "count": 1
-    }
-  },
-  "src/constants/music.ts": {
+  "src/pages/stage/constants/instruments.ts": {
     "oxc/erasing-op": {
       "count": 4
     }
   },
-  "src/hooks/useAudioTracks.ts": {
+  "src/pages/stage/hooks/useAudioTracks.ts": {
     "react/set-state-in-effect": {
       "count": 1
     }
   },
-  "src/main.tsx": {
-    "typescript/no-non-null-assertion": {
+  "src/shared/components/error-boundary/ErrorBoundary.tsx": {
+    "no-console": {
+      "count": 1
+    },
+    "no-unused-expressions": {
+      "count": 1
+    }
+  },
+  "src/shared/components/ui/form.tsx": {
+    "react/jsx-no-constructed-context-values": {
+      "count": 2
+    }
+  },
+  "src/shared/components/ui/input.tsx": {
+    "typescript/no-empty-object-type": {
+      "count": 1
+    }
+  },
+  "src/shared/components/ui/use-toast.ts": {
+    "no-shadow": {
+      "count": 2
+    },
+    "react/exhaustive-effect-dependencies": {
       "count": 1
     }
   }
