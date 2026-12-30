@@ -3,7 +3,7 @@ import { MODEL_URLS } from '@/pages/stage/constants/models';
 import type { AudioType } from '@/pages/stage/types/instrument';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Fragment, Suspense } from 'react';
+import { Fragment, Suspense, useEffect } from 'react';
 import Instrument from '@/pages/stage/components/3d/Instrument';
 import MusicAnalyzer from './MusicAnalyzer';
 import Rig from '@/pages/stage/components/3d/Rig';
@@ -17,7 +17,9 @@ type Props = {
 
 export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props) {
   // 모듈 최상단에서 부르면 라우트를 미리 로드할 때 디코딩까지 실행된다.
-  MODEL_URLS.forEach((url) => useGLTF.preload(url));
+  useEffect(() => {
+    MODEL_URLS.forEach((url) => useGLTF.preload(url));
+  }, []);
 
   return (
     <Canvas
