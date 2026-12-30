@@ -74,21 +74,21 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
   it('미리듣기 중에 홈으로 나갔다가 뒤로 오면 선택한 곡 없이 처음 상태로 보인다', async () => {
     const { goBack } = visit('/musics');
     await selectMusic();
-    expect(screen.getByRole('link', { name: 'Go to Stage' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Go to Stage' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: 'Vizbeat' }));
     await screen.findByRole('link', { name: '시작하기' });
     goBack();
 
     expect(await screen.findByRole('button', { name: 'Play' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Go to Stage' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Go to Stage' })).not.toBeInTheDocument();
   });
 
   it('미리듣기 중에 스테이지로 가면 미리듣기가 멈춘다', async () => {
     visit('/musics');
     await selectMusic();
 
-    await userEvent.click(screen.getByRole('link', { name: 'Go to Stage' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
 
     expect(await screen.findByRole('button', { name: 'Show Controller' })).toBeInTheDocument();
     expect(playingSources()).toEqual([]);
@@ -97,7 +97,7 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
   it('스테이지에서 재생하다 뒤로 오면 플레이 버튼 한 번으로 미리듣기가 재생된다', async () => {
     const { goBack } = visit('/musics');
     await selectMusic();
-    await userEvent.click(screen.getByRole('link', { name: 'Go to Stage' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
     await screen.findByRole('button', { name: 'Show Controller' });
     await userEvent.click(screen.getAllByRole('button', { name: 'Play' })[0]);
     expect(screen.getAllByRole('button', { name: 'Pause' })[0]).toBeInTheDocument();
@@ -112,13 +112,13 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
   it('스테이지에서 음소거한 악기는 다시 들어오면 음소거가 풀려 있다', async () => {
     const { goBack } = visit('/musics');
     await selectMusic();
-    await userEvent.click(screen.getByRole('link', { name: 'Go to Stage' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Mute guitar' }));
     expect(screen.getByRole('button', { name: 'Unmute guitar' })).toBeInTheDocument();
 
     goBack();
     await selectMusic();
-    await userEvent.click(screen.getByRole('link', { name: 'Go to Stage' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
 
     expect(await screen.findByRole('button', { name: 'Mute guitar' })).toBeInTheDocument();
   });

@@ -1,11 +1,10 @@
 import AudioPlayer from '@/pages/musics/components/AudioPlayer';
 import { cn } from '@/shared/lib/utils';
-import { isStageReady } from '@/shared/utils/music';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/pages/musics/queries/queryOptions';
 import MusicUploadModal from '@/pages/musics/components/MusicUploadModal';
 import { Button } from '@/shared/components/ui/button';
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { LoaderCircleIcon } from 'lucide-react';
 
 type Props = {
@@ -16,7 +15,13 @@ type Props = {
 
 const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
   const { data: musics } = useQuery(musicsQueryOptions());
+  const navigate = useNavigate();
   const selectedMusic = musics?.find((music) => music.id === selectedId);
+
+  const redirectToStage = () => {
+    if (!selectedMusic) return;
+    navigate({ to: '/stage/$slug', params: { slug: selectedMusic.id } });
+  };
 
   return (
     <nav className={'hidden flex-col bg-white/90 px-6 lg:flex'}>
@@ -42,19 +47,17 @@ const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
           >
             <span className="flex items-center">
               {music.title}
-              {!isStageReady(music) && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
+              {!music.vocalUrl && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
             </span>
             <span className="text-sm">{music.artist}</span>
           </li>
         ))}
       </ul>
       <MusicUploadModal />
-      {selectedMusic && isStageReady(selectedMusic) && (
+      {selectedMusic?.vocalUrl && (
         <section className="flex justify-center gap-x-2 pt-2">
-          <Button asChild className="w-full">
-            <Link to="/stage/$slug" params={{ slug: selectedMusic.id }}>
-              Go to Stage
-            </Link>
+          <Button className="w-full" onClick={redirectToStage}>
+            Go to Stage
           </Button>
         </section>
       )}
