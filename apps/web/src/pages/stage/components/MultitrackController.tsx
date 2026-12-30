@@ -68,7 +68,7 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
             <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
-            <AudioDropdown music={music} mutedTracks={mutedTracks} />
+            <AudioDropdown music={music} />
           </section>
         </div>
         <section className="flex gap-x-4">
