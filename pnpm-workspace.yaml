@@ -1,6 +1,7 @@
 packages:
   - apps/web
   - apps/api
+  - packages/multitrack
 
 catalog:
   "@types/node": 24.19.4
