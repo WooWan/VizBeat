@@ -18,7 +18,7 @@ export default function MusicsCanvas({ selectedId, onToggle, onClear }: Props) {
   const matches = useMediaQuery(mediaQuery.LG);
 
   return (
-    <section className="relative flex justify-center bg-gradient-to-b from-[#d8d3e6] via-[#c7bbc9] to-[#8f7982]">
+    <section className="musics-dawn-bg relative flex justify-center">
       <StageRedirectButton selectedId={selectedId} />
       <Canvas
         className="scrollbar-hide"
