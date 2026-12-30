@@ -1,5 +1,5 @@
+import { fetchMusicAudioFile } from '@/pages/stage/api/stage';
 import { AUDIO_TYPES } from '@/pages/stage/constants/instruments';
-import { audioFileQueryOptions } from '@/pages/stage/queries/queryOptions';
 import type { DownloadType } from '@/pages/stage/types/instrument';
 import { downloadBlob } from '@/pages/stage/utils/downloadBlob';
 import {
@@ -10,7 +10,6 @@ import {
   DropdownMenuTrigger
 } from '@/shared/components/ui/dropdown-menu';
 import { useToast } from '@/shared/components/ui/use-toast';
-import { useQueryClient } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
 import { DownloadIcon, Loader2Icon } from 'lucide-react';
 import { useState } from 'react';
@@ -20,7 +19,6 @@ type Props = {
 };
 
 function AudioDropdown({ music }: Props) {
-  const queryClient = useQueryClient();
   const { toast } = useToast();
   const [downloadingTrack, setDownloadingTrack] = useState<DownloadType | null>(null);
 
@@ -40,7 +38,7 @@ function AudioDropdown({ music }: Props) {
 
     setDownloadingTrack(type);
     try {
-      const blob = await queryClient.fetchQuery(audioFileQueryOptions(url));
+      const blob = await fetchMusicAudioFile(url);
       downloadBlob(blob, `${music.title}-${type}.m4a`);
     } catch (error) {
       console.error(error);

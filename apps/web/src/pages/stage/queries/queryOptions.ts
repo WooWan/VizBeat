@@ -26,10 +26,3 @@ export const audioTracksQueryOptions = (music: Music) =>
     },
     staleTime: 'static'
   });
-
-export const audioFileQueryOptions = (url: string) =>
-  queryOptions({
-    queryKey: ['audio-file', url],
-    queryFn: ({ signal }) => fetchMusicAudioFile(url, { signal }),
-    staleTime: 'static'
-  });
