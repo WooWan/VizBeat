@@ -10,6 +10,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - mise.toml
+      - mise.lock
       - .github/workflows/web.yml
   push:
     branches: [main]
@@ -21,6 +22,7 @@ on:
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
       - mise.toml
+      - mise.lock
       - .github/workflows/web.yml
 
 concurrency:
@@ -41,6 +43,7 @@ jobs:
           sparse-checkout-cone-mode: false
 
       - uses: jdx/mise-action@v5
+      - run: mise lock --check
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
