@@ -1,3 +1,5 @@
+min_version = "2026.11.15"
+
 [tools]
 python = "3.10"
 
