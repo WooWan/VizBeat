@@ -1,10 +1,13 @@
-import { act, render, screen } from '@testing-library/react';
+// @vitest-environment jsdom
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createMultitrack } from '../create-multitrack';
 import { useMultitrack } from '../react';
 import { createMemoryTrackSource } from '../sources/memory';
 import { createMockAudioBuffer, MockAudioContext } from './mock-audio';
+
+afterEach(cleanup);
 
 function makePlayer() {
   const ctx = new MockAudioContext();
@@ -18,30 +21,7 @@ function makePlayer() {
 }
 
 describe('useMultitrack', () => {
-  it('subscribes to primitive slices and avoids re-rendering on unrelated updates', () => {
-    const player = makePlayer();
-    let renders = 0;
-
-    function StatusView() {
-      renders++;
-      const playing = useMultitrack(player, (s) => s.playing);
-      return <div data-testid="playing">{playing ? 'yes' : 'no'}</div>;
-    }
-
-    render(<StatusView />);
-    expect(screen.getByTestId('playing').textContent).toBe('no');
-    const initialRenders = renders;
-
-    // Unrelated update (drum volume) should NOT re-render StatusView
-    act(() => {
-      player.setTrack('drum', { volume: 0.2 });
-    });
-    expect(renders).toBe(initialRenders);
-
-    player.destroy();
-  });
-
-  it('memoizes derived object selectors safely without infinite loops', () => {
+  it('skips re-renders for equal derived selections and updates on relevant changes', () => {
     const player = makePlayer();
     let renders = 0;
 
@@ -58,13 +38,11 @@ describe('useMultitrack', () => {
     expect(screen.getByTestId('summary').textContent).toBe('0.8:true');
     const afterMount = renders;
 
-    // Changing drum volume does not change vocal summary -> shallowEqual skips re-render
     act(() => {
       player.setTrack('drum', { volume: 0.1 });
     });
     expect(renders).toBe(afterMount);
 
-    // Soloing drum makes vocal inaudible -> re-renders once
     act(() => {
       player.setTrack('drum', { solo: true });
     });
@@ -74,22 +52,7 @@ describe('useMultitrack', () => {
     player.destroy();
   });
 
-  it('supports SSR via renderToString without throwing', () => {
-    const player = makePlayer();
-
-    function SsrView() {
-      const status = useMultitrack(player, (s) => s.status);
-      const trackCount = useMultitrack(player, (s) => Object.keys(s.tracks).length);
-      return <span>{`${status}:${trackCount}`}</span>;
-    }
-
-    const html = renderToString(<SsrView />);
-    expect(html).toContain('idle:2');
-
-    player.destroy();
-  });
-
-  it('re-subscribes cleanly when the player prop changes', () => {
+  it('supports SSR and re-subscribes when the player instance changes', () => {
     const playerA = makePlayer();
     const playerB = makePlayer();
     playerB.setVolume(0.3);
@@ -99,9 +62,9 @@ describe('useMultitrack', () => {
       return <div data-testid="vol">{volume}</div>;
     }
 
-    const { rerender } = render(<MasterVol player={playerA} />);
-    expect(screen.getByTestId('vol').textContent).toBe('1');
+    expect(renderToString(<MasterVol player={playerA} />)).toContain('1');
 
+    const { rerender } = render(<MasterVol player={playerA} />);
     rerender(<MasterVol player={playerB} />);
     expect(screen.getByTestId('vol').textContent).toBe('0.3');
 

@@ -45,17 +45,17 @@ class MockAudioNode {
   }
 }
 
-export class MockGainNode extends MockAudioNode {
+class MockGainNode extends MockAudioNode {
   gain = new MockAudioParam();
 }
 
-export interface ScheduledStart {
+interface ScheduledStart {
   when: number;
   offset?: number;
   duration?: number;
 }
 
-export class MockAudioBufferSourceNode extends MockAudioNode {
+class MockAudioBufferSourceNode extends MockAudioNode {
   buffer: AudioBuffer | null = null;
   onended: (() => void) | null = null;
   started: ScheduledStart | null = null;
