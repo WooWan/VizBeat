@@ -6,22 +6,22 @@ export type ExploreCardId = (typeof exploreWorlds)[number]['id'];
 export const exploreWorlds = [
   {
     id: 'instrument-2',
-    imgUrl: '/images/guitar.png',
+    imgUrl: '/images/guitar.webp',
     title: 'Electric Guitar'
   },
   {
     id: 'instrument-3',
-    imgUrl: '/images/drum.png',
+    imgUrl: '/images/drum.webp',
     title: 'Drum'
   },
   {
     id: 'instrument-4',
-    imgUrl: '/images/piano.png',
+    imgUrl: '/images/piano.webp',
     title: 'Piano'
   },
   {
     id: 'instrument-5',
-    imgUrl: '/images/bass_guitar.png',
+    imgUrl: '/images/bass_guitar.webp',
     title: 'Bass Guitar'
   }
 ] as const;
