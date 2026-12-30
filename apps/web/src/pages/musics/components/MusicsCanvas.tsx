@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, ScrollControls } from '@react-three/drei';
+import { ScrollControls } from '@react-three/drei';
 import MusicList from '@/pages/musics/components/MusicList';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { mediaQuery } from '@/shared/utils/mediaQuery';
@@ -28,15 +28,11 @@ export default function MusicsCanvas({ selectedId, onToggle, onClear }: Props) {
           fov: 100
         }}
       >
-        <Suspense fallback={null}>
-          <Environment files={'/background/dawn.hdr'} background blur={0.6} />
-        </Suspense>
         <ScrollControls damping={0}>
           <Suspense fallback={null}>
             <MusicList selectedId={selectedId} onToggle={onToggle} onClear={onClear} />
           </Suspense>
         </ScrollControls>
-        <ambientLight />
       </Canvas>
     </section>
   );
