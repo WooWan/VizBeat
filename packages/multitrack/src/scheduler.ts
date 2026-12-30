@@ -112,7 +112,6 @@ export class Scheduler<Id extends string = string> {
 
     this.callbacks.onBufferingChange(true);
 
-    // Build initial segment and pull initial chunks across ALL active tracks (sync barrier)
     const segEnd = this.computeSegmentEnd(targetTime);
     const initialHorizonSong = Math.min(segEnd, targetTime + this.lookahead);
     const stagedChunks = new Map<Id, AudioChunk[]>();
@@ -132,7 +131,7 @@ export class Scheduler<Id extends string = string> {
       }
     }
 
-    // Barrier: wait for every active track to buffer at least its first chunk (or reach lookahead/end)
+    // Sync barrier: wait for every active track to buffer initial chunks before locking to one clock anchor
     await Promise.all(
       Array.from(this.activeTrackIds).map(async (id) => {
         const cursor = cursors.get(id)!;
@@ -151,7 +150,6 @@ export class Scheduler<Id extends string = string> {
       return;
     }
 
-    // Lock all tracks to one shared AudioContext clock anchor
     const startContext = this.mixer.context.currentTime + START_LEAD_SECONDS;
     const endContext = startContext + (segEnd - targetTime);
 
@@ -180,7 +178,6 @@ export class Scheduler<Id extends string = string> {
     this.callbacks.onBufferingChange(false);
     this.startPumpTimer(sessionId);
 
-    // Immediately pull any remaining lookahead (e.g. if loop segment was shorter than lookahead)
     void this.pump(sessionId);
   }
 
@@ -272,11 +269,10 @@ export class Scheduler<Id extends string = string> {
       return;
     }
 
-    // Check for underrun across any active non-ended track in the current segment
     if (this.currentSegment && !this.allScheduledToEnd && nowCtx >= this.currentSegment.startContext) {
       const hasUnderrun = this.detectUnderrun(this.currentSegment, nowCtx);
       if (hasUnderrun) {
-        // Re-sync all tracks together at the current playhead position
+        // Re-sync all tracks together on underrun
         void this.start(pos.time);
         return;
       }
@@ -303,7 +299,6 @@ export class Scheduler<Id extends string = string> {
         const targetCtx = Math.min(seg.endContext, horizonCtx);
         const targetSong = seg.startSong + Math.max(0, targetCtx - seg.startContext);
 
-        // Pull all active tracks in parallel up to targetSong
         await Promise.all(
           Array.from(this.activeTrackIds).map(async (id) => {
             const cursor = seg.cursors.get(id);
@@ -319,7 +314,6 @@ export class Scheduler<Id extends string = string> {
 
         if (sessionId !== this.sessionId || signal.aborted || this.destroyed) return;
 
-        // Check if every active track has finished scheduling this segment
         const segmentComplete = Array.from(this.activeTrackIds).every((id) => {
           const cursor = seg.cursors.get(id);
           return !cursor || cursor.ended || cursor.scheduledUntilSong >= seg.endSong - 1e-6;
@@ -329,7 +323,6 @@ export class Scheduler<Id extends string = string> {
           break;
         }
 
-        // Segment is fully scheduled: either wrap around loop or finish track
         if (this.loop && Math.abs(seg.endSong - this.loop.end) < 1e-6) {
           const nextStartSong = this.loop.start;
           const nextEndSong = this.loop.end;
@@ -455,7 +448,6 @@ export class Scheduler<Id extends string = string> {
     let bufferOffset = slice.bufferOffset;
     let playDuration = slice.playDuration;
 
-    // If the chunk's scheduled time is already slightly in the past, trim the missed prefix
     if (startWhen < now) {
       const missed = now - startWhen;
       if (missed >= playDuration) return;
@@ -473,9 +465,7 @@ export class Scheduler<Id extends string = string> {
       this.activeNodes.delete(sourceNode);
       try {
         sourceNode.disconnect();
-      } catch {
-        // Ignore already-disconnected node
-      }
+      } catch {}
     };
 
     sourceNode.start(startWhen, bufferOffset, playDuration);
@@ -498,19 +488,14 @@ export class Scheduler<Id extends string = string> {
       node.onended = () => {
         try {
           node.disconnect();
-        } catch {
-          // Ignore
-        }
+        } catch {}
       };
       try {
         node.stop(stopAt);
       } catch {
-        // Already stopped or never started
         try {
           node.disconnect();
-        } catch {
-          // Ignore
-        }
+        } catch {}
       }
     }
   }

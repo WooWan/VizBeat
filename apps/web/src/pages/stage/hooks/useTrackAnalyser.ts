@@ -15,14 +15,14 @@ export function useTrackAnalyser(
 
   useEffect(() => {
     const outputNode = player.output(trackId);
-    // Tap the track's post-gain output without reconnecting to destination
+    // Tap post-gain output without reconnecting to destination
     outputNode.connect(analyser);
 
     return () => {
       try {
         outputNode.disconnect(analyser);
       } catch {
-        // Ignore if already disconnected on player destroy
+        // already disconnected
       }
     };
   }, [player, trackId, analyser]);

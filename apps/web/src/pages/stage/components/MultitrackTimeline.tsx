@@ -25,7 +25,6 @@ type PlayheadElements = {
 
 const BAR_COUNT = 96;
 
-/** Deterministic pseudo-waveform silhouette per track so lanes render immediately without pre-decoding full files. */
 function buildTrackWaveform(trackIndex: number): WaveformBar[] {
   const bars: WaveformBar[] = [];
   for (let i = 0; i < BAR_COUNT; i++) {
@@ -77,7 +76,6 @@ export default function MultitrackTimeline({ player, isOpen }: Props) {
   const rangeRef = useRef<HTMLInputElement>(null);
   const progressMaskRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  // Poll player.currentTime via rAF only while the controller is open and playing
   useEffect(() => {
     if (!isOpen) return;
 
@@ -144,7 +142,6 @@ export default function MultitrackTimeline({ player, isOpen }: Props) {
                 { 'opacity-35': isDimmed }
               )}
             >
-              {/* Base waveform layer */}
               <div className="flex h-14 w-full items-center gap-[2px]">
                 {bars.map((bar) => (
                   <div
@@ -155,7 +152,6 @@ export default function MultitrackTimeline({ player, isOpen }: Props) {
                 ))}
               </div>
 
-              {/* Elapsed progress overlay */}
               <div
                 ref={(el) => {
                   progressMaskRefs.current[index] = el;
@@ -173,10 +169,8 @@ export default function MultitrackTimeline({ player, isOpen }: Props) {
           );
         })}
 
-        {/* Shared playhead cursor */}
         <div ref={cursorRef} className="pointer-events-none absolute inset-y-0 left-0 z-10 w-[2px] bg-[#D72F21]" />
 
-        {/* Native accessible scrubber overlay */}
         <input
           ref={rangeRef}
           type="range"

@@ -13,9 +13,7 @@ function createMissingTrackSource(trackId: AudioType): TrackSource {
     async open() {
       throw new Error(`Missing audio URL for "${trackId}" track.`);
     },
-    async *read() {
-      // No audio chunks
-    },
+    async *read() {},
     close() {}
   };
 }
@@ -59,8 +57,6 @@ export function StagePage({ music }: { music: Music }) {
   useEffect(() => {
     pendingDestroyRef.current = false;
 
-    // Attempt loading and autoplay; if autoplay is blocked by browser policy,
-    // player stays ready and user can start playback with the play button.
     void player.play().catch(() => {});
 
     return () => {

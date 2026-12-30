@@ -4,13 +4,9 @@ import { createAbortError, type AudioChunk, type TrackSource } from '../types';
 const DEFAULT_FORMATS: InputFormat[] = [MP4, MP3];
 
 export interface MediabunnyTrackSourceOptions {
-  /** Container formats enabled for demuxing. Defaults to `[MP4, MP3]`. */
   formats?: InputFormat[];
-  /** Max byte cache per track in bytes. Defaults to 8 MiB. */
   maxCacheSize?: number;
-  /** Max network retry attempts for UrlSource. Defaults to 2. */
   maxRetries?: number;
-  /** Custom fetch function passed to UrlSource. */
   fetchFn?: typeof fetch;
 }
 

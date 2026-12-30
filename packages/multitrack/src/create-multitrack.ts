@@ -245,7 +245,6 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
       throw playerError ?? new Error('Player is in an error state.');
     }
 
-    // Attempt to unlock/resume AudioContext; if autoplay is blocked, reject without entering error state
     await mixer.resumeContext();
 
     if (destroyed) {
@@ -346,9 +345,7 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
     for (const source of sources.values()) {
       try {
         source.close();
-      } catch {
-        // Ignore cleanup errors
-      }
+      } catch {}
     }
     sources.clear();
 

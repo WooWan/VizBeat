@@ -2,20 +2,13 @@ import { delay } from 'es-toolkit';
 import { createAbortError, type AudioChunk, type TrackSource } from '../types';
 
 export interface MemoryTrackSourceOptions {
-  /** Pre-built chunks or a full AudioBuffer to slice into chunks. */
   chunks?: AudioChunk[];
   buffer?: AudioBuffer;
-  /** Chunk duration in seconds when slicing `buffer`. Defaults to 1.0s. */
   chunkDuration?: number;
-  /** Explicit track duration override in seconds. */
   duration?: number;
-  /** Optional simulated delay in ms on `open()`. */
   openDelayMs?: number;
-  /** Optional simulated delay in ms per yielded chunk on `read()`. */
   chunkDelayMs?: number;
-  /** If set, `open()` rejects with this error. */
   failOnOpen?: Error;
-  /** If set, `read()` throws this error on the N-th chunk (default 0). */
   failOnRead?: { error: Error; afterChunks?: number };
 }
 
@@ -36,8 +29,7 @@ function sliceAudioBuffer(buffer: AudioBuffer, startSample: number, endSample: n
 
   const channelData: Float32Array[] = [];
   for (let ch = 0; ch < channels; ch++) {
-    const src = buffer.getChannelData(ch);
-    channelData.push(src.slice(startSample, endSample));
+    channelData.push(buffer.getChannelData(ch).slice(startSample, endSample));
   }
 
   return {
@@ -101,11 +93,7 @@ export class MemoryTrackSource implements TrackSource {
   }
 
   async open(signal: AbortSignal): Promise<{ duration: number }> {
-    if (signal.aborted) throw createAbortError();
-    if (this.openDelayMs > 0) {
-      await wait(this.openDelayMs, signal);
-    }
-    if (signal.aborted) throw createAbortError();
+    await wait(this.openDelayMs, signal);
     if (this.failOnOpen) throw this.failOnOpen;
     return { duration: this.duration };
   }
@@ -114,16 +102,13 @@ export class MemoryTrackSource implements TrackSource {
     let yielded = 0;
     for (const chunk of this.chunks) {
       if (this.closed || signal.aborted) return;
-      const chunkEnd = chunk.time + chunk.buffer.duration;
-      if (chunkEnd <= from + 1e-6) continue;
+      if (chunk.time + chunk.buffer.duration <= from + 1e-6) continue;
 
       if (this.failOnRead && yielded >= (this.failOnRead.afterChunks ?? 0)) {
         throw this.failOnRead.error;
       }
 
-      if (this.chunkDelayMs > 0) {
-        await wait(this.chunkDelayMs, signal);
-      }
+      await wait(this.chunkDelayMs, signal);
       if (this.closed || signal.aborted) return;
 
       yielded++;

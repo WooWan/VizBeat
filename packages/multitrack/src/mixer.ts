@@ -11,7 +11,7 @@ export interface TrackMixState {
   audible: boolean;
 }
 
-export function computeAudible<Id extends string>(
+function computeAudible<Id extends string>(
   tracks: Record<Id, Pick<TrackMixState, 'muted' | 'solo'>>
 ): Record<Id, boolean> {
   const anySolo = Object.values<Pick<TrackMixState, 'muted' | 'solo'>>(tracks).some((t) => t.solo);
@@ -75,9 +75,7 @@ export class Mixer<Id extends string = string> {
     this.masterVolume = clampFinite(options.volume ?? 1, 0, 2);
     this.masterMuted = options.muted ?? false;
 
-    // Graph: trackGain -> playbackGain -> masterGain -> destination
-    // - output(id) taps trackGain (post track volume & mute/solo)
-    // - output() taps masterGain (post master volume & mute, smoothly fades on pause)
+    // trackGain -> playbackGain -> masterGain -> destination
     this.playbackGain = this.context.createGain();
     this.playbackGain.gain.value = 1;
 
@@ -134,18 +132,15 @@ export class Mixer<Id extends string = string> {
   }
 
   output(id?: Id): AudioNode {
-    if (id === undefined) {
-      return this.masterGain;
-    }
-    return this.getTrackInput(id);
+    return id === undefined ? this.masterGain : this.getTrackInput(id);
   }
 
   setTrack(id: Id, patch: TrackPatch): boolean {
     if (this.destroyed) return false;
     const current = this.getTrackState(id);
     const nextVolume = patch.volume !== undefined ? clampFinite(patch.volume, 0, 2) : current.volume;
-    const nextMuted = patch.muted !== undefined ? patch.muted : current.muted;
-    const nextSolo = patch.solo !== undefined ? patch.solo : current.solo;
+    const nextMuted = patch.muted ?? current.muted;
+    const nextSolo = patch.solo ?? current.solo;
 
     if (nextVolume === current.volume && nextMuted === current.muted && nextSolo === current.solo) {
       return false;
@@ -163,8 +158,7 @@ export class Mixer<Id extends string = string> {
       state.audible = audibleMap[trackId];
       const gainNode = this.trackGains.get(trackId);
       if (gainNode) {
-        const target = state.audible ? state.volume : 0;
-        rampGain(gainNode.gain, target, now);
+        rampGain(gainNode.gain, state.audible ? state.volume : 0, now);
       }
     }
 
@@ -176,8 +170,7 @@ export class Mixer<Id extends string = string> {
     const next = clampFinite(volume, 0, 2);
     if (next === this.masterVolume) return false;
     this.masterVolume = next;
-    const target = this.masterMuted ? 0 : this.masterVolume;
-    rampGain(this.masterGain.gain, target, this.context.currentTime);
+    rampGain(this.masterGain.gain, this.masterMuted ? 0 : this.masterVolume, this.context.currentTime);
     return true;
   }
 
@@ -185,18 +178,15 @@ export class Mixer<Id extends string = string> {
     if (this.destroyed) return false;
     if (muted === this.masterMuted) return false;
     this.masterMuted = muted;
-    const target = this.masterMuted ? 0 : this.masterVolume;
-    rampGain(this.masterGain.gain, target, this.context.currentTime);
+    rampGain(this.masterGain.gain, this.masterMuted ? 0 : this.masterVolume, this.context.currentTime);
     return true;
   }
 
-  /** Smoothly ramps playback bus to 0 before stopping sources (prevents clicks). */
   fadeOutPlayback(duration = RAMP_SECONDS): void {
     if (this.destroyed) return;
     rampGain(this.playbackGain.gain, 0, this.context.currentTime, duration);
   }
 
-  /** Restores playback bus to unity gain smoothly when playback starts/resumes. */
   fadeInPlayback(atContextTime?: number, duration = RAMP_SECONDS): void {
     if (this.destroyed) return;
     const start = atContextTime ?? this.context.currentTime;
@@ -212,10 +202,6 @@ export class Mixer<Id extends string = string> {
     }
   }
 
-  /**
-   * Resumes a suspended or Safari-interrupted AudioContext.
-   * Rejects if the browser autoplay policy keeps the context non-running.
-   */
   async resumeContext(): Promise<void> {
     if (this.destroyed) {
       throw new Error('Cannot play a destroyed MultitrackPlayer.');
@@ -243,18 +229,14 @@ export class Mixer<Id extends string = string> {
     for (const gainNode of this.trackGains.values()) {
       try {
         gainNode.disconnect();
-      } catch {
-        // Ignore already-disconnected nodes
-      }
+      } catch {}
     }
     this.trackGains.clear();
 
     try {
       this.playbackGain.disconnect();
       this.masterGain.disconnect();
-    } catch {
-      // Ignore already-disconnected nodes
-    }
+    } catch {}
 
     if (this.ownsContext && this.context.state !== 'closed') {
       void this.context.close().catch(() => {});

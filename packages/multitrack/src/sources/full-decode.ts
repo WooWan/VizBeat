@@ -1,9 +1,7 @@
 import { createAbortError, type AudioChunk, type TrackSource } from '../types';
 
 export interface FullDecodeTrackSourceOptions {
-  /** Duration of each yielded AudioBuffer slice in seconds. Defaults to 2s. */
   chunkDuration?: number;
-  /** Custom fetch implementation. Defaults to global fetch. */
   fetchFn?: typeof fetch;
 }
 
@@ -40,7 +38,7 @@ export class FullDecodeTrackSource implements TrackSource {
       throw createAbortError();
     }
 
-    // decodeAudioData detaches the input ArrayBuffer; pass a copy if needed.
+    // decodeAudioData detaches the input ArrayBuffer; pass a copy.
     const buffer = await this.context.decodeAudioData(arrayBuffer.slice(0));
 
     if (signal.aborted || this.closed) {
@@ -66,8 +64,7 @@ export class FullDecodeTrackSource implements TrackSource {
       const chunkBuffer = this.context.createBuffer(buffer.numberOfChannels, sliceLength, sampleRate);
 
       for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-        const channelSlice = buffer.getChannelData(ch).subarray(sampleCursor, nextCursor);
-        chunkBuffer.getChannelData(ch).set(channelSlice);
+        chunkBuffer.getChannelData(ch).set(buffer.getChannelData(ch).subarray(sampleCursor, nextCursor));
       }
 
       const chunkTime = sampleCursor / sampleRate;

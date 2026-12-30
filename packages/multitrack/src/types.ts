@@ -1,7 +1,5 @@
 export interface AudioChunk {
-  /** Presentation start timestamp in seconds relative to track start (0). */
   time: number;
-  /** Decoded PCM audio buffer for this chunk. */
   buffer: AudioBuffer;
 }
 
@@ -60,11 +58,9 @@ export interface MultitrackOptions<Id extends string = string> {
   destination?: AudioNode;
   volume?: number;
   muted?: boolean;
-  /** Seconds of audio to schedule ahead of the playhead. Defaults to 2.5s (>1s background timer throttle). */
+  /** Seconds to schedule ahead (>1s background timer throttle). */
   lookahead?: number;
-  /** Scheduler polling interval in milliseconds. Defaults to 200ms. */
   scheduleInterval?: number;
-  /** Custom factory for creating a TrackSource from a URL or Blob. */
   createSource?: (src: string | Blob, context: AudioContext) => TrackSource;
 }
 

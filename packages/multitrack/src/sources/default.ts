@@ -2,11 +2,6 @@ import { createAbortError, isAbortError, type AudioChunk, type TrackSource } fro
 import { FullDecodeTrackSource } from './full-decode';
 import { isWebCodecsAudioSupported, MediabunnyTrackSource } from './mediabunny';
 
-/**
- * Tries streaming demux+decode via Mediabunny (WebCodecs) first, and seamlessly
- * falls back to full-buffer `AudioContext.decodeAudioData()` if WebCodecs, codec,
- * Range requests, or streaming demux fails.
- */
 export class FallbackTrackSource implements TrackSource {
   private readonly primaryFactory: () => TrackSource;
   private readonly fallbackFactory: () => TrackSource;
@@ -36,7 +31,6 @@ export class FallbackTrackSource implements TrackSource {
         if (signal.aborted || this.closed || isAbortError(error)) {
           throw createAbortError();
         }
-        // Fall through to FullDecodeTrackSource
       }
     }
 
@@ -59,9 +53,7 @@ export class FallbackTrackSource implements TrackSource {
     const source = this.activeSource;
     if (!source || this.closed || signal.aborted) {
       return {
-        async *[Symbol.asyncIterator]() {
-          // Empty stream
-        }
+        async *[Symbol.asyncIterator]() {}
       };
     }
     return source.read(from, signal);
