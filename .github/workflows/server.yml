@@ -30,4 +30,5 @@ jobs:
       - uses: jdx/mise-action@v5
         with:
           working_directory: apps/server
+      - run: mise lock --check
       - run: python -m compileall -q app
