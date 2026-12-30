@@ -47,8 +47,9 @@ const Hero = () => (
       >
         <img
           className={'absolute inset-0 h-full w-full rounded-tl-[140px] object-cover'}
-          src={'/images/stage.png'}
+          src={'/images/stage.webp'}
           alt={'music-stage'}
+          fetchPriority="high"
         />
       </motion.div>
     </motion.div>

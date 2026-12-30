@@ -23,7 +23,7 @@ const WhatsNew = () => (
         </div>
       </motion.div>
       <motion.div variants={planetVariants('right')} className={`flex-center flex-1`}>
-        <img src={'/images/musical_note.png'} alt={'musical_note'} width={500} height={500} loading="lazy" />
+        <img src={'/images/musical_note.webp'} alt={'musical_note'} width={500} height={500} loading="lazy" />
       </motion.div>
     </motion.div>
   </section>

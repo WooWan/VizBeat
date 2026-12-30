@@ -15,7 +15,7 @@ const GetStarted = () => (
     >
       <motion.div variants={planetVariants('left')} className={`flex-center flex-1`}>
         <img
-          src={'/images/guitar_home.png'}
+          src={'/images/guitar_home.webp'}
           alt={'bass_guitar'}
           width={550}
           height={550}
