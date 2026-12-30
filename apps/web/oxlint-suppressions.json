@@ -110,11 +110,6 @@
       "count": 1
     }
   },
-  "src/pages/stage/components/AudioDropdown.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
   "src/pages/stage/components/MultitrackController.tsx": {
     "jsx-a11y/click-events-have-key-events": {
       "count": 1
