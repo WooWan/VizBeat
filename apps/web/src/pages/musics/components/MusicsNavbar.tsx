@@ -1,5 +1,6 @@
 import AudioPlayer from '@/pages/musics/components/AudioPlayer';
 import { cn } from '@/shared/lib/utils';
+import { isStageReady } from '@/shared/utils/music';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/pages/musics/queries/queryOptions';
 import MusicUploadModal from '@/pages/musics/components/MusicUploadModal';
@@ -41,14 +42,14 @@ const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
           >
             <span className="flex items-center">
               {music.title}
-              {!music.vocalUrl && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
+              {!isStageReady(music) && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
             </span>
             <span className="text-sm">{music.artist}</span>
           </li>
         ))}
       </ul>
       <MusicUploadModal />
-      {selectedMusic?.vocalUrl && (
+      {selectedMusic && isStageReady(selectedMusic) && (
         <section className="flex justify-center gap-x-2 pt-2">
           <Button asChild className="w-full">
             <Link to="/stage/$slug" params={{ slug: selectedMusic.id }}>

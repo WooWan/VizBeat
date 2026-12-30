@@ -2,6 +2,7 @@ import { StageError, StagePage } from '@/pages/stage/StagePage';
 import { MODEL_URLS } from '@/pages/stage/constants/models';
 import { musicQueryOptions } from '@/pages/stage/queries/queryOptions';
 import { musicKey } from '@/shared/queries/musicKey';
+import { isStageReady } from '@/shared/utils/music';
 import { createFileRoute } from '@tanstack/react-router';
 import type { Music } from 'api/contract';
 
@@ -29,8 +30,10 @@ export const Route = createFileRoute('/stage/$slug')({
     }
 
     const cached = context.queryClient.getQueryData<Music[]>(musicKey.all)?.find((music) => music.id === params.slug);
-    if (cached?.vocalUrl) {
-      context.queryClient.setQueryData(musicKey.detail(params.slug), cached);
+    if (cached && (preload || isStageReady(cached))) {
+      if (isStageReady(cached)) {
+        context.queryClient.setQueryData(musicKey.detail(params.slug), cached);
+      }
       return cached;
     }
 

@@ -4,6 +4,7 @@ import { ScrollControls } from '@react-three/drei';
 import MusicList from '@/pages/musics/components/MusicList';
 import { useMediaQuery } from '@/shared/hooks/useMediaQuery';
 import { mediaQuery } from '@/shared/utils/mediaQuery';
+import { isStageReady } from '@/shared/utils/music';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/pages/musics/queries/queryOptions';
 import { Link } from '@tanstack/react-router';
@@ -42,7 +43,7 @@ function StageRedirectButton({ selectedId }: { selectedId: string | null }) {
   const { data: musics } = useQuery(musicsQueryOptions());
   const selectedMusic = musics?.find((music) => music.id === selectedId);
 
-  if (!selectedMusic?.vocalUrl) return null;
+  if (!selectedMusic || !isStageReady(selectedMusic)) return null;
 
   return (
     <Link
