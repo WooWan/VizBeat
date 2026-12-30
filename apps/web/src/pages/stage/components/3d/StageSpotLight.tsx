@@ -7,9 +7,12 @@ type Props = {
   position: Vector3;
   color: number;
   angle: number;
+  isOn?: boolean;
 };
 
-export default function StageSpotLight({ target, position, color, angle }: Props) {
+const DEFAULT_INTENSITY = 5 * Math.PI;
+
+export default function StageSpotLight({ target, position, color, angle, isOn = true }: Props) {
   const spotLightRef = useRef<SpotLightType>(null!);
 
   useEffect(() => {
@@ -24,7 +27,7 @@ export default function StageSpotLight({ target, position, color, angle }: Props
       decay={0}
       angle={angle}
       distance={0}
-      intensity={5 * Math.PI}
+      intensity={isOn ? DEFAULT_INTENSITY : 0}
       position={position}
       color={color}
     />

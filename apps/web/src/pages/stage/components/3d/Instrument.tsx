@@ -46,9 +46,13 @@ export default function Instrument({
       >
         <primitive scale={scale} rotation={rotation} position={position} object={result.scene} />
       </group>
-      {!isMuted && (
-        <StageSpotLight color={0xffee93} angle={spotLightAngle} target={spotLightTarget} position={spotLightPosition} />
-      )}
+      <StageSpotLight
+        isOn={!isMuted}
+        color={0xffee93}
+        angle={spotLightAngle}
+        target={spotLightTarget}
+        position={spotLightPosition}
+      />
     </>
   );
 }
