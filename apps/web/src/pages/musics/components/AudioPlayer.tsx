@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { cn } from '@/shared/lib/utils';
-import { formatTime } from '@/pages/musics/utils/time';
+import { formatTime } from '@/shared/utils/time';
 import type { Music } from 'api/contract';
 
 type Props = {
