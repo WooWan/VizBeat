@@ -95,11 +95,6 @@
       "count": 1
     }
   },
-  "src/pages/stage/components/3d/Bar.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
   "src/pages/stage/components/3d/Rig.tsx": {
     "typescript/no-non-null-assertion": {
       "count": 1
@@ -131,14 +126,6 @@
       "count": 3
     },
     "typescript/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/pages/stage/components/MusicAnalyzer.tsx": {
-    "no-shadow": {
-      "count": 1
-    },
-    "react/no-array-index-key": {
       "count": 1
     }
   },
