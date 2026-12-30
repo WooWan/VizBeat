@@ -1,3 +1,5 @@
+min_version = "2026.11.15"
+
 [tools]
 node = "24"
 pnpm = "12.23.0"
