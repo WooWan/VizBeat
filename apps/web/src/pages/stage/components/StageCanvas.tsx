@@ -9,7 +9,7 @@ import type { AudioType, InstrumentData } from '@/pages/stage/types/instrument';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import type { MultitrackPlayer } from 'multitrack';
-import { shallowEqual, useMultitrack } from 'multitrack/react';
+import { useMultitrack } from 'multitrack/react';
 import { Fragment, Suspense } from 'react';
 
 type Props = {
@@ -23,14 +23,10 @@ function ConnectedInstrument({
   instrument: InstrumentData;
   player: MultitrackPlayer<AudioType>;
 }) {
-  const { muted, audible } = useMultitrack(
-    player,
-    (snapshot) => ({
-      muted: snapshot.tracks[instrument.type].muted,
-      audible: snapshot.tracks[instrument.type].audible
-    }),
-    shallowEqual
-  );
+  const { muted, audible } = useMultitrack(player, (snapshot) => ({
+    muted: snapshot.tracks[instrument.type].muted,
+    audible: snapshot.tracks[instrument.type].audible
+  }));
 
   return (
     <Instrument

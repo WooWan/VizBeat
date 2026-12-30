@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { createMultitrack } from '../create-multitrack';
-import { shallowEqual, useMultitrack } from '../react';
+import { useMultitrack } from '../react';
 import { createMemoryTrackSource } from '../sources/memory';
 import { createMockAudioBuffer, MockAudioContext } from './mock-audio';
 
@@ -47,14 +47,10 @@ describe('useMultitrack', () => {
 
     function MixSummary() {
       renders++;
-      const summary = useMultitrack(
-        player,
-        (s) => ({
-          volume: s.tracks.vocal.volume,
-          audible: s.tracks.vocal.audible
-        }),
-        shallowEqual
-      );
+      const summary = useMultitrack(player, (s) => ({
+        volume: s.tracks.vocal.volume,
+        audible: s.tracks.vocal.audible
+      }));
       return <div data-testid="summary">{`${summary.volume}:${summary.audible}`}</div>;
     }
 

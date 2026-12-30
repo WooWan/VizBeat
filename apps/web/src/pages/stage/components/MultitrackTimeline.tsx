@@ -3,7 +3,7 @@ import type { AudioType } from '@/pages/stage/types/instrument';
 import { cn } from '@/shared/lib/utils';
 import { formatTime } from '@/shared/utils/time';
 import type { MultitrackPlayer } from 'multitrack';
-import { shallowEqual, useMultitrack } from 'multitrack/react';
+import { useMultitrack } from 'multitrack/react';
 import { useEffect, useRef } from 'react';
 
 type Props = {
@@ -65,16 +65,12 @@ function syncPlayheadDom(elements: PlayheadElements, time: number, totalDuration
 }
 
 export default function MultitrackTimeline({ player, isOpen }: Props) {
-  const { duration, playing, status, tracks } = useMultitrack(
-    player,
-    (snapshot) => ({
-      duration: snapshot.duration,
-      playing: snapshot.playing,
-      status: snapshot.status,
-      tracks: snapshot.tracks
-    }),
-    shallowEqual
-  );
+  const { duration, playing, status, tracks } = useMultitrack(player, (snapshot) => ({
+    duration: snapshot.duration,
+    playing: snapshot.playing,
+    status: snapshot.status,
+    tracks: snapshot.tracks
+  }));
 
   const cursorRef = useRef<HTMLDivElement>(null);
   const elapsedRef = useRef<HTMLSpanElement>(null);

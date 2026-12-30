@@ -1,4 +1,5 @@
-import { clamp } from './timeline';
+import { mapValues } from 'es-toolkit';
+import { clampFinite } from './timeline';
 import type { TrackInput, TrackPatch } from './types';
 
 export const RAMP_SECONDS = 0.015;
@@ -13,14 +14,8 @@ export interface TrackMixState {
 export function computeAudible<Id extends string>(
   tracks: Record<Id, Pick<TrackMixState, 'muted' | 'solo'>>
 ): Record<Id, boolean> {
-  const ids = Object.keys(tracks) as Id[];
-  const anySolo = ids.some((id) => tracks[id].solo);
-  const result = {} as Record<Id, boolean>;
-  for (const id of ids) {
-    const track = tracks[id];
-    result[id] = !track.muted && (!anySolo || track.solo);
-  }
-  return result;
+  const anySolo = Object.values<Pick<TrackMixState, 'muted' | 'solo'>>(tracks).some((t) => t.solo);
+  return mapValues(tracks, (track) => !track.muted && (!anySolo || track.solo)) as Record<Id, boolean>;
 }
 
 function rampGain(param: AudioParam, target: number, now: number, duration = RAMP_SECONDS): void {
@@ -77,7 +72,7 @@ export class Mixer<Id extends string = string> {
     }
 
     const destination = options.destination ?? this.context.destination;
-    this.masterVolume = clamp(options.volume ?? 1, 0, 2);
+    this.masterVolume = clampFinite(options.volume ?? 1, 0, 2);
     this.masterMuted = options.muted ?? false;
 
     // Graph: trackGain -> playbackGain -> masterGain -> destination
@@ -99,7 +94,7 @@ export class Mixer<Id extends string = string> {
     for (const id of ids) {
       const input = options.tracks[id];
       initialStates[id] = {
-        volume: clamp(input.volume ?? 1, 0, 2),
+        volume: clampFinite(input.volume ?? 1, 0, 2),
         muted: input.muted ?? false,
         solo: input.solo ?? false,
         audible: true
@@ -148,7 +143,7 @@ export class Mixer<Id extends string = string> {
   setTrack(id: Id, patch: TrackPatch): boolean {
     if (this.destroyed) return false;
     const current = this.getTrackState(id);
-    const nextVolume = patch.volume !== undefined ? clamp(patch.volume, 0, 2) : current.volume;
+    const nextVolume = patch.volume !== undefined ? clampFinite(patch.volume, 0, 2) : current.volume;
     const nextMuted = patch.muted !== undefined ? patch.muted : current.muted;
     const nextSolo = patch.solo !== undefined ? patch.solo : current.solo;
 
@@ -178,7 +173,7 @@ export class Mixer<Id extends string = string> {
 
   setVolume(volume: number): boolean {
     if (this.destroyed) return false;
-    const next = clamp(volume, 0, 2);
+    const next = clampFinite(volume, 0, 2);
     if (next === this.masterVolume) return false;
     this.masterVolume = next;
     const target = this.masterMuted ? 0 : this.masterVolume;

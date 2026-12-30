@@ -1,3 +1,4 @@
+import { delay } from 'es-toolkit';
 import { createAbortError, type AudioChunk, type TrackSource } from '../types';
 
 export interface MemoryTrackSourceOptions {
@@ -18,26 +19,14 @@ export interface MemoryTrackSourceOptions {
   failOnRead?: { error: Error; afterChunks?: number };
 }
 
-function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  if (ms <= 0) {
-    if (signal.aborted) return Promise.reject(createAbortError());
-    return Promise.resolve();
+async function wait(ms: number, signal: AbortSignal): Promise<void> {
+  if (signal.aborted) throw createAbortError();
+  if (ms <= 0) return;
+  try {
+    await delay(ms, { signal });
+  } catch {
+    throw createAbortError();
   }
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) {
-      reject(createAbortError());
-      return;
-    }
-    const onAbort = () => {
-      clearTimeout(timer);
-      reject(createAbortError());
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort);
-      resolve();
-    }, ms);
-    signal.addEventListener('abort', onAbort, { once: true });
-  });
 }
 
 function sliceAudioBuffer(buffer: AudioBuffer, startSample: number, endSample: number): AudioBuffer {
@@ -114,7 +103,7 @@ export class MemoryTrackSource implements TrackSource {
   async open(signal: AbortSignal): Promise<{ duration: number }> {
     if (signal.aborted) throw createAbortError();
     if (this.openDelayMs > 0) {
-      await sleep(this.openDelayMs, signal);
+      await wait(this.openDelayMs, signal);
     }
     if (signal.aborted) throw createAbortError();
     if (this.failOnOpen) throw this.failOnOpen;
@@ -133,7 +122,7 @@ export class MemoryTrackSource implements TrackSource {
       }
 
       if (this.chunkDelayMs > 0) {
-        await sleep(this.chunkDelayMs, signal);
+        await wait(this.chunkDelayMs, signal);
       }
       if (this.closed || signal.aborted) return;
 

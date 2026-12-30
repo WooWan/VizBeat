@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   alignToSampleGrid,
-  clamp,
+  clampFinite,
   clampTime,
   contextTimeForSong,
   normalizeLoop,
@@ -11,10 +11,10 @@ import {
 
 describe('timeline', () => {
   it('clamps generic values and timestamps safely', () => {
-    expect(clamp(0.5, 0, 1)).toBe(0.5);
-    expect(clamp(-2, 0, 1)).toBe(0);
-    expect(clamp(5, 0, 1)).toBe(1);
-    expect(clamp(Number.NaN, 0, 1)).toBe(0);
+    expect(clampFinite(0.5, 0, 1)).toBe(0.5);
+    expect(clampFinite(-2, 0, 1)).toBe(0);
+    expect(clampFinite(5, 0, 1)).toBe(1);
+    expect(clampFinite(Number.NaN, 0, 1)).toBe(0);
 
     expect(clampTime(-3, 60)).toBe(0);
     expect(clampTime(25, 60)).toBe(25);

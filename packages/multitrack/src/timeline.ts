@@ -1,3 +1,4 @@
+import { clamp } from 'es-toolkit';
 import type { LoopRange } from './types';
 
 export interface PlaybackAnchor {
@@ -21,17 +22,13 @@ export interface ChunkWindowSlice {
   playDuration: number;
 }
 
-export function clamp(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) return min;
-  if (value < min) return min;
-  if (value > max) return max;
-  return value;
+export function clampFinite(value: number, min: number, max: number): number {
+  return Number.isFinite(value) ? clamp(value, min, max) : min;
 }
 
 export function clampTime(time: number, duration: number): number {
   if (!Number.isFinite(time) || time <= 0) return 0;
-  if (duration > 0 && time > duration) return duration;
-  return time;
+  return duration > 0 ? clamp(time, 0, duration) : time;
 }
 
 export function normalizeLoop(loop: LoopRange | null, duration: number): LoopRange | null {

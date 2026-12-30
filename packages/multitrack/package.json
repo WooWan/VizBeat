@@ -19,6 +19,7 @@
     "node": "24.x"
   },
   "dependencies": {
+    "es-toolkit": "^1.54.0",
     "mediabunny": "^1.66.8"
   },
   "peerDependencies": {

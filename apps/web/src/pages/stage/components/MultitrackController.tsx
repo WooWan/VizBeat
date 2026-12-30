@@ -9,7 +9,7 @@ import { cn } from '@/shared/lib/utils';
 import type { Music } from 'api/contract';
 import { Volume2Icon, VolumeXIcon } from 'lucide-react';
 import type { MultitrackPlayer } from 'multitrack';
-import { shallowEqual, useMultitrack } from 'multitrack/react';
+import { useMultitrack } from 'multitrack/react';
 import { useState } from 'react';
 
 type Props = {
@@ -20,16 +20,12 @@ type Props = {
 export default function MultitrackController({ music, player }: Props) {
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
 
-  const { playing, masterVolume, masterMuted, tracks } = useMultitrack(
-    player,
-    (snapshot) => ({
-      playing: snapshot.playing,
-      masterVolume: snapshot.volume,
-      masterMuted: snapshot.muted,
-      tracks: snapshot.tracks
-    }),
-    shallowEqual
-  );
+  const { playing, masterVolume, masterMuted, tracks } = useMultitrack(player, (snapshot) => ({
+    playing: snapshot.playing,
+    masterVolume: snapshot.volume,
+    masterMuted: snapshot.muted,
+    tracks: snapshot.tracks
+  }));
 
   const togglePlay = () => {
     if (playing) {
