@@ -1,7 +1,6 @@
-import { fetchMusicAudioFile } from '@/pages/stage/api/stage';
 import { AUDIO_TYPES } from '@/pages/stage/constants/instruments';
+import { downloadTrackMutationOptions } from '@/pages/stage/queries/mutationOptions';
 import type { DownloadType } from '@/pages/stage/types/instrument';
-import { downloadBlob } from '@/pages/stage/utils/downloadBlob';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,18 +8,17 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/shared/components/ui/dropdown-menu';
-import { useToast } from '@/shared/components/ui/use-toast';
+import { useMutation } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
 import { DownloadIcon, Loader2Icon } from 'lucide-react';
-import { useState } from 'react';
 
 type Props = {
   music: Music;
 };
 
 function AudioDropdown({ music }: Props) {
-  const { toast } = useToast();
-  const [downloadingTrack, setDownloadingTrack] = useState<DownloadType | null>(null);
+  const { mutate, isPending, variables } = useMutation(downloadTrackMutationOptions());
+  const downloadingTrack = isPending ? variables.type : null;
 
   const musicMap: Record<DownloadType, string | null> = {
     original: music.musicUrl,
@@ -32,26 +30,12 @@ function AudioDropdown({ music }: Props) {
     other: music.otherUrl
   };
 
-  const downloadSingleTrack = async (type: DownloadType) => {
+  const downloadSingleTrack = (type: DownloadType) => {
     const url = musicMap[type];
-    if (!url || downloadingTrack !== null) return;
+    if (!url || isPending) return;
 
-    setDownloadingTrack(type);
-    try {
-      const blob = await fetchMusicAudioFile(url);
-      downloadBlob(blob, `${music.title}-${type}.m4a`);
-    } catch (error) {
-      console.error(error);
-      toast({
-        description: `Failed to download ${type} track`,
-        variant: 'destructive'
-      });
-    } finally {
-      setDownloadingTrack(null);
-    }
+    mutate({ type, url, title: music.title });
   };
-
-  const isDownloading = downloadingTrack !== null;
 
   return (
     <DropdownMenu>
@@ -61,9 +45,9 @@ function AudioDropdown({ music }: Props) {
       <DropdownMenuContent>
         <DropdownMenuItem
           className="flex cursor-pointer justify-between"
-          disabled={!musicMap.original || isDownloading}
+          disabled={!musicMap.original || isPending}
           onSelect={() => {
-            void downloadSingleTrack('original');
+            downloadSingleTrack('original');
           }}
         >
           <span>Original</span>
@@ -78,9 +62,9 @@ function AudioDropdown({ music }: Props) {
           <DropdownMenuItem
             key={type}
             className="flex cursor-pointer justify-between"
-            disabled={!musicMap[type] || isDownloading}
+            disabled={!musicMap[type] || isPending}
             onSelect={() => {
-              void downloadSingleTrack(type);
+              downloadSingleTrack(type);
             }}
           >
             <span>{type.charAt(0).toUpperCase() + type.slice(1)}</span>

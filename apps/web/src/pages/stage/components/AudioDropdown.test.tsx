@@ -3,15 +3,17 @@ import * as stageApi from '@/pages/stage/api/stage';
 import AudioDropdown from '@/pages/stage/components/AudioDropdown';
 import * as downloadUtil from '@/pages/stage/utils/downloadBlob';
 import { Toaster } from '@/shared/components/ui/toaster';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 function renderDropdown(music = generateMockMusic({ title: 'Yesterday' })) {
+  const queryClient = new QueryClient();
   render(
-    <>
+    <QueryClientProvider client={queryClient}>
       <AudioDropdown music={music} />
       <Toaster />
-    </>
+    </QueryClientProvider>
   );
   return { music };
 }
