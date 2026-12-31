@@ -1,0 +1,7 @@
+{
+  "src/pages/stage/hooks/useAudioTracks.ts": {
+    "react/set-state-in-effect": {
+      "count": 1
+    }
+  }
+}
