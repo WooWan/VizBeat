@@ -1,12 +1,12 @@
+import { Suspense } from 'react';
 import AudioPlayer from '@/pages/musics/components/AudioPlayer';
 import { cn } from '@/shared/lib/utils';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/pages/musics/queries/queryOptions';
 import MusicUploadModal from '@/pages/musics/components/MusicUploadModal';
 import { Button } from '@/shared/components/ui/button';
-import ApiErrorBoundary from '@/shared/components/error-boundary/ApiBoundary';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { LoaderCircleIcon, RefreshCwIcon } from 'lucide-react';
+import { LoaderCircleIcon } from 'lucide-react';
 
 type Props = {
   selectedId: string | null;
@@ -20,12 +20,9 @@ const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
       <Link to="/">
         <h2 className={'pt-3 text-xl font-semibold'}>Vizbeat</h2>
       </Link>
-      <ApiErrorBoundary
-        pendingFallback={<MusicsNavbarPending />}
-        renderFallback={({ reset }) => <MusicsNavbarError reset={reset} />}
-      >
+      <Suspense fallback={<MusicsNavbarPending />}>
         <MusicsNavbarContent selectedId={selectedId} onSelect={onSelect} onToggle={onToggle} />
-      </ApiErrorBoundary>
+      </Suspense>
     </nav>
   );
 };
@@ -83,18 +80,6 @@ function MusicsNavbarPending() {
   return (
     <div className="flex flex-1 items-center justify-center text-slate-500">
       <LoaderCircleIcon className="h-6 w-6 animate-spin" />
-    </div>
-  );
-}
-
-function MusicsNavbarError({ reset }: { reset: () => void }) {
-  return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-y-3 text-center text-slate-600">
-      <p className="text-sm">Failed to load musics.</p>
-      <Button type="button" variant="outline" size="sm" onClick={reset}>
-        <RefreshCwIcon className="mr-1.5 h-4 w-4" />
-        Retry
-      </Button>
     </div>
   );
 }
