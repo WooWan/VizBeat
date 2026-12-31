@@ -100,11 +100,6 @@
       "count": 1
     }
   },
-  "src/pages/stage/components/3d/StageGround.tsx": {
-    "typescript/no-non-null-assertion": {
-      "count": 3
-    }
-  },
   "src/pages/stage/components/3d/StageSpotLight.tsx": {
     "typescript/no-non-null-assertion": {
       "count": 1
