@@ -1,6 +1,6 @@
 # VizBeat
 
-**[Live demo →](https://vizbeat.woohobi.workers.dev/)**
+**[Live demo →](https://vizbeat.wannietto.workers.dev/)**
 
 <div>
 <img src="https://github.com/WooWan/VizBeats/assets/47740690/c75e6556-3e8f-4052-902e-2d5fd8bf4a68" />
