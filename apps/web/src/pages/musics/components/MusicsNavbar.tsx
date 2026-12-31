@@ -1,6 +1,6 @@
 import AudioPlayer from '@/pages/musics/components/AudioPlayer';
 import { cn } from '@/shared/lib/utils';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/pages/musics/queries/queryOptions';
 import MusicUploadModal from '@/pages/musics/components/MusicUploadModal';
 import { Button } from '@/shared/components/ui/button';
@@ -14,9 +14,9 @@ type Props = {
 };
 
 const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
-  const { data: musics } = useQuery(musicsQueryOptions());
+  const { data: musics } = useSuspenseQuery(musicsQueryOptions());
   const navigate = useNavigate();
-  const selectedMusic = musics?.find((music) => music.id === selectedId);
+  const selectedMusic = musics.find((music) => music.id === selectedId);
 
   const redirectToStage = () => {
     if (!selectedMusic) return;
@@ -34,7 +34,7 @@ const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
           'flex h-[160px] snap-y snap-mandatory scrollbar-thin scrollbar-thumb-gray-900 flex-col items-center overflow-y-scroll bg-white/90 py-4'
         }
       >
-        {musics?.map((music) => (
+        {musics.map((music) => (
           <li
             key={music.id}
             className={cn(
