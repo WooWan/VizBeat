@@ -36,11 +36,12 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   const { isPlaying, currentTime, duration } = playback;
   const setPlaying = (playing: boolean) => setPlayback((prev) => ({ ...prev, isPlaying: playing }));
   const selectedMusic = musics.find((music) => music.id === selectedId);
+  const trackId = selectedMusic?.id;
   const progress = duration > 0 ? (currentTime * 100) / duration : 0;
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !isPlaying) return;
+    if (trackId === undefined || !audio || !isPlaying) return;
 
     let cancelled = false;
     audio.play().catch(() => {
@@ -51,11 +52,11 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
       cancelled = true;
       audio.pause();
     };
-  }, [selectedMusic?.id, isPlaying]);
+  }, [trackId, isPlaying]);
 
   const syncAudioData = ({ currentTarget }: React.SyntheticEvent<HTMLAudioElement>) => {
-    const { duration, currentTime } = currentTarget;
-    setPlayback((prev) => ({ ...prev, duration, currentTime }));
+    const { duration: trackDuration, currentTime: time } = currentTarget;
+    setPlayback((prev) => ({ ...prev, duration: trackDuration, currentTime: time }));
   };
 
   // play/pause 이벤트는 늦게 도착할 수 있어 이벤트 종류 대신 현재 paused 값을 따른다.
@@ -93,12 +94,6 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
     }
   };
 
-  const playFromClickedPosition = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.currentTime = (seekProgress * audio.duration) / 100;
-  };
-
   const seekHover = (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => {
     setSeekProgress((event.nativeEvent.offsetX * 100) / event.currentTarget.offsetWidth);
   };
@@ -115,8 +110,8 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
           src={selectedMusic.musicUrl}
           onLoadedData={syncAudioData}
           onTimeUpdate={({ currentTarget }) => {
-            const { currentTime } = currentTarget;
-            setPlayback((prev) => ({ ...prev, currentTime }));
+            const time = currentTarget.currentTime;
+            setPlayback((prev) => ({ ...prev, currentTime: time }));
           }}
           onPlay={syncPlaying}
           onPause={syncPlaying}
@@ -141,12 +136,27 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
             <div className={'text-xs'}>{formatTime(duration)}</div>
           </div>
           <div
-            onClick={playFromClickedPosition}
             onMouseMove={seekHover}
             onMouseLeave={seekMouseLeave}
-            className={'group relative h-1 cursor-pointer rounded-md bg-[#ffe8ee]'}
+            className={'group relative h-1 cursor-pointer rounded-md bg-[#ffe8ee] focus-within:ring-2'}
           >
-            <div className={'b2 absolute -top-7 hidden rounded-md bg-[#3b3d50] p-1 whitespace-pre text-white'} />
+            <input
+              type="range"
+              aria-label="Seek"
+              min={0}
+              max={duration}
+              step="any"
+              value={currentTime}
+              disabled={!duration}
+              className="absolute inset-0 z-20 h-full w-full cursor-pointer opacity-0"
+              onChange={(event) => {
+                const audio = audioRef.current;
+                if (!audio) return;
+                const time = event.currentTarget.valueAsNumber;
+                audio.currentTime = time;
+                setPlayback((prev) => ({ ...prev, currentTime: time }));
+              }}
+            />
             <div
               className={'absolute top-0 bottom-0 left-0 z-10 bg-[#3b3d50] opacity-20'}
               style={{ width: `${seekProgress}%` }}
@@ -168,6 +178,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
           </div>
           <div className={'flex items-center gap-x-8 justify-self-end px-10'}>
             <button
+              type="button"
               aria-label="Skip Back"
               className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
               onClick={skipToPrevMusic}
@@ -176,6 +187,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
             </button>
             {isPlaying ? (
               <button
+                type="button"
                 aria-label="Pause"
                 className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
                 onClick={toggleMusic}
@@ -184,6 +196,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
               </button>
             ) : (
               <button
+                type="button"
                 aria-label="Play"
                 className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
                 onClick={toggleMusic}
@@ -192,6 +205,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
               </button>
             )}
             <button
+              type="button"
               aria-label="Skip Forward"
               className={'group flex h-8 w-8 items-center justify-center rounded-md hover:bg-gray-300'}
               onClick={skipToNextMusic}

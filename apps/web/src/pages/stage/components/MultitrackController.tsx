@@ -19,7 +19,7 @@ type Props = {
 };
 
 export default function MultitrackController({ music, audios, mutedTracks, onMutedTracksChange }: Props) {
-  const playerRef = useRef<HTMLDivElement>(null!);
+  const playerRef = useRef<HTMLDivElement>(null);
   const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
     containerRef: playerRef,
     audios,
@@ -44,8 +44,10 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
         </Button>
         <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative right-0" />
       </div>
-      <div
-        className={cn('fixed inset-0 bg-background/50 opacity-30 backdrop-blur-xs', {
+      <button
+        type="button"
+        aria-label="Close controller"
+        className={cn('fixed inset-0 w-full bg-background/50 opacity-30 backdrop-blur-xs', {
           hidden: !isPlayerOpen
         })}
         onClick={() => setIsPlayerOpen(false)}
@@ -64,7 +66,7 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
             <Slider className="w-32" onValueChange={(v) => setMasterVolume(v[0] / 100)} defaultValue={[50]} />
           </div>
           <section className="flex items-end gap-x-3 pb-2 pl-2">
-            <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
+            <button type="button" className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
             <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
@@ -82,7 +84,7 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
                   <div className="flex items-center justify-between gap-x-1.5 pb-1">
                     <p className="text-sm text-zinc-100">{type.charAt(0).toUpperCase() + type.slice(1)}</p>
                     <div className="flex items-center gap-x-2">
-                      <button className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(type)}>
+                      <button type="button" className="rounded-sm bg-gray-500 px-1" onClick={() => soloTrack(type)}>
                         <span
                           className={cn('text-sm text-zinc-100', {
                             'text-yellow-400': isSolo
@@ -92,6 +94,7 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
                         </span>
                       </button>
                       <button
+                        type="button"
                         aria-label={`${isMuted ? 'Unmute' : 'Mute'} ${type}`}
                         className="text-zinc-200"
                         onClick={() => toggleMute(type)}

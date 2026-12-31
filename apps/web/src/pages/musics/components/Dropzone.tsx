@@ -59,13 +59,13 @@ const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
     setDragState(count === 1 ? 'accept' : 'reject');
   };
 
-  const handleDragEnter = (e: React.DragEvent<HTMLLabelElement>) => {
+  const handleDragEnter = (e: React.DragEvent<HTMLInputElement>) => {
     e.preventDefault();
     dragDepthRef.current += 1;
     updateDragState(e.dataTransfer);
   };
 
-  const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
+  const handleDragOver = (e: React.DragEvent<HTMLInputElement>) => {
     e.preventDefault();
     updateDragState(e.dataTransfer);
   };
@@ -77,7 +77,7 @@ const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
     }
   };
 
-  const handleDrop = (e: React.DragEvent<HTMLLabelElement>) => {
+  const handleDrop = (e: React.DragEvent<HTMLInputElement>) => {
     e.preventDefault();
     dragDepthRef.current = 0;
     setDragState('idle');
@@ -92,17 +92,20 @@ const Dropzone = ({ setSelectedTrack, setImagePreview }: Props) => {
   };
 
   return (
-    <label
-      style={style}
-      onDragEnter={handleDragEnter}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      <input aria-label="dropzone" type="file" className="sr-only" onChange={handleInputChange} />
+    <div className="relative focus-within:ring-2" style={style}>
+      <input
+        aria-label="dropzone"
+        type="file"
+        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        onChange={handleInputChange}
+        onDragEnter={handleDragEnter}
+        onDragOver={handleDragOver}
+        onDragLeave={handleDragLeave}
+        onDrop={handleDrop}
+      />
       <CloudUploadIcon className="mb-2 h-10 w-10" />
       <p>Drag and drop an audio file</p>
-    </label>
+    </div>
   );
 };
 

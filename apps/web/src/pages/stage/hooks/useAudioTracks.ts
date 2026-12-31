@@ -3,35 +3,34 @@ import { audioTracksQueryOptions } from '@/pages/stage/queries/queryOptions';
 import type { AudioType } from '@/pages/stage/types/instrument';
 import { useQuery } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
-import { useEffect, useState } from 'react';
+import { useLayoutEffect, useMemo } from 'react';
 
 export function useAudioTracks(music: Music) {
   const { data: trackBlobs } = useQuery(audioTracksQueryOptions(music));
-  const [audios, setAudios] = useState<Record<AudioType, HTMLAudioElement>>();
-
-  useEffect(() => {
+  const audios = useMemo(() => {
     if (!trackBlobs) return;
-
-    const urls: string[] = [];
     const elements = {} as Record<AudioType, HTMLAudioElement>;
+    for (const type of AUDIO_TYPES) elements[type] = new Audio();
+    return elements;
+  }, [trackBlobs]);
 
-    for (const type of AUDIO_TYPES) {
+  useLayoutEffect(() => {
+    if (!trackBlobs || !audios) return;
+
+    const urls = AUDIO_TYPES.map((type) => {
       const url = URL.createObjectURL(trackBlobs[type]);
-      urls.push(url);
-      elements[type] = new Audio(url);
-    }
-
-    setAudios(elements);
+      audios[type].src = url;
+      return url;
+    });
 
     return () => {
-      Object.values(elements).forEach((audio) => {
+      Object.values(audios).forEach((audio) => {
         audio.pause();
-        audio.src = '';
+        audio.removeAttribute('src');
       });
       urls.forEach((url) => URL.revokeObjectURL(url));
-      setAudios(undefined);
     };
-  }, [trackBlobs]);
+  }, [trackBlobs, audios]);
 
   return audios;
 }

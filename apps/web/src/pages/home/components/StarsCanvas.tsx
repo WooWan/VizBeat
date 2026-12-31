@@ -8,10 +8,11 @@ const STAR_COUNT = 1667;
 const STAR_SPHERE_RADIUS = 1.2;
 
 const Stars = () => {
-  const ref = useRef<PointsType>(null!);
+  const ref = useRef<PointsType>(null);
   const [sphere] = useState(() => createPointsInSphere(STAR_COUNT, STAR_SPHERE_RADIUS));
 
   useFrame((state, delta) => {
+    if (!ref.current) return;
     ref.current.rotation.x -= delta / 10;
     ref.current.rotation.y -= delta / 15;
   });

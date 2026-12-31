@@ -2,13 +2,15 @@ import { motion } from 'motion/react';
 import { textContainer, textVariant2 } from '@/pages/home/utils/motion';
 import React from 'react';
 
+const letters = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
 type Props = {
   title: string;
   textStyles?: string;
 };
 export const TypingText = ({ title, textStyles }: Props) => (
   <motion.p variants={textContainer} className={`text-[14px] font-normal text-secondary-white ${textStyles}`}>
-    {Array.from(title).map((letter, index) => (
+    {Array.from(letters.segment(title), ({ segment: letter, index }) => (
       <motion.span variants={textVariant2} key={index}>
         {letter === ' ' ? '\u00A0' : letter}
       </motion.span>

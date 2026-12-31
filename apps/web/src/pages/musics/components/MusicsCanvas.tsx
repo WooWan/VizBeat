@@ -46,7 +46,8 @@ function StageRedirectButton({ selectedId }: { selectedId: string | null }) {
   if (!selectedMusic?.vocalUrl) return null;
 
   return (
-    <div
+    <button
+      type="button"
       key={selectedMusic.id}
       className="absolute top-1/2 left-1/2 z-50 flex h-12 w-12 translate-x-16 translate-y-12 animate-in cursor-pointer items-center justify-center rounded-full border-2 border-slate-300/30 bg-zinc-950/85 p-2 delay-400 duration-900 fill-mode-both fade-in lg:h-36 lg:w-36"
       onClick={(e) => {
@@ -55,6 +56,6 @@ function StageRedirectButton({ selectedId }: { selectedId: string | null }) {
       }}
     >
       <span className="text-md text-center font-bold text-white">Go to Stage</span>
-    </div>
+    </button>
   );
 }

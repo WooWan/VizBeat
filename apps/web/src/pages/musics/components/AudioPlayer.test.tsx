@@ -12,11 +12,15 @@ const musics = ['First', 'Second', 'Last'].map((title) =>
 const [first, second, last] = musics;
 
 const click = (name: string) => userEvent.click(screen.getByRole('button', { name }));
-const getAudio = (container: HTMLElement) => container.querySelector('audio')!;
+const getAudio = (container: HTMLElement) => {
+  const audio = container.querySelector('audio');
+  if (!audio) throw new Error('Expected audio element');
+  return audio;
+};
 
-function AudioPlayerHarness({ musics }: { musics: Music[] }) {
+function AudioPlayerHarness({ musics: tracks }: { musics: Music[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  return <AudioPlayer musics={musics} selectedId={selectedId} onSelect={setSelectedId} />;
+  return <AudioPlayer musics={tracks} selectedId={selectedId} onSelect={setSelectedId} />;
 }
 
 const renderPlayer = (list: Music[] = []) => render(<AudioPlayerHarness musics={list} />);
@@ -138,6 +142,16 @@ describe('AudioPlayer', () => {
     expect(screen.getByText('02:05')).toBeInTheDocument();
   });
 
+  it('재생 위치 슬라이더를 움직이면 해당 시간으로 이동한다', async () => {
+    const { container } = renderPlayer(musics);
+    await click('Play');
+    const audio = getAudio(container);
+    Object.defineProperty(audio, 'duration', { value: 120, configurable: true });
+    fireEvent.loadedData(audio);
+    fireEvent.change(screen.getByRole('slider', { name: 'Seek' }), { target: { value: '45' } });
+    expect(audio.currentTime).toBe(45);
+  });
+
   it('브라우저가 재생을 거부하면 플레이 버튼으로 돌아온다', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('', 'NotAllowedError'));
     renderPlayer(musics);
@@ -148,15 +162,13 @@ describe('AudioPlayer', () => {
   });
 
   it('첫 곡이 로딩되는 중에 다음 곡으로 넘겨도 다음 곡이 재생 중으로 보인다', async () => {
-    let abortFirstPlay = () => {};
-    vi.spyOn(HTMLMediaElement.prototype, 'play').mockImplementationOnce(
-      () => new Promise((_, reject) => (abortFirstPlay = () => reject(new DOMException('', 'AbortError'))))
-    );
+    const firstPlay = Promise.withResolvers<void>();
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockReturnValueOnce(firstPlay.promise);
     const { container } = renderPlayer(musics);
     await click('Play');
     await click('Skip Forward');
 
-    await act(async () => abortFirstPlay());
+    await act(async () => firstPlay.reject(new DOMException('', 'AbortError')));
     fireEvent.pause(getAudio(container));
 
     expectNowPlaying(second);
