@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, Matrix4, SRGBColorSpace } from 'three';
 import type { InstancedMesh } from 'three';
+import { calculateRms, normalizeSample } from '@/pages/stage/utils/waveform';
 import { dampFrame, stepFrame } from '@/shared/utils/frameMotion';
 
 const RADIAN = Math.PI / 180;
@@ -29,14 +30,14 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   const meshRef = useRef<InstancedMesh>(null);
   const analyzerRef = useRef<AnalyserNode | null>(null);
   const rotationRef = useRef(0);
-  const dataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
+  const waveformRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const heightsRef = useRef<Float32Array | null>(null);
 
   useLayoutEffect(() => {
     const mesh = meshRef.current;
     if (!mesh) return;
 
-    dataRef.current = new Uint8Array(fftSize);
+    waveformRef.current = new Uint8Array(fftSize);
     heightsRef.current = new Float32Array(fftSize);
     rotationRef.current = 0;
 
@@ -90,20 +91,19 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
   useFrame((_, delta) => {
     const mesh = meshRef.current;
     const analyzerNode = analyzerRef.current;
-    const data = dataRef.current;
+    const waveform = waveformRef.current;
     const heights = heightsRef.current;
-    if (!mesh || !analyzerNode || !data || !heights) return;
+    if (!mesh || !analyzerNode || !waveform || !heights) return;
 
-    analyzerNode.getByteTimeDomainData(data);
-    const mean = data.reduce((a, b) => a + b / data.length) / 128 - 2;
-    const power = mean < 0 ? 0 : mean * 10;
-    const targetRadius = radius + Math.round(power * 5) * 8;
+    analyzerNode.getByteTimeDomainData(waveform);
+    const rms = calculateRms(waveform);
+    const targetRadius = radius + Math.round(rms * 50) * 8;
     rotationRef.current = (rotationRef.current + stepFrame(RADIAN, delta)) % TWO_PI;
 
     const matrices = mesh.instanceMatrix.array;
     for (let i = 0; i < fftSize; i++) {
-      const frequency = data[i] / 128 - 1;
-      const height = frequency > heights[i] ? frequency : dampFrame(heights[i], 0, 0.4, delta);
+      const amplitude = normalizeSample(waveform[i]);
+      const height = amplitude > heights[i] ? amplitude : dampFrame(heights[i], 0, 0.4, delta);
       heights[i] = height;
 
       const angle = (i / fftSize) * TWO_PI + rotationRef.current;
