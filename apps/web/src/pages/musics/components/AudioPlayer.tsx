@@ -64,7 +64,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   };
 
   const skipToNextMusic = () => {
-    if (!musics.length) return;
+    if (musics.length === 0) return;
     const index = musics.findIndex((music) => music.id === selectedId);
     const nextIndex = index === musics.length - 1 ? 0 : index + 1;
     onSelect(musics[nextIndex].id);
@@ -72,7 +72,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   };
 
   const skipToPrevMusic = () => {
-    if (!musics.length) return;
+    if (musics.length === 0) return;
     const index = musics.findIndex((music) => music.id === selectedId);
     const prevIndex = index <= 0 ? musics.length - 1 : index - 1;
     onSelect(musics[prevIndex].id);
@@ -80,7 +80,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   };
 
   const toggleMusic = () => {
-    if (!musics.length) return;
+    if (musics.length === 0) return;
     if (isPlaying) {
       setPlaying(false);
       return;
