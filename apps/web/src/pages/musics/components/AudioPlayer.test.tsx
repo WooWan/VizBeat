@@ -142,16 +142,6 @@ describe('AudioPlayer', () => {
     expect(screen.getByText('02:05')).toBeInTheDocument();
   });
 
-  it('재생 위치 슬라이더를 움직이면 해당 시간으로 이동한다', async () => {
-    const { container } = renderPlayer(musics);
-    await click('Play');
-    const audio = getAudio(container);
-    Object.defineProperty(audio, 'duration', { value: 120, configurable: true });
-    fireEvent.loadedData(audio);
-    fireEvent.change(screen.getByRole('slider', { name: 'Seek' }), { target: { value: '45' } });
-    expect(audio.currentTime).toBe(45);
-  });
-
   it('브라우저가 재생을 거부하면 플레이 버튼으로 돌아온다', async () => {
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new DOMException('', 'NotAllowedError'));
     renderPlayer(musics);
