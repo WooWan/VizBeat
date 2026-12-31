@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "mkdir -p .vercel-redirect-out",
+  "outputDirectory": ".vercel-redirect-out",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "destination": "https://vizbeat.wannietto.workers.dev/:path*",
+      "permanent": true
+    }
+  ]
+}
