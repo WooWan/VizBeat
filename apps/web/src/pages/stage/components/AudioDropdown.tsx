@@ -1,3 +1,6 @@
+import { AUDIO_TYPES } from '@/pages/stage/constants/instruments';
+import { downloadTrackMutationOptions } from '@/pages/stage/queries/mutationOptions';
+import type { DownloadType } from '@/pages/stage/types/instrument';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -5,18 +8,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/shared/components/ui/dropdown-menu';
-import { AUDIO_TYPES } from '@/pages/stage/constants/instruments';
-import { fetchMusicAudioFile } from '@/pages/stage/api/stage';
-import type { DownloadType } from '@/pages/stage/types/instrument';
-import { downloadBlob } from '@/pages/stage/utils/downloadBlob';
+import { toast } from '@/shared/components/ui/use-toast';
+import { useMutation } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
-import { DownloadIcon } from 'lucide-react';
+import { DownloadIcon, Loader2Icon } from 'lucide-react';
 
 type Props = {
   music: Music;
 };
 
 function AudioDropdown({ music }: Props) {
+  const { mutate: downloadTrack, isPending, variables } = useMutation(downloadTrackMutationOptions());
+  const downloadingTrack = isPending ? variables.type : null;
+
   const musicMap: Record<DownloadType, string | null> = {
     original: music.musicUrl,
     bass: music.bassUrl,
@@ -27,16 +31,22 @@ function AudioDropdown({ music }: Props) {
     other: music.otherUrl
   };
 
-  const downloadSingleTrack = async (type: DownloadType) => {
+  const handleDownloadTrack = (type: DownloadType) => {
     const url = musicMap[type];
-    if (!url) return;
+    if (!url || isPending) return;
 
-    try {
-      const blob = await fetchMusicAudioFile(url);
-      downloadBlob(blob, `${music.title}-${type}.m4a`);
-    } catch (error) {
-      console.error(error);
-    }
+    downloadTrack(
+      { type, url, title: music.title },
+      {
+        onError: (error) => {
+          console.error(error);
+          toast({
+            description: `Failed to download ${type} track`,
+            variant: 'destructive'
+          });
+        }
+      }
+    );
   };
 
   return (
@@ -47,25 +57,34 @@ function AudioDropdown({ music }: Props) {
       <DropdownMenuContent>
         <DropdownMenuItem
           className="flex cursor-pointer justify-between"
+          disabled={!musicMap.original || isPending}
           onSelect={() => {
-            void downloadSingleTrack('original');
+            handleDownloadTrack('original');
           }}
         >
           <span>Original</span>
-          <DownloadIcon className="h-3.5 w-3.5" />
+          {downloadingTrack === 'original' ? (
+            <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <DownloadIcon className="h-3.5 w-3.5" />
+          )}
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {AUDIO_TYPES.map((type) => (
           <DropdownMenuItem
             key={type}
             className="flex cursor-pointer justify-between"
-            disabled={!musicMap[type]}
+            disabled={!musicMap[type] || isPending}
             onSelect={() => {
-              void downloadSingleTrack(type);
+              handleDownloadTrack(type);
             }}
           >
             <span>{type.charAt(0).toUpperCase() + type.slice(1)}</span>
-            <DownloadIcon className="h-3.5 w-3.5" />
+            {downloadingTrack === type ? (
+              <Loader2Icon className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <DownloadIcon className="h-3.5 w-3.5" />
+            )}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
