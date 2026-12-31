@@ -1,6 +1,4 @@
 export { createMultitrack } from './create-multitrack';
-export { createDefaultTrackSource, FallbackTrackSource } from './sources/default';
-export { FullDecodeTrackSource, type FullDecodeTrackSourceOptions } from './sources/full-decode';
 export {
   isWebCodecsAudioSupported,
   MediabunnyTrackSource,

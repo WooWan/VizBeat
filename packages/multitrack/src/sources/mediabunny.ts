@@ -1,5 +1,5 @@
 import { AudioBufferSink, BlobSource, Input, MP3, MP4, UrlSource, type InputFormat } from 'mediabunny';
-import { createAbortError, type AudioChunk, type TrackSource } from '../types';
+import { createAbortError, isAbortError, type AudioChunk, type TrackSource } from '../types';
 
 const DEFAULT_FORMATS: InputFormat[] = [MP4, MP3];
 
@@ -12,6 +12,27 @@ export interface MediabunnyTrackSourceOptions {
 
 export function isWebCodecsAudioSupported(): boolean {
   return typeof globalThis.AudioDecoder !== 'undefined';
+}
+
+function createUrlSource(url: string, options: MediabunnyTrackSourceOptions) {
+  const { maxCacheSize = 8 * 1024 * 1024, maxRetries = 2, fetchFn = fetch } = options;
+
+  return new UrlSource(url, {
+    maxCacheSize,
+    async fetchFn(input, init) {
+      const response = await fetchFn(input, init);
+      // Mediabunny only retries fetch rejections.
+      if (response.status >= 500) {
+        void response.body?.cancel().catch(() => {});
+        throw new Error(`Failed to fetch audio (HTTP ${response.status}).`);
+      }
+      return response;
+    },
+    getRetryDelay(attempts, error) {
+      if (isAbortError(error) || attempts > maxRetries) return null;
+      return 0.25 * 2 ** (attempts - 1);
+    }
+  });
 }
 
 export class MediabunnyTrackSource implements TrackSource {
@@ -27,22 +48,14 @@ export class MediabunnyTrackSource implements TrackSource {
   }
 
   async open(signal: AbortSignal): Promise<{ duration: number }> {
-    if (signal.aborted) throw createAbortError();
+    if (signal.aborted || this.closed) throw createAbortError();
     if (!isWebCodecsAudioSupported()) {
-      throw new Error('WebCodecs AudioDecoder is not available in this environment.');
+      throw new DOMException('WebCodecs AudioDecoder is not available in this environment.', 'NotSupportedError');
     }
 
-    const maxCacheSize = this.options.maxCacheSize ?? 8 * 1024 * 1024;
-    const maxRetries = this.options.maxRetries ?? 2;
-
-    const source =
-      typeof this.src === 'string'
-        ? new UrlSource(this.src, {
-            maxCacheSize,
-            fetchFn: this.options.fetchFn,
-            getRetryDelay: (attempts) => (attempts < maxRetries ? 250 * 2 ** attempts : null)
-          })
-        : new BlobSource(this.src);
+    this.input?.dispose();
+    this.sink = null;
+    const source = typeof this.src === 'string' ? createUrlSource(this.src, this.options) : new BlobSource(this.src);
 
     const input = new Input({
       formats: this.options.formats ?? DEFAULT_FORMATS,
@@ -65,7 +78,7 @@ export class MediabunnyTrackSource implements TrackSource {
       const decodable = await audioTrack.canDecode();
       if (signal.aborted || this.closed) throw createAbortError();
       if (!decodable) {
-        throw new Error('Audio track codec cannot be decoded by WebCodecs AudioDecoder.');
+        throw new DOMException('WebCodecs cannot decode this audio track.', 'NotSupportedError');
       }
 
       const metadataDuration = await input.getDurationFromMetadata([audioTrack]);

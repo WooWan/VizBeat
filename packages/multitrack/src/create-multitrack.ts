@@ -1,6 +1,6 @@
 import { Mixer } from './mixer';
 import { Scheduler } from './scheduler';
-import { createDefaultTrackSource } from './sources/default';
+import { MediabunnyTrackSource } from './sources/mediabunny';
 import { normalizeLoop } from './timeline';
 import {
   createAbortError,
@@ -41,7 +41,7 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
     muted: options.muted
   });
 
-  const sourceFactory = options.createSource ?? createDefaultTrackSource;
+  const sourceFactory = options.createSource ?? ((src: string | Blob) => new MediabunnyTrackSource(src));
   const sources = new Map<Id, TrackSource>();
   const trackMeta = new Map<Id, InternalTrackMeta>();
 

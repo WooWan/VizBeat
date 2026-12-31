@@ -117,15 +117,6 @@ export class MockAudioContext {
     return node as unknown as AudioBufferSourceNode;
   }
 
-  createBuffer(channels: number, length: number, sampleRate: number): AudioBuffer {
-    return createMockAudioBuffer(length / sampleRate, sampleRate, channels);
-  }
-
-  async decodeAudioData(arrayBuffer: ArrayBuffer): Promise<AudioBuffer> {
-    const seconds = Math.max(1, arrayBuffer.byteLength / 1000);
-    return createMockAudioBuffer(seconds, this.sampleRate, 2);
-  }
-
   async resume(): Promise<void> {
     this.resumeCalls++;
     if (!this.resumeBlocked && (this.state === 'suspended' || this.state === 'interrupted')) {
