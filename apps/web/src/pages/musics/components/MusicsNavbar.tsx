@@ -35,21 +35,24 @@ const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
         }
       >
         {musics.map((music) => (
-          <li
-            key={music.id}
-            className={cn(
-              'flex w-full cursor-pointer snap-center items-center justify-between border-b border-y-slate-700 px-4 py-2 hover:bg-slate-100',
-              {
-                'bg-slate-100': selectedId === music.id
-              }
-            )}
-            onClick={() => onToggle(music.id)}
-          >
-            <span className="flex items-center">
-              {music.title}
-              {!music.vocalUrl && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
-            </span>
-            <span className="text-sm">{music.artist}</span>
+          <li key={music.id} className="w-full snap-center">
+            <button
+              type="button"
+              aria-pressed={selectedId === music.id}
+              className={cn(
+                'flex w-full cursor-pointer items-center justify-between border-b border-y-slate-700 px-4 py-2 hover:bg-slate-100',
+                {
+                  'bg-slate-100': selectedId === music.id
+                }
+              )}
+              onClick={() => onToggle(music.id)}
+            >
+              <span className="flex items-center">
+                {music.title}
+                {!music.vocalUrl && <LoaderCircleIcon className="ml-1.5 h-4 w-4 animate-spin" />}
+              </span>
+              <span className="text-sm">{music.artist}</span>
+            </button>
           </li>
         ))}
       </ul>

@@ -27,21 +27,24 @@ type Props = {
 const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
   const originalPosition = -index * 1.5;
   const rotationRef = useRef(RADIAN * 5 * index);
-  const meshRef = useRef<Mesh>(null!);
+  const meshRef = useRef<Mesh>(null);
   const cover = useLoader(TextureLoader, music.albumCover);
   const texture = useLoader(TextureLoader, '/images/cdtexture.jpg');
 
   const updateRotation = ({ x, y, z }: MeshAxis, delta: number) => {
+    if (!meshRef.current) return;
     meshRef.current.rotation.x = dampFrame(meshRef.current.rotation.x, x, LERP_FACTOR, delta);
     meshRef.current.rotation.y = dampFrame(meshRef.current.rotation.y, y, LERP_FACTOR, delta);
     meshRef.current.rotation.z = dampFrame(meshRef.current.rotation.z, z, LERP_FACTOR, delta);
   };
 
   const updatePosition = ({ y }: YAxis, delta: number) => {
+    if (!meshRef.current) return;
     meshRef.current.position.y = dampFrame(meshRef.current.position.y, y, LERP_FACTOR, delta);
   };
 
   const resetToOriginalState = (delta: number) => {
+    if (!meshRef.current) return;
     meshRef.current.rotation.y = rotationRef.current;
     updatePosition({ y: originalPosition }, delta);
   };
@@ -69,6 +72,7 @@ const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
   };
 
   const handleFrameUpdate = (delta: number) => {
+    if (!meshRef.current) return;
     rotationRef.current = (rotationRef.current + stepFrame(RADIAN * 0.4, delta)) % (Math.PI * 2);
     if (selectedIdx === -1) return resetToOriginalState(delta);
 
@@ -96,8 +100,10 @@ const MusicAlbum = ({ music, index, selectedIdx, onToggle }: Props) => {
     >
       <mesh
         position={[0, originalPosition, 0]}
-        rotation={[0, rotationRef.current, 0]}
-        ref={meshRef}
+        ref={(mesh) => {
+          meshRef.current = mesh;
+          mesh?.rotation.set(0, rotationRef.current, 0);
+        }}
         onClick={selectAlbum}
       >
         <boxGeometry args={[10, 0.7, 10]} />

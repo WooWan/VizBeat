@@ -15,7 +15,7 @@ type Props = {
 
 const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
   const { data: musics } = useSuspenseQuery(musicsQueryOptions());
-  const groupRef = useRef<Group>(null!);
+  const groupRef = useRef<Group>(null);
   const prevScrollRef = useRef<number | null>(null);
   const scroll = useScroll();
 
@@ -25,6 +25,7 @@ const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
   );
 
   useFrame((_, delta) => {
+    if (!groupRef.current) return;
     if (prevScrollRef.current !== null && scroll.offset !== prevScrollRef.current && selectedId) {
       onClear();
     }

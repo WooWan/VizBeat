@@ -36,7 +36,7 @@ function visit(path: string) {
   return { goBack: () => act(() => router.history.back()) };
 }
 
-const selectMusic = async () => userEvent.click(await screen.findByRole('listitem'));
+const selectMusic = async () => userEvent.click(await screen.findByRole('button', { name: /Yesterday/ }));
 
 describe('페이지를 옮겨 다니며 음악 듣기', () => {
   beforeEach(() => {

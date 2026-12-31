@@ -8,14 +8,14 @@ import { Vector3 } from 'three';
 import { SpotLight } from '@react-three/drei';
 
 export default function StageGround() {
-  const rightRef = useRef<SpotLightType>(null!);
-  const leftRef = useRef<SpotLightType>(null!);
-  const centerRef = useRef<SpotLightType>(null!);
+  const rightRef = useRef<SpotLightType>(null);
+  const leftRef = useRef<SpotLightType>(null);
+  const centerRef = useRef<SpotLightType>(null);
 
   useEffect(() => {
-    leftRef.current.target.position.lerp(new Vector3(45, -1, 0), 1);
-    rightRef.current.target.position.lerp(new Vector3(-45, -1, 0), 1);
-    centerRef.current.target.position.lerp(new Vector3(0, -1, 0), 1);
+    leftRef.current?.target.position.set(45, -1, 0);
+    rightRef.current?.target.position.set(-45, -1, 0);
+    centerRef.current?.target.position.set(0, -1, 0);
   }, []);
   return (
     <group>

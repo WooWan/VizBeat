@@ -13,9 +13,10 @@ type Props = {
 const DEFAULT_INTENSITY = 5 * Math.PI;
 
 export default function StageSpotLight({ target, position, color, angle, isOn = true }: Props) {
-  const spotLightRef = useRef<SpotLightType>(null!);
+  const spotLightRef = useRef<SpotLightType>(null);
 
   useEffect(() => {
+    if (!spotLightRef.current) return;
     spotLightRef.current.target.position.copy(target).multiplyScalar(0.1);
     spotLightRef.current.target.updateMatrixWorld();
   }, [target]);

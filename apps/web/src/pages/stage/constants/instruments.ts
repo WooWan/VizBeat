@@ -18,7 +18,7 @@ export const instruments: InstrumentData[] = [
   {
     type: 'drum',
     position: [53, -2, -12],
-    rotation: [0, RADIAN * 0, 0],
+    rotation: [0, 0, 0],
     scale: [0.015, 0.015, 0.015],
     url: INSTRUMENT_URLS.drum,
     spotLightTarget: new Vector3(320, 0, -100),
@@ -29,7 +29,7 @@ export const instruments: InstrumentData[] = [
   {
     type: 'guitar',
     position: [60, -5, 14],
-    rotation: [0, RADIAN * 0, 0],
+    rotation: [0, 0, 0],
     scale: [24, 24, 24],
     url: INSTRUMENT_URLS.guitar,
     spotLightTarget: new Vector3(750, 0, 100),
@@ -40,7 +40,7 @@ export const instruments: InstrumentData[] = [
   {
     type: 'bass',
     position: [-75, -11, 9.5],
-    rotation: [RADIAN * 90, RADIAN * 0, RADIAN * 90],
+    rotation: [RADIAN * 90, 0, RADIAN * 90],
     scale: [25, 25, 25],
     url: INSTRUMENT_URLS.bass,
     spotLightTarget: new Vector3(-750, 0, 100),
@@ -51,7 +51,7 @@ export const instruments: InstrumentData[] = [
   {
     type: 'piano',
     position: [-32.5, 0, -16],
-    rotation: [0, RADIAN * 0, 0],
+    rotation: [0, 0, 0],
     scale: [15, 15, 15],
     url: INSTRUMENT_URLS.piano,
     spotLightTarget: new Vector3(-320, 0, -100),

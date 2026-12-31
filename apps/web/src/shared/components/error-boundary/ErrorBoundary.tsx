@@ -26,9 +26,8 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   resetErrorBoundary = () => {
-    console.log('resest');
     this.setState(initialState);
-    this.props.onReset && this.props.onReset();
+    this.props.onReset?.();
   };
 
   componentDidUpdate(prevProps: Props) {
