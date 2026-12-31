@@ -8,6 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/shared/components/ui/dropdown-menu';
+import { toast } from '@/shared/components/ui/use-toast';
 import { useMutation } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
 import { DownloadIcon, Loader2Icon } from 'lucide-react';
@@ -17,7 +18,7 @@ type Props = {
 };
 
 function AudioDropdown({ music }: Props) {
-  const { mutate, isPending, variables } = useMutation(downloadTrackMutationOptions());
+  const { mutate: downloadTrack, isPending, variables } = useMutation(downloadTrackMutationOptions());
   const downloadingTrack = isPending ? variables.type : null;
 
   const musicMap: Record<DownloadType, string | null> = {
@@ -30,11 +31,22 @@ function AudioDropdown({ music }: Props) {
     other: music.otherUrl
   };
 
-  const downloadSingleTrack = (type: DownloadType) => {
+  const handleDownloadTrack = (type: DownloadType) => {
     const url = musicMap[type];
     if (!url || isPending) return;
 
-    mutate({ type, url, title: music.title });
+    downloadTrack(
+      { type, url, title: music.title },
+      {
+        onError: (error) => {
+          console.error(error);
+          toast({
+            description: `Failed to download ${type} track`,
+            variant: 'destructive'
+          });
+        }
+      }
+    );
   };
 
   return (
@@ -47,7 +59,7 @@ function AudioDropdown({ music }: Props) {
           className="flex cursor-pointer justify-between"
           disabled={!musicMap.original || isPending}
           onSelect={() => {
-            downloadSingleTrack('original');
+            handleDownloadTrack('original');
           }}
         >
           <span>Original</span>
@@ -64,7 +76,7 @@ function AudioDropdown({ music }: Props) {
             className="flex cursor-pointer justify-between"
             disabled={!musicMap[type] || isPending}
             onSelect={() => {
-              downloadSingleTrack(type);
+              handleDownloadTrack(type);
             }}
           >
             <span>{type.charAt(0).toUpperCase() + type.slice(1)}</span>
