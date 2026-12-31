@@ -3,7 +3,7 @@ import Rig from '@/pages/stage/components/3d/Rig';
 import StageGround from '@/pages/stage/components/3d/StageGround';
 import MusicAnalyzer from '@/pages/stage/components/MusicAnalyzer';
 import { instruments } from '@/pages/stage/constants/instruments';
-import { MODEL_URLS } from '@/pages/stage/constants/models';
+import { DRACO_PATH, MODEL_URLS } from '@/pages/stage/constants/models';
 import { useTrackAnalyser } from '@/pages/stage/hooks/useTrackAnalyser';
 import type { AudioType, InstrumentData } from '@/pages/stage/types/instrument';
 import { OrbitControls, useGLTF } from '@react-three/drei';
@@ -11,6 +11,8 @@ import { Canvas } from '@react-three/fiber';
 import type { MultitrackPlayer } from 'multitrack';
 import { useMultitrack } from 'multitrack/react';
 import { Fragment, Suspense } from 'react';
+
+useGLTF.setDecoderPath(DRACO_PATH);
 
 type Props = {
   player: MultitrackPlayer<AudioType>;

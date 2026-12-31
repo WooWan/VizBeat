@@ -95,6 +95,7 @@
     "react/self-closing-comp": "error",
 
     "unicorn/error-message": "error",
+    "unicorn/explicit-length-check": "error",
     "unicorn/new-for-builtins": "error",
     "unicorn/no-abusive-eslint-disable": "error",
     "unicorn/no-instanceof-array": "error",

@@ -1,3 +1,6 @@
+export const DRACO_PATH = '/draco/';
+export const DRACO_PRELOAD_URLS = [`${DRACO_PATH}draco_wasm_wrapper.js`, `${DRACO_PATH}draco_decoder.wasm`];
+
 export const INSTRUMENT_URLS = {
   vocal: '/gltf/microphone/model.glb',
   drum: '/gltf/drum/model.glb',

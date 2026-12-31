@@ -14,12 +14,12 @@ const [first, second, last] = musics;
 const click = (name: string) => userEvent.click(screen.getByRole('button', { name }));
 const getAudio = (container: HTMLElement) => container.querySelector('audio')!;
 
-function AudioPlayerHarness({ musics }: { musics?: Music[] }) {
+function AudioPlayerHarness({ musics }: { musics: Music[] }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   return <AudioPlayer musics={musics} selectedId={selectedId} onSelect={setSelectedId} />;
 }
 
-const renderPlayer = (list?: Music[]) => render(<AudioPlayerHarness musics={list} />);
+const renderPlayer = (list: Music[] = []) => render(<AudioPlayerHarness musics={list} />);
 
 function expectNowPlaying(music: Music) {
   expect(screen.getByRole('heading', { name: music.title })).toBeInTheDocument();
