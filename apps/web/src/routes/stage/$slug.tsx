@@ -2,16 +2,11 @@ import { StageError, StagePage } from '@/pages/stage/StagePage';
 import { MODEL_URLS } from '@/pages/stage/constants/models';
 import { musicQueryOptions } from '@/pages/stage/queries/queryOptions';
 import { createFileRoute } from '@tanstack/react-router';
+import { preload } from 'react-dom';
 
 export const Route = createFileRoute('/stage/$slug')({
-  loader: ({ context, params, preload }) => {
-    if (preload) {
-      MODEL_URLS.forEach((url) =>
-        fetch(url)
-          .then((res) => res.arrayBuffer())
-          .catch(() => {})
-      );
-    }
+  loader: ({ context, params }) => {
+    MODEL_URLS.forEach((url) => preload(url, { as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low' }));
     return context.queryClient.query({ ...musicQueryOptions(params.slug), staleTime: 'static' });
   },
   head: ({ loaderData }) => ({
