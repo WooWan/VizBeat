@@ -60,24 +60,16 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 
-  it('미리듣기 중에 홈으로 나가면 음악이 멈춘다', async () => {
-    visit('/musics');
-    await selectMusic();
-    expect(playingSources()).toEqual([music.musicUrl]);
-
-    await userEvent.click(screen.getByRole('link', { name: 'Vizbeat' }));
-
-    expect(await screen.findByRole('link', { name: '시작하기' })).toBeInTheDocument();
-    expect(playingSources()).toEqual([]);
-  });
-
-  it('미리듣기 중에 홈으로 나갔다가 뒤로 오면 선택한 곡 없이 처음 상태로 보인다', async () => {
+  it('홈으로 나가면 미리듣기가 멈추고 돌아오면 곡 선택이 초기화된다', async () => {
     const { goBack } = visit('/musics');
     await selectMusic();
+    expect(playingSources()).toEqual([music.musicUrl]);
     expect(screen.getByRole('button', { name: 'Go to Stage' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: 'Vizbeat' }));
     await screen.findByRole('link', { name: '시작하기' });
+    expect(playingSources()).toEqual([]);
+
     goBack();
 
     expect(await screen.findByRole('button', { name: 'Play' })).toBeInTheDocument();

@@ -37,18 +37,12 @@ describe('AudioPlayer', () => {
     vi.restoreAllMocks();
   });
 
-  it('플레이 버튼을 누르면 첫 곡이 재생된다', async () => {
+  it('플레이 버튼으로 첫 곡을 재생하고, 일시정지 후 같은 곡을 다시 재생한다', async () => {
     renderPlayer(musics);
     expectStopped();
 
     await click('Play');
-
     expectNowPlaying(first);
-  });
-
-  it('정지 버튼을 누르면 멈추고, 다시 누르면 같은 곡이 이어서 재생된다', async () => {
-    renderPlayer(musics);
-    await click('Play');
 
     await click('Pause');
     expectStopped();
@@ -57,19 +51,12 @@ describe('AudioPlayer', () => {
     expectNowPlaying(first);
   });
 
-  it('다음 버튼을 누르면 다음 곡만 재생된다', async () => {
+  it('다음 버튼으로 다음 곡을 재생하고 이전 버튼으로 첫 곡에 돌아간다', async () => {
     renderPlayer(musics);
     await click('Play');
 
     await click('Skip Forward');
-
     expectNowPlaying(second);
-  });
-
-  it('이전 버튼을 누르면 이전 곡으로 돌아간다', async () => {
-    renderPlayer(musics);
-    await click('Play');
-    await click('Skip Forward');
 
     await click('Skip Back');
 
