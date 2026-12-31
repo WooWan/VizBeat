@@ -4,6 +4,7 @@ import type { AudioType } from '@/pages/stage/types/instrument';
 import { Link } from '@tanstack/react-router';
 import type { Music } from 'api/contract';
 import { createMultitrack, type TrackSource, type TrackSourceInput } from 'multitrack';
+import { useMultitrack } from 'multitrack/react';
 import { useEffect, useRef, useState } from 'react';
 
 const INITIAL_TRACK_VOLUME = 0.5;
@@ -40,9 +41,13 @@ function createStagePlayer(music: Music) {
 }
 
 export function StageError() {
+  return <StageUnavailable message="Failed to load track." />;
+}
+
+function StageUnavailable({ message }: { message: string }) {
   return (
     <div className="flex h-screen flex-col items-center justify-center gap-4 bg-black text-white">
-      <p>Failed to load track.</p>
+      <p role="alert">{message}</p>
       <Link to="/musics" className="underline">
         Back to musics
       </Link>
@@ -52,6 +57,7 @@ export function StageError() {
 
 export function StagePage({ music }: { music: Music }) {
   const [player] = useState(() => createStagePlayer(music));
+  const unsupported = useMultitrack(player, (snapshot) => snapshot.error?.name === 'NotSupportedError');
   const pendingDestroyRef = useRef(false);
 
   useEffect(() => {
@@ -69,6 +75,12 @@ export function StagePage({ music }: { music: Music }) {
       });
     };
   }, [player]);
+
+  if (unsupported) {
+    return (
+      <StageUnavailable message="This browser can’t play the stems for this song. You can preview the original in Musics." />
+    );
+  }
 
   return (
     <>

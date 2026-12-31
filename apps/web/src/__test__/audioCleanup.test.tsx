@@ -14,6 +14,7 @@ vi.mock('@/pages/stage/components/StageCanvas', () => ({ default: () => null }))
 vi.mock('@/pages/home/components/StarsCanvas', () => ({ default: () => null }));
 
 let allowAutoplay = false;
+let sourceError: Error | undefined;
 
 class StubAudioParam {
   value = 1;
@@ -91,7 +92,8 @@ vi.mock('multitrack', async (importOriginal) => {
       actual.createMultitrack({
         ...options,
         audioContext: new StubAudioContext() as unknown as AudioContext,
-        createSource: () => actual.createMemoryTrackSource({ buffer: stubBuffer, chunkDuration: 2 })
+        createSource: () =>
+          actual.createMemoryTrackSource({ buffer: stubBuffer, chunkDuration: 2, failOnOpen: sourceError })
       })
   };
 });
@@ -120,6 +122,7 @@ const selectMusic = async () => userEvent.click(await screen.findByRole('listite
 describe('페이지를 옮겨 다니며 음악 듣기', () => {
   beforeEach(() => {
     allowAutoplay = false;
+    sourceError = undefined;
     server.use(
       http.get('/api/musics', () => HttpResponse.json([music])),
       http.get('/api/musics/:id', () => HttpResponse.json(music))
@@ -162,6 +165,15 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
 
     expect(await screen.findByRole('button', { name: 'Play' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Go to Stage' })).not.toBeInTheDocument();
+  });
+
+  it('스템 디코딩을 지원하지 않으면 음악 목록으로 돌아갈 수 있다', async () => {
+    sourceError = new DOMException('Unsupported codec', 'NotSupportedError');
+    visit(`/stage/${music.id}`);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('preview the original');
+    expect(screen.getByRole('link', { name: 'Back to musics' })).toHaveAttribute('href', '/musics');
+    expect(screen.queryByRole('button', { name: 'Play' })).not.toBeInTheDocument();
   });
 
   it('미리듣기 중에 스테이지로 가면 미리듣기가 멈춘다', async () => {

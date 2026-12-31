@@ -95,8 +95,12 @@ export function isTrackSource(src: TrackSourceInput): src is TrackSource {
   );
 }
 
+function isError(value: unknown): value is Error {
+  return value instanceof Error || (typeof DOMException !== 'undefined' && value instanceof DOMException);
+}
+
 export function toError(value: unknown): Error {
-  if (value instanceof Error) return value;
+  if (isError(value)) return value;
   return new Error(typeof value === 'string' ? value : String(value));
 }
 
@@ -110,5 +114,5 @@ export function createAbortError(): Error {
 }
 
 export function isAbortError(error: unknown): boolean {
-  return error instanceof Error && error.name === 'AbortError';
+  return isError(error) && error.name === 'AbortError';
 }
