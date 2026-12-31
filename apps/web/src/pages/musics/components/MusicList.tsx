@@ -3,7 +3,7 @@ import { useScroll } from '@react-three/drei';
 import MusicAlbum from '@/pages/musics/components/Music';
 import { useFrame } from '@react-three/fiber';
 import type { Group } from 'three';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/pages/musics/queries/queryOptions';
 import { dampFrame } from '@/shared/utils/frameMotion';
 
@@ -14,19 +14,17 @@ type Props = {
 };
 
 const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
-  const { data: musics } = useQuery(musicsQueryOptions());
+  const { data: musics } = useSuspenseQuery(musicsQueryOptions());
   const groupRef = useRef<Group>(null!);
   const prevScrollRef = useRef<number | null>(null);
   const scroll = useScroll();
 
   const selectedIdx = useMemo(
-    () => (musics && selectedId ? musics.findIndex((music) => music.id === selectedId) : -1),
+    () => (selectedId ? musics.findIndex((music) => music.id === selectedId) : -1),
     [musics, selectedId]
   );
 
   useFrame((_, delta) => {
-    if (!musics) return;
-
     if (prevScrollRef.current !== null && scroll.offset !== prevScrollRef.current && selectedId) {
       onClear();
     }
@@ -41,7 +39,7 @@ const MusicList = ({ selectedId, onToggle, onClear }: Props) => {
 
   return (
     <group ref={groupRef}>
-      {musics?.map((music, index) => (
+      {musics.map((music, index) => (
         <MusicAlbum key={music.id} music={music} index={index} selectedIdx={selectedIdx} onToggle={onToggle} />
       ))}
     </group>

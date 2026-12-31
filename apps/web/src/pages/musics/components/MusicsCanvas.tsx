@@ -7,6 +7,9 @@ import { mediaQuery } from '@/shared/utils/mediaQuery';
 import { useQuery } from '@tanstack/react-query';
 import { musicsQueryOptions } from '@/pages/musics/queries/queryOptions';
 import { useNavigate } from '@tanstack/react-router';
+import ApiErrorBoundary from '@/shared/components/error-boundary/ApiBoundary';
+import { Button } from '@/shared/components/ui/button';
+import { RefreshCwIcon } from 'lucide-react';
 
 type Props = {
   selectedId: string | null;
@@ -20,21 +23,35 @@ export default function MusicsCanvas({ selectedId, onToggle, onClear }: Props) {
   return (
     <section className="musics-dawn-bg relative flex justify-center">
       <StageRedirectButton selectedId={selectedId} />
-      <Canvas
-        className="scrollbar-hide"
-        camera={{
-          zoom: matches ? 1 : 0.5,
-          position: [10, 0, 0],
-          fov: 100
-        }}
-      >
-        <ScrollControls damping={0}>
-          <Suspense fallback={null}>
-            <MusicList selectedId={selectedId} onToggle={onToggle} onClear={onClear} />
-          </Suspense>
-        </ScrollControls>
-      </Canvas>
+      <ApiErrorBoundary renderFallback={({ reset }) => <MusicsCanvasError reset={reset} />}>
+        <Canvas
+          className="scrollbar-hide"
+          camera={{
+            zoom: matches ? 1 : 0.5,
+            position: [10, 0, 0],
+            fov: 100
+          }}
+        >
+          <ScrollControls damping={0}>
+            <Suspense fallback={null}>
+              <MusicList selectedId={selectedId} onToggle={onToggle} onClear={onClear} />
+            </Suspense>
+          </ScrollControls>
+        </Canvas>
+      </ApiErrorBoundary>
     </section>
+  );
+}
+
+function MusicsCanvasError({ reset }: { reset: () => void }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-y-3 text-white">
+      <p className="text-sm">Failed to load musics.</p>
+      <Button type="button" variant="outline" size="sm" className="text-slate-900" onClick={reset}>
+        <RefreshCwIcon className="mr-1.5 h-4 w-4" />
+        Retry
+      </Button>
+    </div>
   );
 }
 

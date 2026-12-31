@@ -5,7 +5,7 @@ import { formatTime } from '@/shared/utils/time';
 import type { Music } from 'api/contract';
 
 type Props = {
-  musics?: Music[];
+  musics: Music[];
   selectedId: string | null;
   onSelect: (id: string) => void;
 };
@@ -35,7 +35,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
 
   const { isPlaying, currentTime, duration } = playback;
   const setPlaying = (playing: boolean) => setPlayback((prev) => ({ ...prev, isPlaying: playing }));
-  const selectedMusic = musics?.find((music) => music.id === selectedId);
+  const selectedMusic = musics.find((music) => music.id === selectedId);
   const progress = duration > 0 ? (currentTime * 100) / duration : 0;
 
   useEffect(() => {
@@ -64,7 +64,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   };
 
   const skipToNextMusic = () => {
-    if (!musics?.length) return;
+    if (!musics.length) return;
     const index = musics.findIndex((music) => music.id === selectedId);
     const nextIndex = index === musics.length - 1 ? 0 : index + 1;
     onSelect(musics[nextIndex].id);
@@ -72,7 +72,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   };
 
   const skipToPrevMusic = () => {
-    if (!musics?.length) return;
+    if (!musics.length) return;
     const index = musics.findIndex((music) => music.id === selectedId);
     const prevIndex = index <= 0 ? musics.length - 1 : index - 1;
     onSelect(musics[prevIndex].id);
@@ -80,7 +80,7 @@ const AudioPlayer = ({ musics, selectedId, onSelect }: Props) => {
   };
 
   const toggleMusic = () => {
-    if (!musics?.length) return;
+    if (!musics.length) return;
     if (isPlaying) {
       setPlaying(false);
       return;
