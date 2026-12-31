@@ -2,20 +2,99 @@ import { generateMockMusic } from '@/__test__/mock';
 import { playingSources } from '@/__test__/mockMedia';
 import { server } from '@/mocks/server';
 import { routeTree } from '@/routeTree.gen';
-import type * as StageApi from '@/pages/stage/api/stage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
+import type * as MultitrackModule from 'multitrack';
 
 vi.mock('@/pages/musics/components/MusicsCanvas', () => ({ default: () => null }));
 vi.mock('@/pages/stage/components/StageCanvas', () => ({ default: () => null }));
 vi.mock('@/pages/home/components/StarsCanvas', () => ({ default: () => null }));
-vi.mock('@/pages/stage/api/stage', async (importOriginal) => ({
-  ...(await importOriginal<typeof StageApi>()),
-  fetchMusicAudioFile: () => new Promise(() => {})
-}));
+
+let allowAutoplay = false;
+
+class StubAudioParam {
+  value = 1;
+  cancelAndHoldAtTime() {
+    return this;
+  }
+  cancelScheduledValues() {
+    return this;
+  }
+  setValueAtTime(v: number) {
+    this.value = v;
+    return this;
+  }
+  linearRampToValueAtTime(v: number) {
+    this.value = v;
+    return this;
+  }
+}
+
+class StubAudioNode {
+  connect(dest: StubAudioNode) {
+    return dest;
+  }
+  disconnect() {}
+}
+
+class StubGainNode extends StubAudioNode {
+  gain = new StubAudioParam();
+}
+
+class StubSourceNode extends StubAudioNode {
+  buffer: AudioBuffer | null = null;
+  onended: (() => void) | null = null;
+  start() {}
+  stop() {}
+}
+
+class StubAudioContext {
+  currentTime = 0;
+  sampleRate = 48000;
+  state: AudioContextState = 'suspended';
+  destination = new StubAudioNode();
+
+  createGain() {
+    return new StubGainNode() as unknown as GainNode;
+  }
+  createBufferSource() {
+    return new StubSourceNode() as unknown as AudioBufferSourceNode;
+  }
+  async resume() {
+    if (allowAutoplay) {
+      this.state = 'running';
+    }
+  }
+  async close() {
+    this.state = 'closed';
+  }
+}
+
+vi.mock('multitrack', async (importOriginal) => {
+  const actual = await importOriginal<typeof MultitrackModule>();
+  const stubBuffer = {
+    sampleRate: 48000,
+    length: 48000 * 4,
+    duration: 4,
+    numberOfChannels: 2,
+    getChannelData: () => new Float32Array(48000 * 4),
+    copyFromChannel: () => {},
+    copyToChannel: () => {}
+  } as unknown as AudioBuffer;
+
+  return {
+    ...actual,
+    createMultitrack: (options: Parameters<typeof actual.createMultitrack>[0]) =>
+      actual.createMultitrack({
+        ...options,
+        audioContext: new StubAudioContext() as unknown as AudioContext,
+        createSource: () => actual.createMemoryTrackSource({ buffer: stubBuffer, chunkDuration: 2 })
+      })
+  };
+});
 
 const music = generateMockMusic({ title: 'Yesterday', musicUrl: 'http://audio.test/yesterday.m4a' });
 
@@ -40,6 +119,7 @@ const selectMusic = async () => userEvent.click(await screen.findByRole('listite
 
 describe('페이지를 옮겨 다니며 음악 듣기', () => {
   beforeEach(() => {
+    allowAutoplay = false;
     server.use(
       http.get('/api/musics', () => HttpResponse.json([music])),
       http.get('/api/musics/:id', () => HttpResponse.json(music))
@@ -99,8 +179,10 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     await selectMusic();
     await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
     await screen.findByRole('button', { name: 'Show Controller' });
+
+    allowAutoplay = true;
     await userEvent.click(screen.getAllByRole('button', { name: 'Play' })[0]);
-    expect(screen.getAllByRole('button', { name: 'Pause' })[0]).toBeInTheDocument();
+    expect(await screen.findAllByRole('button', { name: 'Pause' })).toHaveLength(2);
 
     goBack();
     await userEvent.click(await screen.findByRole('button', { name: 'Play' }));

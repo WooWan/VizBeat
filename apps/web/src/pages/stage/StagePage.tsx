@@ -1,11 +1,45 @@
 import MultitrackController from '@/pages/stage/components/MultitrackController';
 import StageCanvas from '@/pages/stage/components/StageCanvas';
-import { useAudioTracks } from '@/pages/stage/hooks/useAudioTracks';
 import type { AudioType } from '@/pages/stage/types/instrument';
-import { toggleMutedTrack } from '@/pages/stage/utils/music';
 import { Link } from '@tanstack/react-router';
 import type { Music } from 'api/contract';
-import { useState } from 'react';
+import { createMultitrack, type TrackSource, type TrackSourceInput } from 'multitrack';
+import { useEffect, useRef, useState } from 'react';
+
+const INITIAL_TRACK_VOLUME = 0.5;
+
+function createMissingTrackSource(trackId: AudioType): TrackSource {
+  return {
+    async open() {
+      throw new Error(`Missing audio URL for "${trackId}" track.`);
+    },
+    async *read() {
+      // No audio chunks
+    },
+    close() {}
+  };
+}
+
+function toTrackInput(trackId: AudioType, url: string | null | undefined): { src: TrackSourceInput; volume: number } {
+  return {
+    src: url ? url : createMissingTrackSource(trackId),
+    volume: INITIAL_TRACK_VOLUME
+  };
+}
+
+function createStagePlayer(music: Music) {
+  return createMultitrack<AudioType>({
+    tracks: {
+      vocal: toTrackInput('vocal', music.vocalUrl),
+      drum: toTrackInput('drum', music.drumUrl),
+      guitar: toTrackInput('guitar', music.guitarUrl),
+      bass: toTrackInput('bass', music.bassUrl),
+      piano: toTrackInput('piano', music.pianoUrl),
+      other: toTrackInput('other', music.otherUrl)
+    },
+    volume: 1
+  });
+}
 
 export function StageError() {
   return (
@@ -19,20 +53,31 @@ export function StageError() {
 }
 
 export function StagePage({ music }: { music: Music }) {
-  const audios = useAudioTracks(music);
-  const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
+  const [player] = useState(() => createStagePlayer(music));
+  const pendingDestroyRef = useRef(false);
 
-  const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));
+  useEffect(() => {
+    pendingDestroyRef.current = false;
+
+    // Attempt loading and autoplay; if autoplay is blocked by browser policy,
+    // player stays ready and user can start playback with the play button.
+    void player.play().catch(() => {});
+
+    return () => {
+      player.pause();
+      pendingDestroyRef.current = true;
+      queueMicrotask(() => {
+        if (pendingDestroyRef.current) {
+          player.destroy();
+        }
+      });
+    };
+  }, [player]);
 
   return (
     <>
-      <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
-      <MultitrackController
-        music={music}
-        audios={audios}
-        mutedTracks={mutedTracks}
-        onMutedTracksChange={setMutedTracks}
-      />
+      <StageCanvas player={player} />
+      <MultitrackController music={music} player={player} />
     </>
   );
 }

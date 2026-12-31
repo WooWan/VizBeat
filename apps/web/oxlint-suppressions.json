@@ -116,12 +116,6 @@
     },
     "jsx-a11y/no-static-element-interactions": {
       "count": 1
-    },
-    "react/button-has-type": {
-      "count": 3
-    },
-    "typescript/no-non-null-assertion": {
-      "count": 1
     }
   },
   "src/pages/stage/components/MusicPlayToggleButton.tsx": {
@@ -132,11 +126,6 @@
   "src/pages/stage/constants/instruments.ts": {
     "oxc/erasing-op": {
       "count": 4
-    }
-  },
-  "src/pages/stage/hooks/useAudioTracks.ts": {
-    "react/set-state-in-effect": {
-      "count": 1
     }
   },
   "src/shared/components/error-boundary/ErrorBoundary.tsx": {
