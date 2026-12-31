@@ -33,9 +33,11 @@ export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props
       style={{ width: '100vw', height: '100vh' }}
     >
       <color attach="background" args={['black']} />
-      <Suspense>
-        <Rig>
+      <Rig>
+        <Suspense>
           <StageGround />
+        </Suspense>
+        <Suspense>
           {instruments.map((instrument) => (
             <Fragment key={instrument.type}>
               <Instrument
@@ -53,8 +55,8 @@ export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props
               )}
             </Fragment>
           ))}
-        </Rig>
-      </Suspense>
+        </Suspense>
+      </Rig>
       <OrbitControls enableZoom={false} enablePan={false} enableRotate={false} />
       <ambientLight intensity={0.4 * Math.PI} />
     </Canvas>
