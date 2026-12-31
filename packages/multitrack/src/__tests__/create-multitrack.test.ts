@@ -147,7 +147,7 @@ describe('createMultitrack', () => {
     failed.destroy();
   });
 
-  it('cancels rapid seeks and wraps loop boundaries seamlessly', async () => {
+  it('plays from the latest seek and stops at the end of the song', async () => {
     const ctx = new MockAudioContext();
     const player = createMultitrack({
       audioContext: ctx as unknown as AudioContext,
@@ -159,18 +159,20 @@ describe('createMultitrack', () => {
     });
 
     await player.load();
-    player.setLoop({ start: 2, end: 4 });
     player.seek(1);
     player.seek(3);
     await player.play();
-    await new Promise((r) => setTimeout(r, 30));
 
     expect(ctx.sourceNodes.length).toBeGreaterThanOrEqual(3);
     const firstWhen = ctx.sourceNodes[0].started!.when;
     expect(ctx.sourceNodes[1].started!.when - firstWhen).toBeCloseTo(1.0, 4);
 
     ctx.currentTime = firstWhen + 1.5;
-    expect(player.currentTime).toBeCloseTo(2.5, 4);
+    expect(player.currentTime).toBeCloseTo(4.5, 4);
+
+    ctx.currentTime = firstWhen + 7;
+    await vi.waitFor(() => expect(player.getSnapshot().playing).toBe(false));
+    expect(player.currentTime).toBe(10);
 
     player.destroy();
   });

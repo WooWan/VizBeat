@@ -1,22 +1,18 @@
 import { Mixer, RAMP_SECONDS } from './mixer';
 import { alignToSampleGrid, clampTime, sliceChunkForWindow, songTimeAt, type PlaybackAnchor } from './timeline';
-import { isAbortError, toError, type AudioChunk, type LoopRange, type TrackSource } from './types';
+import { isAbortError, toError, type AudioChunk, type TrackSource } from './types';
 
 const START_LEAD_SECONDS = 0.03;
 const UNDERRUN_THRESHOLD_SECONDS = 0.02;
 
-interface TrackSegmentCursor {
+interface TrackCursor {
   iterator: AsyncIterator<AudioChunk> | null;
   scheduledUntilSong: number;
   ended: boolean;
 }
 
-interface ActiveSegment<Id extends string> {
-  startSong: number;
-  endSong: number;
-  startContext: number;
-  endContext: number;
-  cursors: Map<Id, TrackSegmentCursor>;
+interface Playback<Id extends string> extends PlaybackAnchor {
+  cursors: Map<Id, TrackCursor>;
 }
 
 export interface SchedulerCallbacks<Id extends string> {
@@ -44,15 +40,13 @@ export class Scheduler<Id extends string = string> {
   private activeTrackIds = new Set<Id>();
   private trackDurations = new Map<Id, number>();
   private duration = 0;
-  private loop: LoopRange | null = null;
 
   private playing = false;
-  private anchor: PlaybackAnchor | null = null;
+  private playback: Playback<Id> | null = null;
   private position = 0;
   private sessionId = 0;
   private sessionAbort: AbortController | null = null;
 
-  private currentSegment: ActiveSegment<Id> | null = null;
   private allScheduledToEnd = false;
   private pulling = false;
   private pumpTimer: ReturnType<typeof setInterval> | null = null;
@@ -75,19 +69,11 @@ export class Scheduler<Id extends string = string> {
   }
 
   get currentTime(): number {
-    if (this.playing && this.anchor) {
-      const pos = songTimeAt(this.anchor, this.mixer.context.currentTime, this.duration, this.loop);
+    if (this.playing && this.playback) {
+      const pos = songTimeAt(this.playback, this.mixer.context.currentTime, this.duration);
       return pos.time;
     }
     return this.position;
-  }
-
-  setLoop(loop: LoopRange | null): void {
-    this.loop = loop;
-    if (this.playing && !this.destroyed) {
-      const resumeAt = this.currentTime;
-      void this.start(resumeAt);
-    }
   }
 
   async start(fromTime?: number): Promise<void> {
@@ -96,7 +82,6 @@ export class Scheduler<Id extends string = string> {
     const targetTime = clampTime(fromTime ?? this.position, this.duration);
     this.position = targetTime;
     this.playing = true;
-    this.anchor = null;
 
     const sessionId = this.beginNewSession(true);
     const signal = this.sessionAbort!.signal;
@@ -112,15 +97,14 @@ export class Scheduler<Id extends string = string> {
 
     this.callbacks.onBufferingChange(true);
 
-    const segEnd = this.computeSegmentEnd(targetTime);
-    const initialHorizonSong = Math.min(segEnd, targetTime + this.lookahead);
+    const initialHorizonSong = Math.min(this.duration, targetTime + this.lookahead);
     const stagedChunks = new Map<Id, AudioChunk[]>();
-    const cursors = new Map<Id, TrackSegmentCursor>();
+    const cursors = new Map<Id, TrackCursor>();
 
     for (const id of this.activeTrackIds) {
       const trackDur = this.trackDurations.get(id) ?? this.duration;
       if (targetTime >= trackDur - 1e-6) {
-        cursors.set(id, { iterator: null, scheduledUntilSong: segEnd, ended: true });
+        cursors.set(id, { iterator: null, scheduledUntilSong: this.duration, ended: true });
         stagedChunks.set(id, []);
       } else {
         const source = this.sources.get(id);
@@ -136,7 +120,7 @@ export class Scheduler<Id extends string = string> {
       Array.from(this.activeTrackIds).map(async (id) => {
         const cursor = cursors.get(id)!;
         const bucket = stagedChunks.get(id)!;
-        await this.pullTrackIntoBucket(id, cursor, bucket, targetTime, initialHorizonSong, segEnd, signal);
+        await this.pullTrackIntoBucket(id, cursor, bucket, targetTime, initialHorizonSong, signal);
       })
     );
 
@@ -151,19 +135,7 @@ export class Scheduler<Id extends string = string> {
     }
 
     const startContext = this.mixer.context.currentTime + START_LEAD_SECONDS;
-    const endContext = startContext + (segEnd - targetTime);
-
-    this.anchor = {
-      songTime: targetTime,
-      contextTime: startContext
-    };
-    this.currentSegment = {
-      startSong: targetTime,
-      endSong: segEnd,
-      startContext,
-      endContext,
-      cursors
-    };
+    this.playback = { songTime: targetTime, contextTime: startContext, cursors };
     this.allScheduledToEnd = false;
 
     this.mixer.fadeInPlayback(startContext, RAMP_SECONDS);
@@ -171,7 +143,7 @@ export class Scheduler<Id extends string = string> {
     for (const [id, chunks] of stagedChunks) {
       if (!this.activeTrackIds.has(id)) continue;
       for (const chunk of chunks) {
-        this.scheduleChunkInSegment(id, chunk, this.currentSegment);
+        this.scheduleChunk(id, chunk, this.playback);
       }
     }
 
@@ -185,7 +157,6 @@ export class Scheduler<Id extends string = string> {
     const captured = this.currentTime;
     this.position = captured;
     this.playing = false;
-    this.anchor = null;
     this.beginNewSession(true);
     this.callbacks.onBufferingChange(false);
     return captured;
@@ -195,7 +166,6 @@ export class Scheduler<Id extends string = string> {
     const clamped = clampTime(time, this.duration);
     this.position = clamped;
     if (this.playing && !this.destroyed) {
-      this.anchor = null;
       void this.start(clamped);
     } else {
       this.beginNewSession(false);
@@ -207,7 +177,6 @@ export class Scheduler<Id extends string = string> {
     if (this.destroyed) return;
     this.destroyed = true;
     this.playing = false;
-    this.anchor = null;
     this.beginNewSession(false);
     this.activeTrackIds.clear();
     this.trackDurations.clear();
@@ -223,10 +192,10 @@ export class Scheduler<Id extends string = string> {
       this.sessionAbort.abort();
       this.sessionAbort = null;
     }
-    if (this.currentSegment) {
-      const seg = this.currentSegment;
-      this.currentSegment = null;
-      void this.closeCursors(seg.cursors);
+    if (this.playback) {
+      const playback = this.playback;
+      this.playback = null;
+      void this.closeCursors(playback.cursors);
     }
     this.stopActiveNodes(fadeOut);
     this.allScheduledToEnd = false;
@@ -236,13 +205,6 @@ export class Scheduler<Id extends string = string> {
       this.sessionAbort = new AbortController();
     }
     return this.sessionId;
-  }
-
-  private computeSegmentEnd(fromSong: number): number {
-    if (this.loop && fromSong < this.loop.end) {
-      return this.loop.end;
-    }
-    return this.duration;
   }
 
   private startPumpTimer(sessionId: number): void {
@@ -255,112 +217,61 @@ export class Scheduler<Id extends string = string> {
   }
 
   private async pump(sessionId: number): Promise<void> {
-    if (sessionId !== this.sessionId || !this.playing || !this.anchor || this.destroyed) return;
+    if (sessionId !== this.sessionId || !this.playing || !this.playback || this.destroyed) return;
 
     const nowCtx = this.mixer.context.currentTime;
-    const pos = songTimeAt(this.anchor, nowCtx, this.duration, this.loop);
+    const pos = songTimeAt(this.playback, nowCtx, this.duration);
 
     if (pos.ended) {
       this.position = this.duration;
       this.playing = false;
-      this.anchor = null;
       this.beginNewSession(false);
       this.callbacks.onEnded();
       return;
     }
 
-    if (this.currentSegment && !this.allScheduledToEnd && nowCtx >= this.currentSegment.startContext) {
-      const hasUnderrun = this.detectUnderrun(this.currentSegment, nowCtx);
-      if (hasUnderrun) {
-        // Re-sync all tracks together on underrun
-        void this.start(pos.time);
-        return;
-      }
+    const playback = this.playback;
+    if (this.allScheduledToEnd) return;
+    if (nowCtx >= playback.contextTime && this.detectUnderrun(playback, nowCtx)) {
+      void this.start(pos.time);
+      return;
     }
 
-    if (this.pulling || this.allScheduledToEnd || !this.currentSegment) return;
+    if (this.pulling) return;
 
     const signal = this.sessionAbort?.signal;
     if (!signal || signal.aborted) return;
 
     this.pulling = true;
     try {
-      const horizonCtx = nowCtx + this.lookahead;
+      const targetSong = Math.min(
+        this.duration,
+        playback.songTime + Math.max(0, nowCtx + this.lookahead - playback.contextTime)
+      );
 
-      while (
-        sessionId === this.sessionId &&
-        this.playing &&
-        !signal.aborted &&
-        !this.destroyed &&
-        this.currentSegment &&
-        !this.allScheduledToEnd
-      ) {
-        const seg: ActiveSegment<Id> = this.currentSegment;
-        const targetCtx = Math.min(seg.endContext, horizonCtx);
-        const targetSong = seg.startSong + Math.max(0, targetCtx - seg.startContext);
-
-        await Promise.all(
-          Array.from(this.activeTrackIds).map(async (id) => {
-            const cursor = seg.cursors.get(id);
-            if (!cursor || cursor.ended || cursor.scheduledUntilSong >= targetSong - 1e-6) return;
-            const bucket: AudioChunk[] = [];
-            await this.pullTrackIntoBucket(id, cursor, bucket, seg.startSong, targetSong, seg.endSong, signal);
-            if (sessionId !== this.sessionId || signal.aborted || this.destroyed) return;
-            for (const chunk of bucket) {
-              this.scheduleChunkInSegment(id, chunk, seg);
-            }
-          })
-        );
-
-        if (sessionId !== this.sessionId || signal.aborted || this.destroyed) return;
-
-        const segmentComplete = Array.from(this.activeTrackIds).every((id) => {
-          const cursor = seg.cursors.get(id);
-          return !cursor || cursor.ended || cursor.scheduledUntilSong >= seg.endSong - 1e-6;
-        });
-
-        if (!segmentComplete) {
-          break;
-        }
-
-        if (this.loop && Math.abs(seg.endSong - this.loop.end) < 1e-6) {
-          const nextStartSong = this.loop.start;
-          const nextEndSong = this.loop.end;
-          const nextStartCtx = seg.endContext;
-          const nextEndCtx = nextStartCtx + (nextEndSong - nextStartSong);
-
-          await this.closeCursors(seg.cursors);
+      await Promise.all(
+        Array.from(this.activeTrackIds).map(async (id) => {
+          const cursor = playback.cursors.get(id);
+          if (!cursor || cursor.ended || cursor.scheduledUntilSong >= targetSong - 1e-6) return;
+          const bucket: AudioChunk[] = [];
+          await this.pullTrackIntoBucket(id, cursor, bucket, playback.songTime, targetSong, signal);
           if (sessionId !== this.sessionId || signal.aborted || this.destroyed) return;
-
-          const nextCursors = new Map<Id, TrackSegmentCursor>();
-          for (const id of this.activeTrackIds) {
-            const trackDur = this.trackDurations.get(id) ?? this.duration;
-            if (nextStartSong >= trackDur - 1e-6) {
-              nextCursors.set(id, { iterator: null, scheduledUntilSong: nextEndSong, ended: true });
-            } else {
-              const source = this.sources.get(id);
-              const iterable = source?.read(nextStartSong, signal);
-              const iterator = iterable ? iterable[Symbol.asyncIterator]() : null;
-              nextCursors.set(id, { iterator, scheduledUntilSong: nextStartSong, ended: iterator === null });
-            }
+          for (const chunk of bucket) {
+            this.scheduleChunk(id, chunk, playback);
           }
+        })
+      );
 
-          this.currentSegment = {
-            startSong: nextStartSong,
-            endSong: nextEndSong,
-            startContext: nextStartCtx,
-            endContext: nextEndCtx,
-            cursors: nextCursors
-          };
+      if (sessionId !== this.sessionId || signal.aborted || this.destroyed) return;
 
-          if (nextStartCtx >= horizonCtx) {
-            break;
-          }
-        } else {
-          this.allScheduledToEnd = true;
-          await this.closeCursors(seg.cursors);
-          break;
-        }
+      const complete = Array.from(this.activeTrackIds).every((id) => {
+        const cursor = playback.cursors.get(id);
+        return !cursor || cursor.ended || cursor.scheduledUntilSong >= this.duration - 1e-6;
+      });
+
+      if (complete) {
+        this.allScheduledToEnd = true;
+        await this.closeCursors(playback.cursors);
       }
     } finally {
       if (sessionId === this.sessionId) {
@@ -369,15 +280,14 @@ export class Scheduler<Id extends string = string> {
     }
   }
 
-  private detectUnderrun(seg: ActiveSegment<Id>, nowCtx: number): boolean {
-    if (nowCtx >= seg.endContext) return false;
+  private detectUnderrun(playback: Playback<Id>, nowCtx: number): boolean {
     for (const id of this.activeTrackIds) {
-      const cursor = seg.cursors.get(id);
+      const cursor = playback.cursors.get(id);
       if (!cursor || cursor.ended) continue;
       const trackDur = this.trackDurations.get(id) ?? this.duration;
-      const effectiveEnd = Math.min(seg.endSong, trackDur);
+      const effectiveEnd = Math.min(this.duration, trackDur);
       if (cursor.scheduledUntilSong >= effectiveEnd - 1e-6) continue;
-      const bufferedCtx = seg.startContext + (cursor.scheduledUntilSong - seg.startSong);
+      const bufferedCtx = playback.contextTime + (cursor.scheduledUntilSong - playback.songTime);
       if (bufferedCtx < nowCtx + UNDERRUN_THRESHOLD_SECONDS) {
         return true;
       }
@@ -387,11 +297,10 @@ export class Scheduler<Id extends string = string> {
 
   private async pullTrackIntoBucket(
     id: Id,
-    cursor: TrackSegmentCursor,
+    cursor: TrackCursor,
     bucket: AudioChunk[],
-    segmentStart: number,
+    startTime: number,
     targetSong: number,
-    segmentEnd: number,
     signal: AbortSignal
   ): Promise<void> {
     if (cursor.ended || !cursor.iterator) return;
@@ -403,17 +312,17 @@ export class Scheduler<Id extends string = string> {
 
         if (result.done) {
           cursor.ended = true;
-          cursor.scheduledUntilSong = Math.max(cursor.scheduledUntilSong, segmentEnd);
+          cursor.scheduledUntilSong = Math.max(cursor.scheduledUntilSong, this.duration);
           return;
         }
 
         const chunk = result.value;
-        const slice = sliceChunkForWindow(chunk.time, chunk.buffer.duration, segmentStart, segmentEnd);
+        const slice = sliceChunkForWindow(chunk.time, chunk.buffer.duration, startTime, this.duration);
         if (slice) {
           bucket.push(chunk);
           cursor.scheduledUntilSong = Math.max(cursor.scheduledUntilSong, slice.songStart + slice.playDuration);
-        } else if (chunk.time >= segmentEnd - 1e-6) {
-          cursor.scheduledUntilSong = segmentEnd;
+        } else if (chunk.time >= this.duration - 1e-6) {
+          cursor.scheduledUntilSong = this.duration;
           return;
         }
       } catch (error) {
@@ -431,17 +340,16 @@ export class Scheduler<Id extends string = string> {
 
     if (this.activeTrackIds.size === 0) {
       this.playing = false;
-      this.anchor = null;
       this.beginNewSession(false);
       this.callbacks.onFatalError(error);
     }
   }
 
-  private scheduleChunkInSegment(id: Id, chunk: AudioChunk, seg: ActiveSegment<Id>): void {
-    const slice = sliceChunkForWindow(chunk.time, chunk.buffer.duration, seg.startSong, seg.endSong);
+  private scheduleChunk(id: Id, chunk: AudioChunk, playback: PlaybackAnchor): void {
+    const slice = sliceChunkForWindow(chunk.time, chunk.buffer.duration, playback.songTime, this.duration);
     if (!slice) return;
 
-    const when = alignToSampleGrid(seg.startContext, slice.songStart - seg.startSong, chunk.buffer.sampleRate);
+    const when = alignToSampleGrid(playback.contextTime, slice.songStart - playback.songTime, chunk.buffer.sampleRate);
     const now = this.mixer.context.currentTime;
 
     let startWhen = when;
@@ -500,7 +408,7 @@ export class Scheduler<Id extends string = string> {
     }
   }
 
-  private async closeCursors(cursors: Map<Id, TrackSegmentCursor>): Promise<void> {
+  private async closeCursors(cursors: Map<Id, TrackCursor>): Promise<void> {
     const closing: Promise<unknown>[] = [];
     for (const cursor of cursors.values()) {
       if (cursor.iterator?.return) {

@@ -8,7 +8,6 @@ export { createMemoryTrackSource, MemoryTrackSource, type MemoryTrackSourceOptio
 export {
   isTrackSource,
   type AudioChunk,
-  type LoopRange,
   type MultitrackOptions,
   type MultitrackPlayer,
   type PlayerStatus,

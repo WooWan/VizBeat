@@ -19,22 +19,10 @@ function computeAudible<Id extends string>(
 }
 
 function rampGain(param: AudioParam, target: number, now: number, duration = RAMP_SECONDS): void {
-  if (typeof param.cancelAndHoldAtTime === 'function') {
-    param.cancelAndHoldAtTime(now);
-    if (typeof param.linearRampToValueAtTime === 'function') {
-      param.linearRampToValueAtTime(target, now + duration);
-      return;
-    }
-  }
-  if (typeof param.cancelScheduledValues === 'function') {
-    param.cancelScheduledValues(now);
-  }
-  if (typeof param.setValueAtTime === 'function' && typeof param.linearRampToValueAtTime === 'function') {
-    param.setValueAtTime(param.value, now);
-    param.linearRampToValueAtTime(target, now + duration);
-  } else {
-    param.value = target;
-  }
+  const current = param.value;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(current, now);
+  param.linearRampToValueAtTime(target, now + duration);
 }
 
 export interface MixerOptions<Id extends string> {
@@ -57,19 +45,8 @@ export class Mixer<Id extends string = string> {
   private destroyed = false;
 
   constructor(options: MixerOptions<Id>) {
-    if (options.audioContext) {
-      this.context = options.audioContext;
-      this.ownsContext = false;
-    } else {
-      const AudioContextCtor =
-        globalThis.AudioContext ??
-        (globalThis as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-      if (!AudioContextCtor) {
-        throw new Error('Web Audio API (AudioContext) is not available in this environment.');
-      }
-      this.context = new AudioContextCtor();
-      this.ownsContext = true;
-    }
+    this.context = options.audioContext ?? new AudioContext();
+    this.ownsContext = !options.audioContext;
 
     const destination = options.destination ?? this.context.destination;
     this.masterVolume = clampFinite(options.volume ?? 1, 0, 2);
@@ -191,15 +168,9 @@ export class Mixer<Id extends string = string> {
     if (this.destroyed) return;
     const start = atContextTime ?? this.context.currentTime;
     const param = this.playbackGain.gain;
-    if (typeof param.cancelScheduledValues === 'function') {
-      param.cancelScheduledValues(start);
-    }
-    if (typeof param.setValueAtTime === 'function' && typeof param.linearRampToValueAtTime === 'function') {
-      param.setValueAtTime(0, start);
-      param.linearRampToValueAtTime(1, start + duration);
-    } else {
-      param.value = 1;
-    }
+    param.cancelScheduledValues(start);
+    param.setValueAtTime(0, start);
+    param.linearRampToValueAtTime(1, start + duration);
   }
 
   async resumeContext(): Promise<void> {

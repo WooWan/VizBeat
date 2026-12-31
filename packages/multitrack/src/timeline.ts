@@ -1,5 +1,4 @@
 import { clamp } from 'es-toolkit';
-import type { LoopRange } from './types';
 
 export interface PlaybackAnchor {
   songTime: number;
@@ -26,33 +25,9 @@ export function clampTime(time: number, duration: number): number {
   return duration > 0 ? clamp(time, 0, duration) : time;
 }
 
-export function normalizeLoop(loop: LoopRange | null, duration: number): LoopRange | null {
-  if (!loop || !Number.isFinite(loop.start) || !Number.isFinite(loop.end)) return null;
-
-  const start = Math.max(0, loop.start);
-  const end = duration > 0 ? Math.min(loop.end, duration) : loop.end;
-
-  return end > start ? { start, end } : null;
-}
-
-export function songTimeAt(
-  anchor: PlaybackAnchor,
-  contextTime: number,
-  duration: number,
-  loop: LoopRange | null
-): SongPosition {
+export function songTimeAt(anchor: PlaybackAnchor, contextTime: number, duration: number): SongPosition {
   const elapsed = Math.max(0, contextTime - anchor.contextTime);
   const raw = anchor.songTime + elapsed;
-
-  if (loop && anchor.songTime < loop.end) {
-    if (raw >= loop.end) {
-      const loopLength = loop.end - loop.start;
-      if (loopLength > 0) {
-        return { time: loop.start + ((raw - loop.start) % loopLength), ended: false };
-      }
-    }
-    return { time: Math.max(0, raw), ended: false };
-  }
 
   if (duration > 0 && raw >= duration) {
     return { time: duration, ended: true };

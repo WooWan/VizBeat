@@ -18,9 +18,6 @@ let sourceError: Error | undefined;
 
 class StubAudioParam {
   value = 1;
-  cancelAndHoldAtTime() {
-    return this;
-  }
   cancelScheduledValues() {
     return this;
   }

@@ -21,11 +21,6 @@ export interface TrackInput {
 export type PlayerStatus = 'idle' | 'loading' | 'ready' | 'buffering' | 'error';
 export type TrackStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-export interface LoopRange {
-  start: number;
-  end: number;
-}
-
 export interface TrackPatch {
   volume?: number;
   muted?: boolean;
@@ -47,7 +42,6 @@ export interface Snapshot<Id extends string = string> {
   duration: number;
   volume: number;
   muted: boolean;
-  loop: LoopRange | null;
   error: Error | null;
   tracks: Record<Id, TrackSnapshot>;
 }
@@ -71,7 +65,6 @@ export interface MultitrackPlayer<Id extends string = string> {
   play(): Promise<void>;
   pause(): void;
   seek(time: number): void;
-  setLoop(loop: LoopRange | null): void;
   setTrack(id: Id, patch: TrackPatch): void;
   setVolume(volume: number): void;
   setMuted(muted: boolean): void;
@@ -96,7 +89,7 @@ export function isTrackSource(src: TrackSourceInput): src is TrackSource {
 }
 
 function isError(value: unknown): value is Error {
-  return value instanceof Error || (typeof DOMException !== 'undefined' && value instanceof DOMException);
+  return value instanceof Error || value instanceof DOMException;
 }
 
 export function toError(value: unknown): Error {
@@ -105,12 +98,7 @@ export function toError(value: unknown): Error {
 }
 
 export function createAbortError(): Error {
-  if (typeof DOMException !== 'undefined') {
-    return new DOMException('The operation was aborted.', 'AbortError');
-  }
-  const error = new Error('The operation was aborted.');
-  error.name = 'AbortError';
-  return error;
+  return new DOMException('The operation was aborted.', 'AbortError');
 }
 
 export function isAbortError(error: unknown): boolean {

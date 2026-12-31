@@ -1,13 +1,11 @@
 import { Mixer } from './mixer';
 import { Scheduler } from './scheduler';
 import { MediabunnyTrackSource } from './sources/mediabunny';
-import { normalizeLoop } from './timeline';
 import {
   createAbortError,
   isAbortError,
   isTrackSource,
   toError,
-  type LoopRange,
   type MultitrackOptions,
   type MultitrackPlayer,
   type PlayerStatus,
@@ -55,7 +53,6 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
   let status: PlayerStatus = 'idle';
   let playing = false;
   let duration = 0;
-  let loop: LoopRange | null = null;
   let playerError: Error | null = null;
   let destroyed = false;
   let playAttemptId = 0;
@@ -85,7 +82,6 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
       duration,
       volume: master.volume,
       muted: master.muted,
-      loop,
       error: playerError,
       tracks
     };
@@ -207,9 +203,7 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
       }
 
       duration = maxDuration;
-      loop = normalizeLoop(loop, duration);
       scheduler.configureTracks(readyTracks, duration);
-      scheduler.setLoop(loop);
       status = 'ready';
       playerError = null;
       emit();
@@ -253,7 +247,7 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
     if (attemptId !== playAttemptId || playing) return;
 
     const current = scheduler.currentTime;
-    const startAt = duration > 0 && current >= duration - 1e-6 && !loop ? 0 : current;
+    const startAt = duration > 0 && current >= duration - 1e-6 ? 0 : current;
 
     playing = true;
     emit();
@@ -275,19 +269,6 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
   function seek(time: number): void {
     if (destroyed) return;
     scheduler.seek(time);
-  }
-
-  function setLoop(nextLoop: LoopRange | null): void {
-    if (destroyed) return;
-    const normalized = normalizeLoop(nextLoop, duration);
-    const same =
-      (loop === null && normalized === null) ||
-      (loop !== null && normalized !== null && loop.start === normalized.start && loop.end === normalized.end);
-    if (same) return;
-
-    loop = normalized;
-    scheduler.setLoop(loop);
-    emit();
   }
 
   function setTrack(id: Id, patch: TrackPatch): void {
@@ -364,7 +345,6 @@ export function createMultitrack<Id extends string>(options: MultitrackOptions<I
     play,
     pause,
     seek,
-    setLoop,
     setTrack,
     setVolume,
     setMuted,
