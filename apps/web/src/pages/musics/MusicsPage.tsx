@@ -1,7 +1,7 @@
 import MusicsCanvas from '@/pages/musics/components/MusicsCanvas';
 import MusicsNavbar from '@/pages/musics/components/MusicsNavbar';
 import { useRouter } from '@tanstack/react-router';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 
 export function MusicsPage() {
   const router = useRouter();
@@ -21,7 +21,9 @@ export function MusicsPage() {
 
   return (
     <div className={'grid h-screen lg:grid-cols-[480px_minmax(900px,1fr)]'}>
-      <MusicsNavbar selectedId={selectedId} onSelect={selectMusic} onToggle={toggleMusic} />
+      <Suspense fallback={<nav className="hidden bg-white/90 lg:flex" />}>
+        <MusicsNavbar selectedId={selectedId} onSelect={selectMusic} onToggle={toggleMusic} />
+      </Suspense>
       <MusicsCanvas selectedId={selectedId} onToggle={toggleMusic} onClear={clearMusic} />
     </div>
   );

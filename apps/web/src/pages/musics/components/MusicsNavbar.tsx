@@ -1,4 +1,3 @@
-import { Suspense } from 'react';
 import AudioPlayer from '@/pages/musics/components/AudioPlayer';
 import { cn } from '@/shared/lib/utils';
 import { useSuspenseQuery } from '@tanstack/react-query';
@@ -15,19 +14,6 @@ type Props = {
 };
 
 const MusicsNavbar = ({ selectedId, onSelect, onToggle }: Props) => {
-  return (
-    <nav className={'hidden flex-col bg-white/90 px-6 lg:flex'}>
-      <Link to="/">
-        <h2 className={'pt-3 text-xl font-semibold'}>Vizbeat</h2>
-      </Link>
-      <Suspense fallback={<MusicsNavbarPending />}>
-        <MusicsNavbarContent selectedId={selectedId} onSelect={onSelect} onToggle={onToggle} />
-      </Suspense>
-    </nav>
-  );
-};
-
-function MusicsNavbarContent({ selectedId, onSelect, onToggle }: Props) {
   const { data: musics } = useSuspenseQuery(musicsQueryOptions());
   const navigate = useNavigate();
   const selectedMusic = musics.find((music) => music.id === selectedId);
@@ -38,7 +24,10 @@ function MusicsNavbarContent({ selectedId, onSelect, onToggle }: Props) {
   };
 
   return (
-    <>
+    <nav className={'hidden flex-col bg-white/90 px-6 lg:flex'}>
+      <Link to="/">
+        <h2 className={'pt-3 text-xl font-semibold'}>Vizbeat</h2>
+      </Link>
       <AudioPlayer musics={musics} selectedId={selectedId} onSelect={onSelect} />
       <ul
         className={
@@ -72,16 +61,8 @@ function MusicsNavbarContent({ selectedId, onSelect, onToggle }: Props) {
           </Button>
         </section>
       )}
-    </>
+    </nav>
   );
-}
-
-function MusicsNavbarPending() {
-  return (
-    <div className="flex flex-1 items-center justify-center text-slate-500">
-      <LoaderCircleIcon className="h-6 w-6 animate-spin" />
-    </div>
-  );
-}
+};
 
 export default MusicsNavbar;
