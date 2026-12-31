@@ -143,24 +143,16 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
   });
 
-  it('미리듣기 중에 홈으로 나가면 음악이 멈춘다', async () => {
-    visit('/musics');
-    await selectMusic();
-    expect(playingSources()).toEqual([music.musicUrl]);
-
-    await userEvent.click(screen.getByRole('link', { name: 'Vizbeat' }));
-
-    expect(await screen.findByRole('link', { name: '시작하기' })).toBeInTheDocument();
-    expect(playingSources()).toEqual([]);
-  });
-
-  it('미리듣기 중에 홈으로 나갔다가 뒤로 오면 선택한 곡 없이 처음 상태로 보인다', async () => {
+  it('미리듣기 중에 홈으로 나가면 재생이 멈추고 뒤로 오면 선택한 곡이 없다', async () => {
     const { goBack } = visit('/musics');
     await selectMusic();
+    expect(playingSources()).toEqual([music.musicUrl]);
     expect(screen.getByRole('button', { name: 'Go to Stage' })).toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('link', { name: 'Vizbeat' }));
     await screen.findByRole('link', { name: '시작하기' });
+    expect(playingSources()).toEqual([]);
+
     goBack();
 
     expect(await screen.findByRole('button', { name: 'Play' })).toBeInTheDocument();
@@ -176,21 +168,12 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     expect(screen.queryByRole('button', { name: 'Play' })).not.toBeInTheDocument();
   });
 
-  it('미리듣기 중에 스테이지로 가면 미리듣기가 멈춘다', async () => {
-    visit('/musics');
-    await selectMusic();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
-
-    expect(await screen.findByRole('button', { name: 'Show Controller' })).toBeInTheDocument();
-    expect(playingSources()).toEqual([]);
-  });
-
   it('스테이지에서 재생하다 뒤로 오면 플레이 버튼 한 번으로 미리듣기가 재생된다', async () => {
     const { goBack } = visit('/musics');
     await selectMusic();
     await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
     await screen.findByRole('button', { name: 'Show Controller' });
+    expect(playingSources()).toEqual([]);
 
     allowAutoplay = true;
     await userEvent.click(screen.getAllByRole('button', { name: 'Play' })[0]);

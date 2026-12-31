@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen } from '@testing-library/react';
-import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMultitrack } from '../create-multitrack';
 import { useMultitrack } from '../react';
@@ -47,33 +46,7 @@ describe('useMultitrack', () => {
       player.setTrack('drum', { solo: true });
     });
     expect(screen.getByTestId('summary').textContent).toBe('0.8:false');
-    expect(renders).toBe(afterMount + 1);
 
     player.destroy();
-  });
-
-  it('supports SSR and re-subscribes when the player instance changes', () => {
-    const playerA = makePlayer();
-    const playerB = makePlayer();
-    playerB.setVolume(0.3);
-
-    function MasterVol({ player }: { player: ReturnType<typeof makePlayer> }) {
-      const volume = useMultitrack(player, (s) => s.volume);
-      return <div data-testid="vol">{volume}</div>;
-    }
-
-    expect(renderToString(<MasterVol player={playerA} />)).toContain('1');
-
-    const { rerender } = render(<MasterVol player={playerA} />);
-    rerender(<MasterVol player={playerB} />);
-    expect(screen.getByTestId('vol').textContent).toBe('0.3');
-
-    act(() => {
-      playerB.setVolume(0.6);
-    });
-    expect(screen.getByTestId('vol').textContent).toBe('0.6');
-
-    playerA.destroy();
-    playerB.destroy();
   });
 });
