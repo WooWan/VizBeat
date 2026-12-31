@@ -5,6 +5,7 @@ on:
     paths:
       - apps/web/**
       - apps/api/**
+      - packages/multitrack/**
       - knip.json
       - package.json
       - pnpm-lock.yaml
@@ -17,6 +18,7 @@ on:
     paths:
       - apps/web/**
       - apps/api/**
+      - packages/multitrack/**
       - knip.json
       - package.json
       - pnpm-lock.yaml
@@ -48,7 +50,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
       - run: pnpm lint
-      - run: pnpm --filter web format:check
+      - run: pnpm --filter web format:check && pnpm --filter multitrack format:check
       - run: pnpm knip
       - run: pnpm test
       - run: pnpm build

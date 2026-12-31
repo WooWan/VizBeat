@@ -51,10 +51,12 @@ Bars are placed in concentric rings around a center point using `sin` and `cos`.
 | --- | --- |
 | ![Multitrack player](https://github.com/depromeet/jalingobi-client/assets/47740690/41950ac8-03af-407a-aa4a-d072b8c758d8) | ![Multitrack player](https://github.com/depromeet/jalingobi-client/assets/47740690/41950ac8-03af-407a-aa4a-d072b8c758d8) |
 
+Stage playback requires a browser with WebCodecs `AudioDecoder` support for the song’s audio codec. You can still preview the original song on the Musics page.
+
 The multitrack player lets you:
 
 - Play and pause, and adjust the master volume or each track's volume on its own
-- Download the original song, any individual stem, or your own mix
+- Download the original song or any individual stem
 
 ## Development
 

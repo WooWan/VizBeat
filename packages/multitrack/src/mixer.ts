@@ -1,0 +1,216 @@
+import { mapValues } from 'es-toolkit';
+import { clampFinite } from './timeline';
+import type { TrackInput, TrackPatch } from './types';
+
+export const RAMP_SECONDS = 0.015;
+
+export interface TrackMixState {
+  volume: number;
+  muted: boolean;
+  solo: boolean;
+  audible: boolean;
+}
+
+function computeAudible<Id extends string>(
+  tracks: Record<Id, Pick<TrackMixState, 'muted' | 'solo'>>
+): Record<Id, boolean> {
+  const anySolo = Object.values<Pick<TrackMixState, 'muted' | 'solo'>>(tracks).some((t) => t.solo);
+  return mapValues(tracks, (track) => !track.muted && (!anySolo || track.solo)) as Record<Id, boolean>;
+}
+
+function rampGain(param: AudioParam, target: number, now: number, duration = RAMP_SECONDS): void {
+  const current = param.value;
+  param.cancelScheduledValues(now);
+  param.setValueAtTime(current, now);
+  param.linearRampToValueAtTime(target, now + duration);
+}
+
+export interface MixerOptions<Id extends string> {
+  tracks: Record<Id, TrackInput>;
+  audioContext?: AudioContext;
+  destination?: AudioNode;
+  volume?: number;
+  muted?: boolean;
+}
+
+export class Mixer<Id extends string = string> {
+  readonly context: AudioContext;
+  private readonly ownsContext: boolean;
+  private readonly masterGain: GainNode;
+  private readonly playbackGain: GainNode;
+  private readonly trackGains: Map<Id, GainNode>;
+  private readonly trackStates: Record<Id, TrackMixState>;
+  private masterVolume: number;
+  private masterMuted: boolean;
+  private destroyed = false;
+
+  constructor(options: MixerOptions<Id>) {
+    this.context = options.audioContext ?? new AudioContext();
+    this.ownsContext = !options.audioContext;
+
+    const destination = options.destination ?? this.context.destination;
+    this.masterVolume = clampFinite(options.volume ?? 1, 0, 2);
+    this.masterMuted = options.muted ?? false;
+
+    // trackGain -> playbackGain -> masterGain -> destination
+    this.playbackGain = this.context.createGain();
+    this.playbackGain.gain.value = 1;
+
+    this.masterGain = this.context.createGain();
+    this.masterGain.gain.value = this.masterMuted ? 0 : this.masterVolume;
+
+    this.playbackGain.connect(this.masterGain);
+    this.masterGain.connect(destination);
+
+    this.trackGains = new Map();
+    const initialStates = {} as Record<Id, TrackMixState>;
+    const ids = Object.keys(options.tracks) as Id[];
+
+    for (const id of ids) {
+      const input = options.tracks[id];
+      initialStates[id] = {
+        volume: clampFinite(input.volume ?? 1, 0, 2),
+        muted: input.muted ?? false,
+        solo: input.solo ?? false,
+        audible: true
+      };
+    }
+
+    const audibleMap = computeAudible(initialStates);
+    for (const id of ids) {
+      initialStates[id].audible = audibleMap[id];
+      const gainNode = this.context.createGain();
+      gainNode.gain.value = initialStates[id].audible ? initialStates[id].volume : 0;
+      gainNode.connect(this.playbackGain);
+      this.trackGains.set(id, gainNode);
+    }
+
+    this.trackStates = initialStates;
+  }
+
+  getMasterState(): { volume: number; muted: boolean } {
+    return { volume: this.masterVolume, muted: this.masterMuted };
+  }
+
+  getTrackState(id: Id): TrackMixState {
+    const state = this.trackStates[id];
+    if (!state) {
+      throw new Error(`Unknown track id: "${String(id)}"`);
+    }
+    return state;
+  }
+
+  getTrackInput(id: Id): GainNode {
+    const node = this.trackGains.get(id);
+    if (!node) {
+      throw new Error(`Unknown track id: "${String(id)}"`);
+    }
+    return node;
+  }
+
+  output(id?: Id): AudioNode {
+    return id === undefined ? this.masterGain : this.getTrackInput(id);
+  }
+
+  setTrack(id: Id, patch: TrackPatch): boolean {
+    if (this.destroyed) return false;
+    const current = this.getTrackState(id);
+    const nextVolume = patch.volume !== undefined ? clampFinite(patch.volume, 0, 2) : current.volume;
+    const nextMuted = patch.muted ?? current.muted;
+    const nextSolo = patch.solo ?? current.solo;
+
+    if (nextVolume === current.volume && nextMuted === current.muted && nextSolo === current.solo) {
+      return false;
+    }
+
+    current.volume = nextVolume;
+    current.muted = nextMuted;
+    current.solo = nextSolo;
+
+    const audibleMap = computeAudible(this.trackStates);
+    const now = this.context.currentTime;
+
+    for (const trackId of Object.keys(this.trackStates) as Id[]) {
+      const state = this.trackStates[trackId];
+      state.audible = audibleMap[trackId];
+      const gainNode = this.trackGains.get(trackId);
+      if (gainNode) {
+        rampGain(gainNode.gain, state.audible ? state.volume : 0, now);
+      }
+    }
+
+    return true;
+  }
+
+  setVolume(volume: number): boolean {
+    if (this.destroyed) return false;
+    const next = clampFinite(volume, 0, 2);
+    if (next === this.masterVolume) return false;
+    this.masterVolume = next;
+    rampGain(this.masterGain.gain, this.masterMuted ? 0 : this.masterVolume, this.context.currentTime);
+    return true;
+  }
+
+  setMuted(muted: boolean): boolean {
+    if (this.destroyed) return false;
+    if (muted === this.masterMuted) return false;
+    this.masterMuted = muted;
+    rampGain(this.masterGain.gain, this.masterMuted ? 0 : this.masterVolume, this.context.currentTime);
+    return true;
+  }
+
+  fadeOutPlayback(duration = RAMP_SECONDS): void {
+    if (this.destroyed) return;
+    rampGain(this.playbackGain.gain, 0, this.context.currentTime, duration);
+  }
+
+  fadeInPlayback(atContextTime?: number, duration = RAMP_SECONDS): void {
+    if (this.destroyed) return;
+    const start = atContextTime ?? this.context.currentTime;
+    const param = this.playbackGain.gain;
+    param.cancelScheduledValues(start);
+    param.setValueAtTime(0, start);
+    param.linearRampToValueAtTime(1, start + duration);
+  }
+
+  async resumeContext(): Promise<void> {
+    if (this.destroyed) {
+      throw new Error('Cannot play a destroyed MultitrackPlayer.');
+    }
+    const state = this.context.state as AudioContextState | 'interrupted';
+    if (state === 'running') return;
+    if (state === 'closed') {
+      throw new Error('AudioContext is closed.');
+    }
+
+    await this.context.resume();
+
+    const afterState = this.context.state as AudioContextState | 'interrupted';
+    if (afterState !== 'running') {
+      throw new Error(
+        `AudioContext could not start (state: "${afterState}"). Playback may be blocked by autoplay policy.`
+      );
+    }
+  }
+
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    for (const gainNode of this.trackGains.values()) {
+      try {
+        gainNode.disconnect();
+      } catch {}
+    }
+    this.trackGains.clear();
+
+    try {
+      this.playbackGain.disconnect();
+      this.masterGain.disconnect();
+    } catch {}
+
+    if (this.ownsContext && this.context.state !== 'closed') {
+      void this.context.close().catch(() => {});
+    }
+  }
+}

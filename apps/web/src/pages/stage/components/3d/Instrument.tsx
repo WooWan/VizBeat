@@ -11,7 +11,7 @@ const HOVER_SCALE = 1.1;
 const DAMP_SPEED = 12;
 
 type Props = InstrumentData & {
-  isMuted: boolean;
+  audible: boolean;
   onToggleMute: () => void;
 };
 
@@ -23,7 +23,7 @@ export default function Instrument({
   spotLightTarget,
   url,
   scale,
-  isMuted,
+  audible,
   onToggleMute
 }: Props) {
   const result = useGLTF(url);
@@ -47,7 +47,7 @@ export default function Instrument({
         <primitive scale={scale} rotation={rotation} position={position} object={result.scene} />
       </group>
       <StageSpotLight
-        isOn={!isMuted}
+        isOn={audible}
         color={0xffee93}
         angle={spotLightAngle}
         target={spotLightTarget}
