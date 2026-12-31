@@ -1,5 +1,5 @@
 import { instruments } from '@/pages/stage/constants/instruments';
-import { MODEL_URLS } from '@/pages/stage/constants/models';
+import { DRACO_PATH, MODEL_URLS } from '@/pages/stage/constants/models';
 import type { AudioType } from '@/pages/stage/types/instrument';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
@@ -8,6 +8,8 @@ import Instrument from '@/pages/stage/components/3d/Instrument';
 import MusicAnalyzer from './MusicAnalyzer';
 import Rig from '@/pages/stage/components/3d/Rig';
 import StageGround from '@/pages/stage/components/3d/StageGround';
+
+useGLTF.setDecoderPath(DRACO_PATH);
 
 type Props = {
   audios?: Record<AudioType, HTMLAudioElement>;
