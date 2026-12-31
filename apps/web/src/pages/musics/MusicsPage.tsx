@@ -1,38 +1,7 @@
 import MusicsCanvas from '@/pages/musics/components/MusicsCanvas';
 import MusicsNavbar from '@/pages/musics/components/MusicsNavbar';
-import { Button } from '@/shared/components/ui/button';
-import { useQueryErrorResetBoundary } from '@tanstack/react-query';
-import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router';
-import { useEffect, useState } from 'react';
-
-export function MusicsError({ reset }: ErrorComponentProps) {
-  const router = useRouter();
-  const queryErrorResetBoundary = useQueryErrorResetBoundary();
-
-  useEffect(() => {
-    queryErrorResetBoundary.reset();
-  }, [queryErrorResetBoundary]);
-
-  const retry = () => {
-    queryErrorResetBoundary.reset();
-    reset();
-    void router.invalidate();
-  };
-
-  return (
-    <div className="flex h-screen flex-col items-center justify-center gap-4 bg-black text-white">
-      <p>Failed to load musics.</p>
-      <div className="flex items-center gap-3">
-        <Button type="button" variant="outline" className="text-slate-900" onClick={retry}>
-          Retry
-        </Button>
-        <Link to="/" className="underline">
-          Back to home
-        </Link>
-      </div>
-    </div>
-  );
-}
+import { useRouter } from '@tanstack/react-router';
+import { useState } from 'react';
 
 export function MusicsPage() {
   const router = useRouter();
