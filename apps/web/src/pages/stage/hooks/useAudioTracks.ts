@@ -5,10 +5,11 @@ import { useQuery } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
 import { useEffect, useState } from 'react';
 
-export const FFT_SIZE = 128;
+const FFT_SIZE = 128;
 
 export type AudioTrack = {
   audio: HTMLAudioElement;
+  readonly fftSize: number;
   readonly analyser: AnalyserNode | null;
 };
 
@@ -26,7 +27,7 @@ function createAudioTrack(blob: Blob, type: AudioType) {
       context = new AudioContext();
       source = context.createMediaElementSource(audio);
       analyser = context.createAnalyser();
-      analyser.fftSize = FFT_SIZE;
+      analyser.fftSize = track.fftSize;
       source.connect(analyser);
       source.connect(context.destination);
     }
@@ -37,6 +38,7 @@ function createAudioTrack(blob: Blob, type: AudioType) {
 
   const track: AudioTrack = {
     audio,
+    fftSize: FFT_SIZE,
     get analyser() {
       return analyser;
     }

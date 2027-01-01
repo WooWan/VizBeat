@@ -1,4 +1,4 @@
-import { FFT_SIZE, type AudioTracks } from '@/pages/stage/hooks/useAudioTracks';
+import type { AudioTracks } from '@/pages/stage/hooks/useAudioTracks';
 import { instruments } from '@/pages/stage/constants/instruments';
 import { DRACO_PATH, MODEL_URLS } from '@/pages/stage/constants/models';
 import type { AudioType } from '@/pages/stage/types/instrument';
@@ -47,7 +47,6 @@ export default function StageCanvas({ tracks, mutedTracks, onToggleMute }: Props
               {tracks && (
                 <MusicAnalyzer
                   track={tracks[instrument.type]}
-                  fftSize={FFT_SIZE}
                   centerPos={instrument.analyzer.centerPos}
                   radius={instrument.analyzer.radius}
                 />

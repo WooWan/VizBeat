@@ -11,13 +11,13 @@ const tempMatrix = new Matrix4();
 const tempColor = new Color();
 
 type Props = {
-  fftSize: number;
   centerPos: readonly [number, number, number];
   radius: number;
-  track: Pick<AudioTrack, 'analyser'>;
+  track: Pick<AudioTrack, 'analyser' | 'fftSize'>;
 };
 
-export default function MusicAnalyzer({ fftSize, centerPos, radius, track }: Props) {
+export default function MusicAnalyzer({ centerPos, radius, track }: Props) {
+  const { fftSize } = track;
   const [centerX, centerY, centerZ] = centerPos;
   const meshRef = useRef<InstancedMesh>(null);
   const rotationRef = useRef(0);
