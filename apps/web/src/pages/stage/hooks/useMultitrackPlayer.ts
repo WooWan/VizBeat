@@ -52,10 +52,7 @@ export function useMultitrackPlayer({ containerRef, session, mutedTracks }: Prop
       }
     );
 
-    let cancelled = false;
-
-    multitrack.once('canplay', async () => {
-      if (cancelled) return;
+    const unsubscribe = multitrack.once('canplay', async () => {
       setWavesurfer(multitrack);
 
       const request = Symbol('autoplay');
@@ -75,7 +72,7 @@ export function useMultitrackPlayer({ containerRef, session, mutedTracks }: Prop
     });
 
     return () => {
-      cancelled = true;
+      unsubscribe();
       playbackRequest.current = null;
       multitrack.destroy();
       setWavesurfer(null);
