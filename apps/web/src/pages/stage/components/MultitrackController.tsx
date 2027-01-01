@@ -1,3 +1,4 @@
+import type { AudioSession } from '@/pages/stage/hooks/useAudioSession';
 import { useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from '@/shared/components/ui/button';
@@ -13,16 +14,16 @@ import type { Music } from 'api/contract';
 
 type Props = {
   music: Music;
-  audios?: Record<AudioType, HTMLAudioElement>;
+  session?: AudioSession;
   mutedTracks: ReadonlySet<AudioType>;
   onMutedTracksChange: (mutedTracks: ReadonlySet<AudioType>) => void;
 };
 
-export default function MultitrackController({ music, audios, mutedTracks, onMutedTracksChange }: Props) {
+export default function MultitrackController({ music, session, mutedTracks, onMutedTracksChange }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
-  const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
+  const { isReady, isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
     containerRef: playerRef,
-    audios,
+    session,
     mutedTracks
   });
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);
@@ -42,7 +43,12 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
         >
           <span>{isPlayerOpen ? 'Hide Controller' : 'Show Controller'}</span>
         </Button>
-        <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative right-0" />
+        <MusicPlayToggleButton
+          disabled={!isReady}
+          isPlaying={isPlaying}
+          onClick={togglePlay}
+          className="relative right-0"
+        />
       </div>
       <div
         className={cn('fixed inset-0 bg-background/50 opacity-30 backdrop-blur-xs', {
@@ -67,7 +73,12 @@ export default function MultitrackController({ music, audios, mutedTracks, onMut
             <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
-            <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
+            <MusicPlayToggleButton
+              disabled={!isReady}
+              isPlaying={isPlaying}
+              onClick={togglePlay}
+              className="relative h-6 w-6"
+            />
             <AudioDropdown music={music} />
           </section>
         </div>

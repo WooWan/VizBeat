@@ -1,3 +1,4 @@
+import type { AudioTracks } from '@/pages/stage/hooks/useAudioSession';
 import { instruments } from '@/pages/stage/constants/instruments';
 import { DRACO_PATH, MODEL_URLS } from '@/pages/stage/constants/models';
 import type { AudioType } from '@/pages/stage/types/instrument';
@@ -15,12 +16,12 @@ import StageGround from '@/pages/stage/components/3d/StageGround';
 useGLTF.setDecoderPath(DRACO_PATH);
 
 type Props = {
-  audios?: Record<AudioType, HTMLAudioElement>;
+  tracks?: AudioTracks;
   mutedTracks: ReadonlySet<AudioType>;
   onToggleMute: (type: AudioType) => void;
 };
 
-export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props) {
+export default function StageCanvas({ tracks, mutedTracks, onToggleMute }: Props) {
   const [ground, setGround] = useState<Group | null>(null);
   const [band, setBand] = useState<Group | null>(null);
   const isReady = Boolean(ground && band);
@@ -64,10 +65,9 @@ export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props
               {instruments.map((instrument) => (
                 <Fragment key={instrument.type}>
                   <Instrument {...instrument} onToggleMute={() => onToggleMute(instrument.type)} />
-                  {audios && (
+                  {tracks && (
                     <MusicAnalyzer
-                      audio={audios[instrument.type]}
-                      fftSize={128}
+                      analyser={tracks[instrument.type].analyser}
                       centerPos={instrument.analyzer.centerPos}
                       radius={instrument.analyzer.radius}
                     />

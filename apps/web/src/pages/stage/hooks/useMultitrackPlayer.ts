@@ -1,11 +1,12 @@
+import type { AudioSession } from '@/pages/stage/hooks/useAudioSession';
 import { AUDIO_TYPES } from '@/pages/stage/constants/instruments';
 import type { AudioType } from '@/pages/stage/types/instrument';
-import { type RefObject, useEffect, useState } from 'react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
 import Multitrack from 'wavesurfer-multitrack';
 
 type Props = {
   containerRef: RefObject<HTMLDivElement>;
-  audios?: Record<AudioType, HTMLAudioElement>;
+  session?: AudioSession;
   mutedTracks: ReadonlySet<AudioType>;
 };
 
@@ -15,14 +16,16 @@ const INITIAL_VOLUME = 0.5;
 const createVolumes = (volume: number) =>
   Object.fromEntries(AUDIO_TYPES.map((type) => [type, volume])) as Record<AudioType, number>;
 
-export function useMultitrackPlayer({ containerRef, audios, mutedTracks }: Props) {
+export function useMultitrackPlayer({ containerRef, session, mutedTracks }: Props) {
   const [wavesurfer, setWavesurfer] = useState<Multitrack | null>(null);
+  const playbackRequest = useRef<symbol | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volumes, setVolumes] = useState(() => createVolumes(INITIAL_VOLUME));
 
   useEffect(() => {
-    if (!audios) return;
-    const trackAudios = AUDIO_TYPES.map((type) => audios[type]);
+    if (!session) return;
+    const { tracks, resume } = session;
+    const trackAudios = AUDIO_TYPES.map((type) => tracks[type].audio);
     const multitrack = Multitrack.create(
       trackAudios.map((audio, index) => ({
         id: index,
@@ -49,32 +52,33 @@ export function useMultitrackPlayer({ containerRef, audios, mutedTracks }: Props
       }
     );
 
-    let cancelled = false;
-
-    multitrack.once('canplay', async () => {
-      if (cancelled) return;
+    const unsubscribe = multitrack.once('canplay', async () => {
       setWavesurfer(multitrack);
 
-      const played = await Promise.all(trackAudios.map((audio) => audio.play())).then(
-        () => true,
-        () => false
-      );
-      if (cancelled) return;
-      if (!played) {
+      const request = Symbol('autoplay');
+      playbackRequest.current = request;
+      try {
+        await resume();
+        if (request !== playbackRequest.current) return;
+        await Promise.all(trackAudios.map((audio) => audio.play()));
+        if (request !== playbackRequest.current) return;
+        multitrack.play();
+        setIsPlaying(true);
+      } catch {
+        if (request !== playbackRequest.current) return;
         trackAudios.forEach((audio) => audio.pause());
-        return;
+        setIsPlaying(false);
       }
-      setIsPlaying(true);
-      multitrack.play();
     });
 
     return () => {
-      cancelled = true;
+      unsubscribe();
+      playbackRequest.current = null;
       multitrack.destroy();
       setWavesurfer(null);
       setIsPlaying(false);
     };
-  }, [containerRef, audios]);
+  }, [containerRef, session]);
 
   useEffect(() => {
     if (!wavesurfer) return;
@@ -83,13 +87,25 @@ export function useMultitrackPlayer({ containerRef, audios, mutedTracks }: Props
     });
   }, [wavesurfer, volumes, mutedTracks]);
 
-  const togglePlay = () => {
+  const isReady = session !== undefined && wavesurfer !== null;
+
+  const togglePlay = async () => {
+    if (!isReady) return;
+
+    const request = Symbol('toggle');
+    playbackRequest.current = request;
     if (isPlaying) {
-      wavesurfer?.pause();
+      wavesurfer.pause();
       setIsPlaying(false);
-    } else {
-      wavesurfer?.play();
-      setIsPlaying(true);
+      return;
+    }
+
+    setIsPlaying(true);
+    try {
+      await session.resume();
+      if (request === playbackRequest.current) wavesurfer.play();
+    } catch {
+      if (request === playbackRequest.current) setIsPlaying(false);
     }
   };
 
@@ -101,5 +117,5 @@ export function useMultitrackPlayer({ containerRef, audios, mutedTracks }: Props
     setVolumes(createVolumes(volume));
   };
 
-  return { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume };
+  return { isReady, isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume };
 }

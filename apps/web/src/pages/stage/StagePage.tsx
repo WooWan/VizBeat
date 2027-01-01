@@ -1,6 +1,6 @@
 import MultitrackController from '@/pages/stage/components/MultitrackController';
 import StageCanvas from '@/pages/stage/components/StageCanvas';
-import { useAudioTracks } from '@/pages/stage/hooks/useAudioTracks';
+import { useAudioSession } from '@/pages/stage/hooks/useAudioSession';
 import type { AudioType } from '@/pages/stage/types/instrument';
 import { toggleMutedTrack } from '@/pages/stage/utils/music';
 import { Link } from '@tanstack/react-router';
@@ -19,17 +19,17 @@ export function StageError() {
 }
 
 export function StagePage({ music }: { music: Music }) {
-  const audios = useAudioTracks(music);
+  const session = useAudioSession(music);
   const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
 
   const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));
 
   return (
     <>
-      <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
+      <StageCanvas tracks={session?.tracks} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
       <MultitrackController
         music={music}
-        audios={audios}
+        session={session}
         mutedTracks={mutedTracks}
         onMutedTracksChange={setMutedTracks}
       />
