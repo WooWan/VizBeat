@@ -7,79 +7,67 @@ import { useEffect, useState } from 'react';
 
 const FFT_SIZE = 128;
 
-export type AudioTrack = {
-  audio: HTMLAudioElement;
-  readonly fftSize: number;
-  readonly analyser: AnalyserNode | null;
+type AudioTrack = {
+  readonly audio: HTMLAudioElement;
+  readonly analyser: AnalyserNode;
 };
 
 export type AudioTracks = Record<AudioType, AudioTrack>;
 
-function createAudioTrack(blob: Blob, type: AudioType) {
+export type AudioSession = {
+  tracks: AudioTracks;
+  resume: () => Promise<void>;
+};
+
+function createAudioTrack(blob: Blob, context: AudioContext) {
   const url = URL.createObjectURL(blob);
   const audio = new Audio(url);
-  let source: MediaElementAudioSourceNode | null = null;
-  let analyser: AnalyserNode | null = null;
-  let context: AudioContext | null = null;
-
-  const connect = () => {
-    if (!context) {
-      context = new AudioContext();
-      source = context.createMediaElementSource(audio);
-      analyser = context.createAnalyser();
-      analyser.fftSize = track.fftSize;
-      source.connect(analyser);
-      source.connect(context.destination);
-    }
-    if (context.state === 'suspended') void context.resume();
-  };
-
-  if (type !== 'other') audio.addEventListener('play', connect);
-
-  const track: AudioTrack = {
-    audio,
-    fftSize: FFT_SIZE,
-    get analyser() {
-      return analyser;
-    }
-  };
+  const source = context.createMediaElementSource(audio);
+  const analyser = context.createAnalyser();
+  analyser.fftSize = FFT_SIZE;
+  source.connect(analyser);
+  source.connect(context.destination);
 
   const dispose = () => {
-    audio.removeEventListener('play', connect);
     audio.pause();
-    source?.disconnect();
-    analyser?.disconnect();
-    void context?.close();
+    source.disconnect();
+    analyser.disconnect();
     audio.src = '';
     URL.revokeObjectURL(url);
   };
 
-  return { track, dispose };
+  return { track: { audio, analyser }, dispose };
 }
 
 export function useAudioTracks(music: Music) {
   const { data: trackBlobs } = useQuery(audioTracksQueryOptions(music));
-  const [tracks, setTracks] = useState<AudioTracks>();
+  const [session, setSession] = useState<AudioSession>();
 
   useEffect(() => {
     if (!trackBlobs) return;
 
-    const elements = {} as AudioTracks;
+    const context = new AudioContext();
+    const tracks = {} as AudioTracks;
     const cleanups: (() => void)[] = [];
 
     for (const type of AUDIO_TYPES) {
-      const { track, dispose } = createAudioTrack(trackBlobs[type], type);
-      elements[type] = track;
+      const { track, dispose } = createAudioTrack(trackBlobs[type], context);
+      tracks[type] = track;
       cleanups.push(dispose);
     }
 
-    setTracks(elements);
+    const resume = async () => {
+      if (context.state === 'suspended') await context.resume();
+    };
+
+    setSession({ tracks, resume });
 
     return () => {
       cleanups.forEach((cleanup) => cleanup());
-      setTracks(undefined);
+      void context.close();
+      setSession(undefined);
     };
   }, [trackBlobs]);
 
-  return tracks;
+  return session;
 }

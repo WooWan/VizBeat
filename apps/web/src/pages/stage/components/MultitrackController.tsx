@@ -1,4 +1,4 @@
-import type { AudioTracks } from '@/pages/stage/hooks/useAudioTracks';
+import type { AudioSession } from '@/pages/stage/hooks/useAudioTracks';
 import { useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from '@/shared/components/ui/button';
@@ -14,16 +14,16 @@ import type { Music } from 'api/contract';
 
 type Props = {
   music: Music;
-  tracks?: AudioTracks;
+  session?: AudioSession;
   mutedTracks: ReadonlySet<AudioType>;
   onMutedTracksChange: (mutedTracks: ReadonlySet<AudioType>) => void;
 };
 
-export default function MultitrackController({ music, tracks, mutedTracks, onMutedTracksChange }: Props) {
+export default function MultitrackController({ music, session, mutedTracks, onMutedTracksChange }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
   const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
     containerRef: playerRef,
-    tracks,
+    session,
     mutedTracks
   });
   const [isPlayerOpen, setIsPlayerOpen] = useState(false);

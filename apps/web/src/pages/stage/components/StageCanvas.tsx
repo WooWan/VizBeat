@@ -46,7 +46,7 @@ export default function StageCanvas({ tracks, mutedTracks, onToggleMute }: Props
               />
               {tracks && (
                 <MusicAnalyzer
-                  track={tracks[instrument.type]}
+                  analyser={tracks[instrument.type].analyser}
                   centerPos={instrument.analyzer.centerPos}
                   radius={instrument.analyzer.radius}
                 />

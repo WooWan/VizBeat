@@ -1,4 +1,3 @@
-import type { AudioTrack } from '@/pages/stage/hooks/useAudioTracks';
 import { useLayoutEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, Matrix4, SRGBColorSpace } from 'three';
@@ -13,11 +12,11 @@ const tempColor = new Color();
 type Props = {
   centerPos: readonly [number, number, number];
   radius: number;
-  track: Pick<AudioTrack, 'analyser' | 'fftSize'>;
+  analyser: AnalyserNode;
 };
 
-export default function MusicAnalyzer({ centerPos, radius, track }: Props) {
-  const { fftSize } = track;
+export default function MusicAnalyzer({ centerPos, radius, analyser }: Props) {
+  const { fftSize } = analyser;
   const [centerX, centerY, centerZ] = centerPos;
   const meshRef = useRef<InstancedMesh>(null);
   const rotationRef = useRef(0);
@@ -47,12 +46,11 @@ export default function MusicAnalyzer({ centerPos, radius, track }: Props) {
 
   useFrame((_, delta) => {
     const mesh = meshRef.current;
-    const analyzerNode = track.analyser;
     const data = dataRef.current;
     const heights = heightsRef.current;
-    if (!mesh || !analyzerNode || !data || !heights) return;
+    if (!mesh || !data || !heights) return;
 
-    analyzerNode.getByteTimeDomainData(data);
+    analyser.getByteTimeDomainData(data);
     const mean = data.reduce((a, b) => a + b / data.length) / 128 - 2;
     const power = mean < 0 ? 0 : mean * 10;
     const targetRadius = radius + Math.round(power * 5) * 8;
