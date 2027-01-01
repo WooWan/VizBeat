@@ -87,19 +87,23 @@ export function useMultitrackPlayer({ containerRef, session, mutedTracks }: Prop
     });
   }, [wavesurfer, volumes, mutedTracks]);
 
+  const isReady = session !== undefined && wavesurfer !== null;
+
   const togglePlay = async () => {
+    if (!isReady) return;
+
     const request = Symbol('toggle');
     playbackRequest.current = request;
     if (isPlaying) {
-      wavesurfer?.pause();
+      wavesurfer.pause();
       setIsPlaying(false);
       return;
     }
 
     setIsPlaying(true);
     try {
-      await session?.resume();
-      if (request === playbackRequest.current) wavesurfer?.play();
+      await session.resume();
+      if (request === playbackRequest.current) wavesurfer.play();
     } catch {
       if (request === playbackRequest.current) setIsPlaying(false);
     }
@@ -113,5 +117,5 @@ export function useMultitrackPlayer({ containerRef, session, mutedTracks }: Prop
     setVolumes(createVolumes(volume));
   };
 
-  return { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume };
+  return { isReady, isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume };
 }

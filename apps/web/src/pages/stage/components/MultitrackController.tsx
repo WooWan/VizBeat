@@ -21,7 +21,7 @@ type Props = {
 
 export default function MultitrackController({ music, session, mutedTracks, onMutedTracksChange }: Props) {
   const playerRef = useRef<HTMLDivElement>(null!);
-  const { isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
+  const { isReady, isPlaying, volumes, togglePlay, setTrackVolume, setMasterVolume } = useMultitrackPlayer({
     containerRef: playerRef,
     session,
     mutedTracks
@@ -43,7 +43,12 @@ export default function MultitrackController({ music, session, mutedTracks, onMu
         >
           <span>{isPlayerOpen ? 'Hide Controller' : 'Show Controller'}</span>
         </Button>
-        <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative right-0" />
+        <MusicPlayToggleButton
+          disabled={!isReady}
+          isPlaying={isPlaying}
+          onClick={togglePlay}
+          className="relative right-0"
+        />
       </div>
       <div
         className={cn('fixed inset-0 bg-background/50 opacity-30 backdrop-blur-xs', {
@@ -68,7 +73,12 @@ export default function MultitrackController({ music, session, mutedTracks, onMu
             <button className="text-zinc-100" onClick={allMuted ? unmuteAll : muteAll}>
               {allMuted ? <VolumeXIcon className="h-6 w-6" /> : <Volume2Icon className="h-6 w-6" />}
             </button>
-            <MusicPlayToggleButton isPlaying={isPlaying} onClick={togglePlay} className="relative h-6 w-6" />
+            <MusicPlayToggleButton
+              disabled={!isReady}
+              isPlaying={isPlaying}
+              onClick={togglePlay}
+              className="relative h-6 w-6"
+            />
             <AudioDropdown music={music} />
           </section>
         </div>

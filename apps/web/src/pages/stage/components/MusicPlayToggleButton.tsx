@@ -12,7 +12,10 @@ const MusicPlayToggleButton = ({ isPlaying, className, ...props }: Props) => {
   return (
     <button
       aria-label={isPlaying ? 'Pause' : 'Play'}
-      className={cn('group relative z-50 h-9 w-9 cursor-pointer rounded-full text-white hover:bg-white/50', className)}
+      className={cn(
+        'group relative z-50 h-9 w-9 cursor-pointer rounded-full text-white hover:bg-white/50 disabled:pointer-events-none disabled:opacity-50',
+        className
+      )}
       {...props}
     >
       <span

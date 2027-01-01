@@ -94,13 +94,14 @@ describe('페이지를 옮겨 다니며 음악 듣기', () => {
     expect(playingSources()).toEqual([]);
   });
 
-  it('스테이지에서 재생하다 뒤로 오면 플레이 버튼 한 번으로 미리듣기가 재생된다', async () => {
+  it('스테이지 로딩 중에는 재생할 수 없고 뒤로 오면 플레이 버튼 한 번으로 미리듣기가 재생된다', async () => {
     const { goBack } = visit('/musics');
     await selectMusic();
     await userEvent.click(screen.getByRole('button', { name: 'Go to Stage' }));
     await screen.findByRole('button', { name: 'Show Controller' });
-    await userEvent.click(screen.getAllByRole('button', { name: 'Play' })[0]);
-    expect(screen.getAllByRole('button', { name: 'Pause' })[0]).toBeInTheDocument();
+    const playButtons = screen.getAllByRole('button', { name: 'Play' });
+    expect(playButtons).toHaveLength(2);
+    playButtons.forEach((button) => expect(button).toBeDisabled());
 
     goBack();
     await userEvent.click(await screen.findByRole('button', { name: 'Play' }));
