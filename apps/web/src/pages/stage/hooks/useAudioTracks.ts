@@ -5,33 +5,70 @@ import { useQuery } from '@tanstack/react-query';
 import type { Music } from 'api/contract';
 import { useEffect, useState } from 'react';
 
+export const FFT_SIZE = 128;
+
+export type AudioTrack = {
+  audio: HTMLAudioElement;
+  readonly analyser: AnalyserNode | null;
+};
+
+export type AudioTracks = Record<AudioType, AudioTrack>;
+
 export function useAudioTracks(music: Music) {
   const { data: trackBlobs } = useQuery(audioTracksQueryOptions(music));
-  const [audios, setAudios] = useState<Record<AudioType, HTMLAudioElement>>();
+  const [tracks, setTracks] = useState<AudioTracks>();
 
   useEffect(() => {
     if (!trackBlobs) return;
 
-    const urls: string[] = [];
-    const elements = {} as Record<AudioType, HTMLAudioElement>;
+    const elements = {} as AudioTracks;
+    const cleanups: (() => void)[] = [];
 
     for (const type of AUDIO_TYPES) {
       const url = URL.createObjectURL(trackBlobs[type]);
-      urls.push(url);
-      elements[type] = new Audio(url);
+      const audio = new Audio(url);
+      let source: MediaElementAudioSourceNode | null = null;
+      let analyser: AnalyserNode | null = null;
+      let context: AudioContext | null = null;
+
+      const connect = () => {
+        if (!context) {
+          context = new AudioContext();
+          source = context.createMediaElementSource(audio);
+          analyser = context.createAnalyser();
+          analyser.fftSize = FFT_SIZE;
+          source.connect(analyser);
+          source.connect(context.destination);
+        }
+        if (context.state === 'suspended') void context.resume();
+      };
+
+      if (type !== 'other') audio.addEventListener('play', connect);
+      elements[type] = {
+        audio,
+        get analyser() {
+          return analyser;
+        }
+      };
+
+      cleanups.push(() => {
+        audio.removeEventListener('play', connect);
+        audio.pause();
+        source?.disconnect();
+        analyser?.disconnect();
+        void context?.close();
+        audio.src = '';
+        URL.revokeObjectURL(url);
+      });
     }
 
-    setAudios(elements);
+    setTracks(elements);
 
     return () => {
-      Object.values(elements).forEach((audio) => {
-        audio.pause();
-        audio.src = '';
-      });
-      urls.forEach((url) => URL.revokeObjectURL(url));
-      setAudios(undefined);
+      cleanups.forEach((cleanup) => cleanup());
+      setTracks(undefined);
     };
   }, [trackBlobs]);
 
-  return audios;
+  return tracks;
 }

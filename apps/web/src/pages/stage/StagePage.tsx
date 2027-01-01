@@ -19,17 +19,17 @@ export function StageError() {
 }
 
 export function StagePage({ music }: { music: Music }) {
-  const audios = useAudioTracks(music);
+  const tracks = useAudioTracks(music);
   const [mutedTracks, setMutedTracks] = useState<ReadonlySet<AudioType>>(() => new Set());
 
   const toggleMute = (type: AudioType) => setMutedTracks((prev) => toggleMutedTrack(prev, type));
 
   return (
     <>
-      <StageCanvas audios={audios} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
+      <StageCanvas tracks={tracks} mutedTracks={mutedTracks} onToggleMute={toggleMute} />
       <MultitrackController
         music={music}
-        audios={audios}
+        tracks={tracks}
         mutedTracks={mutedTracks}
         onMutedTracksChange={setMutedTracks}
       />

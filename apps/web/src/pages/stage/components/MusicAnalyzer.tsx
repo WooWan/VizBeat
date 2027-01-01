@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import type { AudioTrack } from '@/pages/stage/hooks/useAudioTracks';
+import { useLayoutEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Color, Matrix4, SRGBColorSpace } from 'three';
 import type { InstancedMesh } from 'three';
@@ -13,21 +14,12 @@ type Props = {
   fftSize: number;
   centerPos: readonly [number, number, number];
   radius: number;
-  audio: HTMLAudioElement;
+  track: Pick<AudioTrack, 'analyser'>;
 };
 
-type AudioNodes = {
-  audioContext: AudioContext;
-  sourceNode: MediaElementAudioSourceNode;
-  analyzerNode: AnalyserNode;
-};
-
-const audioNodeCache = new WeakMap<HTMLAudioElement, AudioNodes>();
-
-export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Props) {
+export default function MusicAnalyzer({ fftSize, centerPos, radius, track }: Props) {
   const [centerX, centerY, centerZ] = centerPos;
   const meshRef = useRef<InstancedMesh>(null);
-  const analyzerRef = useRef<AnalyserNode | null>(null);
   const rotationRef = useRef(0);
   const dataRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const heightsRef = useRef<Float32Array | null>(null);
@@ -53,43 +45,9 @@ export default function MusicAnalyzer({ fftSize, centerPos, radius, audio }: Pro
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   }, [fftSize, centerX, centerY, centerZ, radius]);
 
-  useEffect(() => {
-    const connect = () => {
-      let nodes = audioNodeCache.get(audio);
-      if (!nodes) {
-        const audioContext = new AudioContext();
-        const sourceNode = audioContext.createMediaElementSource(audio);
-        const analyzerNode = audioContext.createAnalyser();
-
-        sourceNode.connect(analyzerNode);
-        sourceNode.connect(audioContext.destination);
-
-        nodes = { audioContext, sourceNode, analyzerNode };
-        audioNodeCache.set(audio, nodes);
-      }
-
-      nodes.analyzerNode.fftSize = fftSize;
-      if (nodes.audioContext.state === 'suspended') {
-        void nodes.audioContext.resume();
-      }
-
-      analyzerRef.current = nodes.analyzerNode;
-    };
-
-    if (!audio.paused) {
-      connect();
-    }
-
-    audio.addEventListener('play', connect);
-    return () => {
-      audio.removeEventListener('play', connect);
-      analyzerRef.current = null;
-    };
-  }, [audio, fftSize]);
-
   useFrame((_, delta) => {
     const mesh = meshRef.current;
-    const analyzerNode = analyzerRef.current;
+    const analyzerNode = track.analyser;
     const data = dataRef.current;
     const heights = heightsRef.current;
     if (!mesh || !analyzerNode || !data || !heights) return;

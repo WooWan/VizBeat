@@ -1,3 +1,4 @@
+import type { AudioTracks } from '@/pages/stage/hooks/useAudioTracks';
 import { AUDIO_TYPES } from '@/pages/stage/constants/instruments';
 import type { AudioType } from '@/pages/stage/types/instrument';
 import { type RefObject, useEffect, useState } from 'react';
@@ -5,7 +6,7 @@ import Multitrack from 'wavesurfer-multitrack';
 
 type Props = {
   containerRef: RefObject<HTMLDivElement>;
-  audios?: Record<AudioType, HTMLAudioElement>;
+  tracks?: AudioTracks;
   mutedTracks: ReadonlySet<AudioType>;
 };
 
@@ -15,14 +16,14 @@ const INITIAL_VOLUME = 0.5;
 const createVolumes = (volume: number) =>
   Object.fromEntries(AUDIO_TYPES.map((type) => [type, volume])) as Record<AudioType, number>;
 
-export function useMultitrackPlayer({ containerRef, audios, mutedTracks }: Props) {
+export function useMultitrackPlayer({ containerRef, tracks, mutedTracks }: Props) {
   const [wavesurfer, setWavesurfer] = useState<Multitrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [volumes, setVolumes] = useState(() => createVolumes(INITIAL_VOLUME));
 
   useEffect(() => {
-    if (!audios) return;
-    const trackAudios = AUDIO_TYPES.map((type) => audios[type]);
+    if (!tracks) return;
+    const trackAudios = AUDIO_TYPES.map((type) => tracks[type].audio);
     const multitrack = Multitrack.create(
       trackAudios.map((audio, index) => ({
         id: index,
@@ -74,7 +75,7 @@ export function useMultitrackPlayer({ containerRef, audios, mutedTracks }: Props
       setWavesurfer(null);
       setIsPlaying(false);
     };
-  }, [containerRef, audios]);
+  }, [containerRef, tracks]);
 
   useEffect(() => {
     if (!wavesurfer) return;

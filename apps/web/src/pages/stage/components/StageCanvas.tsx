@@ -1,3 +1,4 @@
+import { FFT_SIZE, type AudioTracks } from '@/pages/stage/hooks/useAudioTracks';
 import { instruments } from '@/pages/stage/constants/instruments';
 import { DRACO_PATH, MODEL_URLS } from '@/pages/stage/constants/models';
 import type { AudioType } from '@/pages/stage/types/instrument';
@@ -12,12 +13,12 @@ import StageGround from '@/pages/stage/components/3d/StageGround';
 useGLTF.setDecoderPath(DRACO_PATH);
 
 type Props = {
-  audios?: Record<AudioType, HTMLAudioElement>;
+  tracks?: AudioTracks;
   mutedTracks: ReadonlySet<AudioType>;
   onToggleMute: (type: AudioType) => void;
 };
 
-export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props) {
+export default function StageCanvas({ tracks, mutedTracks, onToggleMute }: Props) {
   // 모듈 최상단에서 부르면 라우트를 미리 로드할 때 디코딩까지 실행된다.
   MODEL_URLS.forEach((url) => useGLTF.preload(url));
 
@@ -43,10 +44,10 @@ export default function StageCanvas({ audios, mutedTracks, onToggleMute }: Props
                 isMuted={mutedTracks.has(instrument.type)}
                 onToggleMute={() => onToggleMute(instrument.type)}
               />
-              {audios && (
+              {tracks && (
                 <MusicAnalyzer
-                  audio={audios[instrument.type]}
-                  fftSize={128}
+                  track={tracks[instrument.type]}
+                  fftSize={FFT_SIZE}
                   centerPos={instrument.analyzer.centerPos}
                   radius={instrument.analyzer.radius}
                 />
