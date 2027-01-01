@@ -1,4 +1,4 @@
-import type { AudioTracks } from '@/pages/stage/hooks/useAudioTracks';
+import type { AudioTracks } from '@/pages/stage/hooks/useAudioSession';
 import { instruments } from '@/pages/stage/constants/instruments';
 import { DRACO_PATH, MODEL_URLS } from '@/pages/stage/constants/models';
 import type { AudioType } from '@/pages/stage/types/instrument';

@@ -1,4 +1,4 @@
-import type { AudioSession } from '@/pages/stage/hooks/useAudioTracks';
+import type { AudioSession } from '@/pages/stage/hooks/useAudioSession';
 import { useRef, useState } from 'react';
 import MusicPlayToggleButton from './MusicPlayToggleButton';
 import { Button } from '@/shared/components/ui/button';

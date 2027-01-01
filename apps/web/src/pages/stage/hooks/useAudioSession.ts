@@ -39,7 +39,7 @@ function createAudioTrack(blob: Blob, context: AudioContext) {
   return { track: { audio, analyser }, dispose };
 }
 
-export function useAudioTracks(music: Music) {
+export function useAudioSession(music: Music) {
   const { data: trackBlobs } = useQuery(audioTracksQueryOptions(music));
   const [session, setSession] = useState<AudioSession>();
 

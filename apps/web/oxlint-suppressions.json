@@ -129,7 +129,7 @@
       "count": 4
     }
   },
-  "src/pages/stage/hooks/useAudioTracks.ts": {
+  "src/pages/stage/hooks/useAudioSession.ts": {
     "react/set-state-in-effect": {
       "count": 1
     }

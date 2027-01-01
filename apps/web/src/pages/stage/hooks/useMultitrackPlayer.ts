@@ -1,4 +1,4 @@
-import type { AudioSession } from '@/pages/stage/hooks/useAudioTracks';
+import type { AudioSession } from '@/pages/stage/hooks/useAudioSession';
 import { AUDIO_TYPES } from '@/pages/stage/constants/instruments';
 import type { AudioType } from '@/pages/stage/types/instrument';
 import { type RefObject, useEffect, useRef, useState } from 'react';
